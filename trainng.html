@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Stezeo | Training Videos</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#100e0c;--side:#14110f;--panel:#1b1814;--card:#221e19;--line:rgba(255,255,255,.08);--o:#f59a3d;--o2:#ffb866;--ink:#f7f0e7;--mute:#a69c90;--ok:#7bd1a0;--bad:#e07a7a;--serif:"Cormorant Garamond",Georgia,serif;--sans:Figtree,system-ui,sans-serif;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0)}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:26px 16px;background:var(--side);border-right:1px solid var(--line);z-index:30}
+.logo{font:700 30px var(--serif);color:var(--o);padding:0 10px 26px}.logo b{color:var(--ink)}
+.side nav{flex:1}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 16px;margin:3px 0;border-radius:14px;color:var(--mute);font-weight:500;text-decoration:none}
+.nav:hover{color:var(--ink)}.nav.on{background:#2a251f;color:#fff;font-weight:700}
+.main{min-width:0;padding:20px 28px 50px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.burger{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.f{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;color:var(--ink)}
+.f:focus{border-color:var(--o);outline:0}
+.btn{background:linear-gradient(135deg,var(--o2),var(--o));color:#2a1704;border:0;border-radius:999px;padding:10px 20px;font-weight:700}
+.btn.sm{padding:6px 14px;font-size:13px}.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.sec{font-size:20px;font-weight:700;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:22px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.mut,small{color:var(--mute);font-size:12px}
+.tag{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;border:1px solid #4a4036;color:var(--o2);margin:2px 4px 2px 0}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.price{font:700 30px var(--serif);color:var(--o2);margin:8px 0}
+.empty{color:var(--mute);text-align:center;padding:24px}
+.les{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:14px 0}
+.ck{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid #4a4036}.ck.on{background:var(--o);border-color:var(--o)}
+.vid{aspect-ratio:16/9;width:100%;border:0;border-radius:12px;background:#000;display:block}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}.modal.on{display:flex}
+.mbox{width:100%;max-width:760px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--card);border:1px solid var(--o);padding:10px 18px;border-radius:12px;z-index:90;display:none}.toast.on{display:block}
+@media(max-width:760px){.app{display:block}.side{position:fixed;inset:0 auto 0 0;width:250px;transform:translateX(-100%);transition:transform .25s}.side.open{transform:none}.burger{display:block}.main{padding:16px 14px 40px}}
+</style>
+<style id="gate">html::before{content:"STEZEO \00B7  Loading training videos\2026";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;background:#04120c;color:#E6B93C;font:800 1.1rem system-ui}</style>
+<script>window.stzGo=function(rel,replace){location[replace?"replace":"assign"](String(rel||"index.html"))};</script>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side">
+ <div class="logo">Ste<b>zeo</b></div>
+ <nav>
+  <a class="nav" href="user.html">User Dashboard</a>
+  <a class="nav on" href="training.html">Training Videos</a>
+  <a class="nav" href="compotion.html">Competition</a>
+  <a class="nav" href="trainer.html">Trainer Dashboard</a>
+  <button class="nav" id="out">Log out</button>
+ </nav>
+</aside>
+<div class="main">
+ <header class="top"><button class="burger" id="burger">Menu</button><input class="f" id="q" type="search" placeholder="Search a training or skill"></header>
+ <h2 class="sec">My trainings</h2><div class="grid" id="mine"></div>
+ <h2 class="sec">All trainings</h2><div id="cat"></div>
+ <div class="mut" id="msg"></div>
+</div>
+</div>
+<div class="modal" id="modal"><div class="mbox"><div style="text-align:right;margin-bottom:10px"><button class="btn alt sm" id="mx">Close</button></div><div id="mb"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b");
+const $=id=>document.getElementById(id);
+const LOGIN="login.html?next="+encodeURIComponent("training.html"+location.search);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const norm=s=>String(s||"").trim().toLowerCase();
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4000)};
+const sel=async p=>{const{data,error}=await p;if(error){toast("Could not load: "+error.message);return[]}return data||[]};
+const signed=async v=>{if(!v||/^https?:/.test(v))return v||"";const r=await db.storage.from("lesson-videos").createSignedUrl(v,3600);return r.error?"":r.data.signedUrl};
+let user=null,courses=[],skills={},levels={},tinfo={},acc=[],lessons={},prog={},q="";
+const owned=id=>acc.some(a=>String(a.course_id)===String(id)&&a.access_status==="active");
+db.auth.getSession().then(async({data,error})=>{
+ if(error||!data.session){stzGo(LOGIN,true);return}
+ user=data.session.user;const g=$("gate");if(g)g.remove();start()}).catch(()=>stzGo(LOGIN,true));
+db.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")stzGo(LOGIN,true)});
+async function start(){
+ const[c,sk,lv]=await Promise.all([sel(db.from("courses").select("*").eq("status","published")),sel(db.from("skills").select("*").order("display_order")),sel(db.from("skill_levels").select("*"))]);
+ courses=c;skills=Object.fromEntries(sk.map(s=>[s.id,s]));levels=Object.fromEntries(lv.map(l=>[l.id,l]));
+ acc=await sel(db.from("course_access").select("*").eq("student_id",user.id));
+ const tid=[...new Set(c.map(x=>x.teacher_id))];
+ const pr=tid.length?await sel(db.from("profiles").select("id,full_name").in("id",tid)):[];
+ const tp=tid.length?await sel(db.from("teacher_profiles").select("user_id,rating_points").in("user_id",tid)):[];
+ tinfo=Object.fromEntries(pr.map(p=>[p.id,{name:p.full_name,pts:(tp.find(t=>t.user_id===p.id)||{}).rating_points||0}]));
+ draw();const open=new URLSearchParams(location.search).get("c");if(open&&owned(open))openTraining(open)}
+const card=(c,mine)=>{const s=skills[c.skill_id]||{},l=levels[c.skill_level_id]||{},t=tinfo[c.teacher_id]||{};
+ return `<div class="box"><small>${esc(s.name||"Training")} · Level ${esc(l.level_number||"")}</small><h3 style="margin:6px 0">${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p>${mine?"":`<div class="price">$${Number(c.price||0)}</div>`}${mine||owned(c.id)?`<button class="btn sm" data-o="${esc(c.id)}">Watch videos</button>${mine?"":' <span class="tag ok">Owned</span>'}`:`<button class="btn sm" data-b="${esc(c.id)}">Buy</button>`}</div>`};
+function draw(){
+ const my=courses.filter(c=>owned(c.id));
+ $("mine").innerHTML=my.map(c=>card(c,true)).join("")||'<div class="box empty" style="grid-column:1/-1">You have not bought a training yet.</div>';
+ const list=courses.filter(c=>!q||norm(c.title).includes(q)||norm((skills[c.skill_id]||{}).name).includes(q));
+ $("cat").innerHTML=Object.values(skills).map(s=>{const cs=list.filter(c=>c.skill_id===s.id).sort((a,b)=>((levels[a.skill_level_id]||{}).level_number||0)-((levels[b.skill_level_id]||{}).level_number||0));
+  return cs.length?`<h3 class="sec" style="font-size:18px">${esc(s.name)}</h3><div class="grid">${cs.map(c=>card(c,false)).join("")}</div>`:""}).join("")||'<p class="empty">No trainings found.</p>'}
+async function openTraining(id){
+ if(!owned(id))return toast("Buy this training to unlock the videos.");
+ const ls=await sel(db.from("lessons").select("*").eq("course_id",id).eq("status","published").order("lesson_order"));
+ const pg=ls.length?await sel(db.from("lesson_progress").select("*").eq("student_id",user.id).in("lesson_id",ls.map(l=>l.id))):[];
+ prog=Object.fromEntries(pg.map(p=>[p.lesson_id,p]));ls.forEach(l=>lessons[l.id]=l);
+ $("mb").innerHTML=`<h3 style="font-size:22px;margin-bottom:10px">${esc((courses.find(c=>String(c.id)===String(id))||{}).title||"Training")}</h3>`+(ls.map(l=>`<button class="les" data-l="${esc(l.id)}"><span class="ck ${prog[l.id]&&prog[l.id].completed?"on":""}"></span><span><b>${esc(l.order||l.lesson_order)}. ${esc(l.title)}</b></span></button>`).join("")||'<p class="empty">No approved videos yet.</p>');
+ $("modal").classList.add("on")}
+async function play(id){const l=lessons[id];if(!l)return;const src=await signed(l.video_url);
+ $("mb").innerHTML=`<video class="vid" controls playsinline src="${esc(src)}"></video><h3 style="margin:12px 0 4px">${esc(l.title)}</h3><div style="margin-top:12px"><button class="btn" data-d="${esc(id)}">Mark as complete</button> <button class="btn alt" data-back="${esc(l.course_id)}">Back</button></div>`;save(id,false)}
+async function save(id,done){const ex=prog[id],now=new Date().toISOString(),pl={progress_percent:done?100:Math.max((ex&&ex.progress_percent)||0,5),completed:done||!!(ex&&ex.completed),last_watched_at:now,completed_at:done?now:(ex&&ex.completed_at)||null};
+ if(ex){const{error}=await db.from("lesson_progress").update(pl).eq("id",ex.id).eq("student_id",user.id);if(!error)prog[id]={...ex,...pl}}
+ else{const r=await db.from("lesson_progress").insert({student_id:user.id,lesson_id:id,...pl}).select().single();if(r.data)prog[id]=r.data}
+ if(done){toast("Video completed.");openTraining(lessons[id].course_id)}}
+async function buy(id){$("msg").textContent="Opening checkout…";const{data,error}=await db.functions.invoke("create-checkout",{body:{course_id:id}});
+ if(error||!(data&&data.url)){$("msg").textContent="Online payment is not connected yet. Please contact support to buy this training.";return}location.href=data.url}
+document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
+ if(x=E("[data-o]"))return openTraining(x.dataset.o);if(x=E("[data-b]"))return buy(x.dataset.b);
+ if(x=E("[data-l]"))return play(x.dataset.l);if(x=E("[data-d]"))return save(x.dataset.d,true);if(x=E("[data-back]"))return openTraining(x.dataset.back);
+ if(e.target===$("modal"))$("modal").classList.remove("on")});
+$("mx").onclick=()=>{$("modal").classList.remove("on");$("mb").innerHTML=""};
+$("q").oninput=e=>{q=norm(e.target.value);draw()};
+$("out").onclick=async()=>{await db.auth.signOut();stzGo("index.html",true)};
+$("burger").onclick=()=>$("side").classList.toggle("open");
+</script>
+</body>
+</html>
