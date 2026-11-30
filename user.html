@@ -222,7 +222,8 @@ const skImg=n=>{const k=norm(n),all=Object.values(skillMap),s=all.find(x=>norm(x
 const thumb=(n,c="hi")=>{const u=skImg(n);return u?`<img class="${c}" src="${esc(u)}" alt="">`:`<span class="mono ${c}">${esc(String(n||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span>`};
 
 /* session: sign-in lives on index.html */
-db.auth.getSession().then(async({data,error})=>{if(error||!data.session){try{localStorage.removeItem("sb-uxrltzlxdttbjstomhkb-auth-token")}catch(e){}stzGo(LOGIN,true);return}user=data.session.user;document.getElementById("gate")&&document.getElementById("gate").remove();start()}).catch(()=>stzGo(LOGIN,true));
+async function stzAs(){const id=new URLSearchParams(location.search).get("as");if(!id)return null;const a=await db.rpc("is_admin");if(!a.data)return null;const l=await db.rpc("admin_list_users");const t=(l.data||[]).find(x=>x.id===id)||{};const d=document.createElement("div");d.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#1b1530;border:1px solid #a78bfa;color:#fff;padding:9px 14px;border-radius:12px;font:600 13px system-ui;max-width:92%";d.textContent="Admin view: "+(t.full_name||t.email||id)+" · ";const k=document.createElement("a");k.href="admin.html";k.textContent="Back to admin";k.style.color="#facc15";d.appendChild(k);document.body.appendChild(d);return {id,email:t.email||"",user_metadata:{}}}
+db.auth.getSession().then(async({data,error})=>{if(error||!data.session){try{localStorage.removeItem("sb-uxrltzlxdttbjstomhkb-auth-token")}catch(e){}stzGo(LOGIN,true);return}user=(await stzAs())||data.session.user;document.getElementById("gate")&&document.getElementById("gate").remove();start()}).catch(()=>stzGo(LOGIN,true));
 setTimeout(()=>{if(document.getElementById("gate"))stzGo(LOGIN,true)},10000);
 window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
 
