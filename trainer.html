@@ -65,24 +65,34 @@ video{width:100%;max-height:300px;border-radius:12px;background:#000;margin-top:
 
 <header>
   <a class="logo" href="index.html">Stezeo</a>
-  <div class="hl"><span id="who" class="mut"></span><a href="index.html">Home</a><a href="user.html">Student view</a><button id="out">Log out</button></div>
+  <div class="hl"><span id="who" class="mut"></span><a href="index.html">Home</a><a href="user.html">User view</a><button id="out">Log out</button></div>
 </header>
 <nav class="tabs" id="tabs">
-  <button data-t="home" class="on">Dashboard</button>
+  <button data-href="compotion.html">1 · Competition</button>
+  <button data-href="user.html">2 · User dashboard</button>
+  <button data-t="home" class="on">3 · Analysis</button>
+  <button data-t="intro" data-grp="intro,create,mine">4 · Video training</button>
+  <button data-t="progress">5 · User training progress</button>
+  <button data-t="rating">6 · Rating points</button>
+  <button data-t="profile">Profile</button>
+</nav>
+<nav class="tabs" id="sub" style="display:none">
   <button data-t="intro">My intro video</button>
   <button data-t="create">Add training</button>
   <button data-t="mine">My trainings</button>
-  <button data-t="profile">Profile</button>
 </nav>
 
 <main>
 <section id="home" class="on">
-  <h1>Trainer dashboard</h1>
-  <p class="sm">Upload your introduction and your training videos here. Students see them on the Stezeo website.</p>
+  <h1>Analysis</h1>
+  <p class="sm">Upload your introduction and your training videos here. Users see them on the Stezeo website.</p>
   <div class="grid" style="margin-top:14px">
     <div class="stat"><b id="s1">0</b>Intro video</div>
     <div class="stat"><b id="s2">0</b>Trainings</div>
     <div class="stat"><b id="s3">0</b>Training videos</div>
+    <div class="stat"><b id="s4">0</b>Waiting admin</div>
+    <div class="stat"><b id="s5">0</b>Canceled</div>
+    <div class="stat"><b id="s6">0</b>Users who bought</div>
   </div>
   <div class="card">
     <h2>Rules for trainers</h2>
@@ -90,8 +100,8 @@ video{width:100%;max-height:300px;border-radius:12px;background:#000;margin-top:
       <li>You can only teach the <b>21 skills</b> listed on Stezeo. Other skills are not allowed.</li>
       <li>You <b>cannot set the price</b>. Stezeo sets it automatically by skill tier and level.</li>
       <li>Upload only your own work. No copied videos, no adult, hateful or illegal content.</li>
-      <li>Your intro video appears on Home and student dashboards only after admin approval.</li>
-      <li>Your training videos appear in the student <b>Training</b> page after the student pays.</li>
+      <li>Your intro video appears on Home and user dashboards only after admin approval.</li>
+      <li>Your training videos appear in the user <b>Training</b> page after the user pays.</li>
       <li>Video files: MP4, WebM or MOV, maximum <span class="mxmb"></span> MB each.</li>
     </ul>
   </div>
@@ -104,8 +114,15 @@ video{width:100%;max-height:300px;border-radius:12px;background:#000;margin-top:
   <div class="card" id="introForm">
     <h2>Upload introduction</h2>
     <label for="iTitle">Title</label><input id="iTitle" maxlength="90" placeholder="Example: Hi, I teach Video Editing">
-    <label for="iDesc">About you (bio)</label><textarea id="iDesc" maxlength="600" placeholder="Who are you, your experience, what students will learn"></textarea>
-    <label>Skills you teach (allowed skills only)</label><div id="iSkills"></div>
+    <label for="iDesc">About you (bio)</label><textarea id="iDesc" maxlength="600" placeholder="Who are you, your experience, what users will learn"></textarea>
+    <label for="iSkill">Skill</label><select id="iSkill"></select>
+    <label>Level</label>
+    <div class="lv" id="iLv">
+      <label><input type="radio" name="ilv" value="1" checked>Level 1</label>
+      <label><input type="radio" name="ilv" value="2">Level 2</label>
+      <label><input type="radio" name="ilv" value="3">Level 3</label>
+    </div>
+    <div class="price"><span>Price (automatic):</span><b id="iPrice">$0</b><span class="mut" id="iTier"></span></div>
     <label for="iFile">Intro video (maximum 60 seconds)</label><input id="iFile" type="file" accept="video/mp4,video/webm,video/quicktime">
     <label for="iThumb">Thumbnail image (optional)</label><input id="iThumb" type="file" accept="image/png,image/jpeg,image/webp">
     <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input type="checkbox" id="iOk" style="margin-top:4px"> I confirm this video is my own and is about the allowed skills only.</label>
@@ -127,7 +144,7 @@ video{width:100%;max-height:300px;border-radius:12px;background:#000;margin-top:
     </div>
     <div class="price"><span>Price set by Stezeo:</span><b id="cPrice">$0</b><span class="mut" id="cTier"></span></div>
     <label for="cTitle">Training title</label><input id="cTitle" maxlength="90" placeholder="Example: Video Editing for Beginners">
-    <label for="cDesc">Training bio (what students will learn)</label><textarea id="cDesc" maxlength="800"></textarea>
+    <label for="cDesc">Training bio (what users will learn)</label><textarea id="cDesc" maxlength="800"></textarea>
     <label for="cLTitle">First video title</label><input id="cLTitle" maxlength="90" placeholder="Lesson 1: Introduction">
     <label for="cFile">Training video</label><input id="cFile" type="file" accept="video/mp4,video/webm,video/quicktime">
     <label for="cThumb">Cover image (optional)</label><input id="cThumb" type="file" accept="image/png,image/jpeg,image/webp">
@@ -139,8 +156,20 @@ video{width:100%;max-height:300px;border-radius:12px;background:#000;margin-top:
 
 <section id="mine">
   <h1>My trainings</h1>
-  <p class="sm">Add more videos to a training, or hide it from students.</p>
+  <p class="sm">Add more videos to a training, or hide it from users.</p>
   <div id="mineList"></div>
+</section>
+
+<section id="progress">
+  <h1>User training progress</h1>
+  <p class="sm">See how the users who bought your trainings are doing.</p>
+  <div id="progList"></div>
+</section>
+
+<section id="rating">
+  <h1>Rating points</h1>
+  <div class="card"><div class="price"><span>Your rating points:</span><b id="rPts">0</b></div>
+  <p class="sm" style="margin-top:10px">Rating points are given by the Stezeo admin. Keep uploading good quality training videos to earn more.</p></div>
 </section>
 
 <section id="profile">
@@ -200,17 +229,23 @@ db.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')stzGo('index.html',true)});
 $('out').onclick=async()=>{await db.auth.signOut();stzGo('index.html',true)};
 
 /* ---------- tabs ---------- */
-function tab(t){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
-$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)};
+const VG=['intro','create','mine'];
+function tab(t){document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===t));
+ document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(b.dataset.grp&&VG.includes(t)&&b.dataset.grp.includes(t))));
+ $('sub').style.display=VG.includes(t)?'flex':'none';document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-href]');if(h)return stzGo(h.dataset.href);const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)});
 
 /* ---------- forms ---------- */
 function drawForms(){
- $('iSkills').innerHTML=Object.keys(TIERS).map(g=>`<div class="gt">${TIERS[g].n}</div><div class="chips">${TIERS[g].s.map(s=>`<label><input type="checkbox" name="isk" value="${esc(s)}">${esc(s)}</label>`).join('')}</div>`).join('');
+ $('iSkill').innerHTML=Object.keys(TIERS).map(g=>`<optgroup label="${TIERS[g].n}">${TIERS[g].s.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}</optgroup>`).join('');
  $('cSkill').innerHTML=Object.keys(TIERS).map(g=>`<optgroup label="${TIERS[g].n}">${TIERS[g].s.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}</optgroup>`).join('');
- showPrice();
+ showPrice();showIPrice();
 }
 const curLv=()=>+(document.querySelector('input[name=lv]:checked')||{value:1}).value;
 function showPrice(){const s=$('cSkill').value,l=curLv(),p=priceOf(s,l);$('cPrice').textContent=p?'$'+p:'—';$('cTier').textContent=tierOf(s)+' · Level '+l}
+const curILv=()=>+(document.querySelector('input[name=ilv]:checked')||{value:1}).value;
+function showIPrice(){const s=$('iSkill').value,l=curILv(),p=priceOf(s,l);$('iPrice').textContent=p?'$'+p:'—';$('iTier').textContent=tierOf(s)+' · Level '+l}
+$('iSkill').onchange=showIPrice;$('iLv').onchange=showIPrice;
 $('cSkill').onchange=showPrice;$('cLv').onchange=showPrice;
 
 function checkVideo(f){
@@ -242,30 +277,49 @@ async function loadAll(){
  const ids=myCourses.map(c=>c.id);
  if(ids.length){const r=await db.from('lessons').select('*').in('course_id',ids).order('lesson_order');myLessons=r.data||[]}else myLessons=[];
  $('s1').textContent=myIntros.length;$('s2').textContent=myCourses.length;$('s3').textContent=myLessons.length;
- drawIntros();drawMine();
+ $('s4').textContent=myLessons.filter(l=>l.status==='pending').length+myIntros.filter(v=>String(v.review_status||'pending')==='pending').length;
+ $('s5').textContent=myLessons.filter(l=>l.status==='canceled').length+myIntros.filter(v=>v.review_status==='rejected').length;
+ drawIntros();drawMine();loadExtra();
+}
+
+/* ---------- analysis buyers, progress, rating ---------- */
+async function loadExtra(){
+ const tp=await db.from('teacher_profiles').select('rating_points').eq('user_id',user.id).maybeSingle();
+ $('rPts').textContent=(tp.data&&tp.data.rating_points)||0;
+ const ids=myCourses.map(c=>c.id);
+ if(!ids.length){$('s6').textContent=0;$('progList').innerHTML='<div class="card"><p class="sm">No users yet.</p></div>';return}
+ const ac=await db.from('course_access').select('*').in('course_id',ids).eq('access_status','active');
+ const rows=ac.data||[];const uids=[...new Set(rows.map(r=>r.student_id))];$('s6').textContent=uids.length;
+ const lids=myLessons.filter(l=>l.status==='published').map(l=>l.id);
+ const lp=lids.length&&uids.length?(await db.from('lesson_progress').select('*').in('lesson_id',lids).in('student_id',uids)).data||[]:[];
+ const pr=uids.length?(await db.from('profiles').select('id,full_name').in('id',uids)).data||[]:[];
+ $('progList').innerHTML=rows.map(r=>{const c=myCourses.find(x=>String(x.id)===String(r.course_id))||{};
+  const ls=myLessons.filter(l=>String(l.course_id)===String(r.course_id)&&l.status==='published');
+  const done=lp.filter(p=>p.student_id===r.student_id&&p.completed&&ls.some(l=>l.id===p.lesson_id)).length,pc=ls.length?Math.round(done/ls.length*100):0;
+  const nm=(pr.find(p=>p.id===r.student_id)||{}).full_name||'User';
+  return `<div class="card"><div class="row"><h2>${esc(nm)}</h2><span class="tag g">${pc}%</span></div><p class="sm">${esc(c.title||'Training')} · ${done}/${ls.length} videos</p></div>`}).join('')||'<div class="card"><p class="sm">No user has bought your training yet.</p></div>';
 }
 
 /* ---------- INTRO ---------- */
 function drawIntros(){
  $('introList').innerHTML=myIntros.map(v=>{
   const st=String(v.review_status|| (v.is_published?'approved':'pending')).toLowerCase();
-  const label=st==='approved'?'Approved':st==='rejected'?'Rejected':'Pending review';
+  const label=st==='approved'?'Approved':st==='rejected'?'Canceled':'Pending review';
   const cls=st==='approved'?'g':st==='rejected'?'r':'';
-  return `<div class="card"><div class="row"><div><h2>${esc(v.title)}</h2>${(Array.isArray(v.skills)?v.skills:[]).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}<span class="tag ${cls}">${label}</span></div>
+  return `<div class="card"><div class="row"><div><h2>${esc(v.title)}</h2>${(Array.isArray(v.skills)?v.skills:[]).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}<span class="tag ${cls}">${label}</span>${v.price?`<span class="tag g">$${esc(v.price)} · Level ${esc(v.level||1)}</span>`:''}</div>
   <button class="btn s d" data-idel="${esc(v.id)}">Delete</button></div>
   <p class="sm" style="margin-top:6px">${esc(v.description||'')}</p>
   ${v.thumbnail_url?`<img src="${esc(/^https?:/.test(v.thumbnail_url)?v.thumbnail_url:pubUrl(B.intro,v.thumbnail_url))}" alt="Intro thumbnail" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:8px">`:''}
-  <video controls playsinline preload="metadata" src="${esc(/^https?:/.test(v.video_url)?v.video_url:pubUrl(B.intro,v.video_url))}"></video></div>`;
+  <video controls playsinline preload="metadata" src="${esc(/^https?:/.test(v.video_url)?v.video_url:pubUrl(B.intro,v.video_url))}"></video>${st==='rejected'?'<p class="msg">Canceled by admin. Delete it and upload a new intro video.</p>':''}</div>`;
  }).join('');
  $('introForm').style.display=myIntros.length?'none':'block';
  if(myIntros.length)$('introList').insertAdjacentHTML('beforeend','<p class="sm">You already have an introduction. Delete it first if you want to upload a new one.</p>');
 }
 $('iGo').onclick=async()=>{
- const title=$('iTitle').value.trim(),desc=$('iDesc').value.trim(),skills=[...document.querySelectorAll('input[name=isk]:checked')].map(x=>x.value),f=$('iFile').files[0],th=$('iThumb').files[0];
+ const title=$('iTitle').value.trim(),desc=$('iDesc').value.trim(),skills=[$('iSkill').value],ilv=curILv(),iprice=priceOf($('iSkill').value,curILv()),f=$('iFile').files[0],th=$('iThumb').files[0];
  if(title.length<3)return say('iMsg','Write a title.');
  if(desc.length<20)return say('iMsg','Write your bio (at least 20 characters).');
- if(!skills.length)return say('iMsg','Choose at least one skill.');
- if(skills.some(s=>!ALL.find(a=>a.name===s)))return say('iMsg','One skill is not allowed.');
+  if(skills.some(s=>!ALL.find(a=>a.name===s)))return say('iMsg','One skill is not allowed.');
  let e=checkVideo(f)||checkImg(th);if(e)return say('iMsg',e);
  if(!$('iOk').checked)return say('iMsg','Please tick the confirmation box.');
  $('iGo').disabled=true;say('iMsg','Checking video duration…','ok');
@@ -277,7 +331,7 @@ $('iGo').onclick=async()=>{
   say('iMsg','Uploading… do not close this page.','ok');
   const vp=user.id+'/intro-'+Date.now()+'-'+fname(f);await upload(B.intro,vp,f);up.push(vp);
   let tp=null;if(th){tp=user.id+'/intro-thumb-'+Date.now()+'-'+fname(th);await upload(B.intro,tp,th);up.push(tp)}
-  const r=await db.from('teacher_intro_videos').insert({teacher_user_id:user.id,title,description:desc,video_url:vp,thumbnail_url:tp,skills,review_status:'pending',is_published:false,published_at:null});
+  const r=await db.from('teacher_intro_videos').insert({teacher_user_id:user.id,title,description:desc,video_url:vp,thumbnail_url:tp,skills,level:ilv,price:iprice,review_status:'pending',is_published:false,published_at:null});
   if(r.error)throw new Error(r.error.message);
   say('iMsg','Submitted successfully. Your introduction is waiting for admin review.','ok');
   ['iTitle','iDesc','iFile','iThumb'].forEach(i=>$(i).value='');$('iOk').checked=false;
@@ -310,9 +364,9 @@ $('cGo').onclick=async()=>{
   let turl=null;if(th){const tp=user.id+'/course-thumb-'+Date.now()+'-'+fname(th);await upload(B.intro,tp,th);up.push([B.intro,tp]);turl=pubUrl(B.intro,tp)}
   const c=await db.from('courses').insert({teacher_id:user.id,skill_id:ids.skill_id,skill_level_id:ids.skill_level_id,title,description:desc,price,currency:'USD',thumbnail_url:turl,status:'published'}).select().single();
   if(c.error)throw new Error(c.error.message);courseId=c.data.id;
-  const l=await db.from('lessons').insert({course_id:courseId,title:lt,description:'',video_url:vp,lesson_order:1,status:'published'});
+  const l=await db.from('lessons').insert({course_id:courseId,title:lt,description:'',video_url:vp,lesson_order:1,status:'pending'});
   if(l.error)throw new Error(l.error.message);
-  say('cMsg','Done! Your training is published. Students will find it in the Training page.','ok');
+  say('cMsg','Sent! Admin will review your video. After approval it appears in training.html.','ok');
   ['cTitle','cDesc','cLTitle','cFile','cThumb'].forEach(i=>$(i).value='');$('cOk').checked=false;
   await loadAll();tab('mine');
  }catch(err){
@@ -330,7 +384,7 @@ function drawMine(){
   return `<div class="card"><div class="row"><div><h2>${esc(c.title)}</h2><span class="tag">${esc(sName(c.skill_id))}</span><span class="tag">Level ${esc(lNum(c.skill_level_id))}</span><span class="tag">$${esc(c.price)}</span><span class="tag ${c.status==='published'?'g':'r'}">${c.status==='published'?'Published':'Hidden'}</span></div>
   <button class="btn s" data-cpub="${esc(c.id)}">${c.status==='published'?'Hide':'Publish'}</button></div>
   <p class="sm" style="margin-top:6px">${esc(c.description||'')}</p>
-  <div style="margin-top:10px">${ls.map(l=>`<div class="lesson"><span>${esc(l.lesson_order)}. ${esc(l.title)}</span><button class="btn s d" data-ldel="${esc(l.id)}">Delete</button></div>`).join('')||'<p class="sm">No videos yet.</p>'}</div>
+  <div style="margin-top:10px">${ls.map(l=>`<div class="lesson"><span>${esc(l.lesson_order)}. ${esc(l.title)} <span class="tag ${l.status==='published'?'g':l.status==='canceled'?'r':''}">${l.status==='published'?'Approved':l.status==='canceled'?'Canceled':'Waiting admin'}</span></span><button class="btn s d" data-ldel="${esc(l.id)}">Delete</button></div>`).join('')||'<p class="sm">No videos yet.</p>'}</div>
   <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:6px"><label>Add another video</label>
   <input id="nt-${esc(c.id)}" placeholder="Video title" maxlength="90"><input id="nf-${esc(c.id)}" type="file" accept="video/mp4,video/webm,video/quicktime" style="margin-top:8px">
   <button class="btn s" style="margin-top:10px" data-ladd="${esc(c.id)}">Upload video</button><p class="msg" id="nm-${esc(c.id)}"></p></div></div>`}).join('')||'<div class="card"><p class="sm">You have no trainings yet. Open "Add training" to create your first one.</p></div>';
@@ -344,8 +398,8 @@ $('mineList').onclick=async e=>{
   add.disabled=true;say(m,'Uploading… do not close this page.','ok');let vp=null;
   try{vp=user.id+'/'+Date.now()+'-'+fname(f);await upload(B.lesson,vp,f);
    const n=Math.max(0,...myLessons.filter(l=>String(l.course_id)===id).map(l=>+l.lesson_order||0))+1;
-   const r=await db.from('lessons').insert({course_id:id,title:t,description:'',video_url:vp,lesson_order:n,status:'published'});if(r.error)throw new Error(r.error.message);
-   await loadAll()}catch(err){if(vp)await db.storage.from(B.lesson).remove([vp]);say(m,err.message);add.disabled=false}}
+   const r=await db.from('lessons').insert({course_id:id,title:t,description:'',video_url:vp,lesson_order:n,status:'pending'});if(r.error)throw new Error(r.error.message);
+   say(m,'Sent for admin review.','ok');await loadAll()}catch(err){if(vp)await db.storage.from(B.lesson).remove([vp]);say(m,err.message);add.disabled=false}}
 };
 
 /* ---------- intro list actions ---------- */
