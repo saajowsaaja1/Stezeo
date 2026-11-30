@@ -180,11 +180,12 @@ document.querySelectorAll('.mxmb').forEach(e=>e.textContent=MAXMB);
 let user=null,skillsDb=[],levelsDb=[],myIntros=[],myCourses=[],myLessons=[];
 
 /* ---------- guard: only logged-in trainers ---------- */
+async function stzAs(){const id=new URLSearchParams(location.search).get("as");if(!id)return null;const a=await db.rpc("is_admin");if(!a.data)return null;const l=await db.rpc("admin_list_users");const t=(l.data||[]).find(x=>x.id===id)||{};const d=document.createElement("div");d.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#1b1530;border:1px solid #a78bfa;color:#fff;padding:9px 14px;border-radius:12px;font:600 13px system-ui;max-width:92%";d.textContent="Admin view: "+(t.full_name||t.email||id)+" · ";const k=document.createElement("a");k.href="admin.html";k.textContent="Back to admin";k.style.color="#facc15";d.appendChild(k);document.body.appendChild(d);return {id,email:t.email||"",user_metadata:{}}}
 (async()=>{
  try{
   const {data:{session}}=await db.auth.getSession();
   if(!session){stzGo('login.html?next=trainer.html',true);return}
-  user=session.user;
+  user=(await stzAs())||session.user;
   const {data:p}=await db.from('profiles').select('role,full_name,bio').eq('id',user.id).maybeSingle();
   if(!p||(p.role!=='trainer'&&p.role!=='admin')){stzGo('user.html',true);return}
   $('who').textContent=p.full_name||user.email;$('pName').value=p.full_name||'';$('pBio').value=p.bio||'';
