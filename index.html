@@ -355,22 +355,16 @@ dialog{box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 34px rgba(230,185,60,.18),0 0 6
   .step:hover,.fee:hover,.card:hover,.cc:hover{transform:none}
 }
 
-/* --- Featured video: medium-large 16:9 rectangle, whole video visible --- */
-#featTop .stzp:not(:fullscreen),#featTop .stzp[data-o=l]:not(:fullscreen){
-  width:min(100%,720px)!important;
-  aspect-ratio:16/9;
-  border-radius:12px;
-}
-#featTop .stzp:not(:-webkit-full-screen),#featTop .stzp[data-o=l]:not(:-webkit-full-screen){
-  width:min(100%,720px)!important;
-  aspect-ratio:16/9;
-  border-radius:12px;
-}
-/* only if the uploaded video itself is tall (portrait): keep it from becoming a tiny strip */
-#featTop .stzp[data-o=p]:not(:fullscreen){width:min(100%,380px)!important;aspect-ratio:3/4}
-#featTop .stzp video,#featTop .stzp[data-o] video{object-fit:contain}
+/* --- Featured video: no frame, each video shows whole at its own size --- */
+#featTop .stzp:not(:fullscreen){width:min(100%,560px)!important;aspect-ratio:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:18px}
+#featTop .stzp:not(:-webkit-full-screen){width:min(100%,560px)!important;aspect-ratio:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:18px}
+#featTop .stzp[data-o=p]:not(:fullscreen){width:fit-content!important;max-width:100%}
+#featTop .stzp[data-o=p]:not(:-webkit-full-screen){width:fit-content!important;max-width:100%}
+#featTop .stzp:not(:fullscreen) video{width:100%!important;height:auto!important;aspect-ratio:auto!important;max-height:78vh!important;object-fit:contain;background:transparent!important;border-radius:inherit}
+#featTop .stzp:not(:-webkit-full-screen) video{width:100%!important;height:auto!important;aspect-ratio:auto!important;max-height:78vh!important;object-fit:contain;background:transparent!important;border-radius:inherit}
+#featTop .stzp[data-o=p]:not(:fullscreen) video{width:auto!important;max-width:100%!important;height:min(62vh,560px)!important;margin:0 auto}
+#featTop .stzp[data-o=p]:not(:-webkit-full-screen) video{width:auto!important;max-width:100%!important;height:min(62vh,560px)!important;margin:0 auto}
 #featTop{margin:10px auto 4px}
-@media (max-width:640px){#featTop{margin-left:-8px;margin-right:-8px}}
 </style>
 </head>
 <body>
