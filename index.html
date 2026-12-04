@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stezeo – Build Future. Compete. Get hired.</title>
+<title>Stezeo – Learn skills. Compete. Get hired.</title>
 <style>
 :root{color-scheme:dark;--bg:#05060a;--card:#0e1017;--line:#1f2230;--ink:#f4f1ea;--muted:#9a9db0;--gold:#F5B301;--red:#E8192C;--purple:#8B3DFF;--orange:#FF7A1A}
 *{box-sizing:border-box;margin:0}
@@ -355,19 +355,22 @@ dialog{box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 34px rgba(230,185,60,.18),0 0 6
   .step:hover,.fee:hover,.card:hover,.cc:hover{transform:none}
 }
 
-/* --- Featured video: wide rectangle (16:9), whole video visible, not reel-style --- */
-#featTop .stzp:not(:fullscreen),#featTop .stzp[data-o]:not(:fullscreen){
-  width:min(100%,560px)!important;
+/* --- Featured video: medium-large 16:9 rectangle, whole video visible --- */
+#featTop .stzp:not(:fullscreen),#featTop .stzp[data-o=l]:not(:fullscreen){
+  width:min(100%,720px)!important;
   aspect-ratio:16/9;
   border-radius:12px;
 }
-#featTop .stzp:not(:-webkit-full-screen),#featTop .stzp[data-o]:not(:-webkit-full-screen){
-  width:min(100%,560px)!important;
+#featTop .stzp:not(:-webkit-full-screen),#featTop .stzp[data-o=l]:not(:-webkit-full-screen){
+  width:min(100%,720px)!important;
   aspect-ratio:16/9;
   border-radius:12px;
 }
+/* only if the uploaded video itself is tall (portrait): keep it from becoming a tiny strip */
+#featTop .stzp[data-o=p]:not(:fullscreen){width:min(100%,380px)!important;aspect-ratio:3/4}
 #featTop .stzp video,#featTop .stzp[data-o] video{object-fit:contain}
 #featTop{margin:10px auto 4px}
+@media (max-width:640px){#featTop{margin-left:-8px;margin-right:-8px}}
 </style>
 </head>
 <body>
