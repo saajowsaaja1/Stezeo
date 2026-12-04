@@ -192,7 +192,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .stzp:fullscreen,.stzp:-webkit-full-screen{width:100%;height:100%;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center}.stzp:fullscreen video,.stzp:-webkit-full-screen video{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
 @media(max-width:560px){.stzp{border-radius:16px}.stzp .bar{gap:6px;padding:26px 8px 8px}.stzp .vol{width:58px}.stzp button.big{width:60px;height:60px}.stzp .bar button{width:30px;height:30px}}
 @media(max-width:380px){.stzp .vol{display:none}}
-#featTop{max-width:920px;margin:14px auto 0;position:relative;z-index:2}#featTop .stzp[data-o=p] video{height:min(68vh,620px)}</style>
+/* Portrait 9:16 reel-style featured video (only the video box is cropped, never the page) */
+#featTop{display:flex;justify-content:center;margin:14px auto 6px;position:relative;z-index:2}
+#featTop[hidden]{display:none}
+#featTop .stzp,#featTop .stzp[data-o]{width:min(100%,360px,calc(78vh*9/16))!important;aspect-ratio:9/16;border-radius:28px;background:#0b0814;border:1px solid rgba(230,185,60,.55);box-shadow:0 0 0 1px rgba(255,216,74,.14),0 22px 60px rgba(0,0,0,.6),0 0 46px rgba(230,185,60,.22),0 0 90px rgba(139,61,255,.38)}
+#featTop .stzp video,#featTop .stzp[data-o] video{width:100%!important;height:100%!important;aspect-ratio:auto!important;max-height:none!important;object-fit:cover;border-radius:inherit;background:#0b0814}
+#featTop .stzp .bar{transition:opacity .35s ease;padding:44px 12px 12px}
+#featTop .stzp.idle .bar{opacity:0;pointer-events:none}
+#featTop .stzp:fullscreen,#featTop .stzp:-webkit-full-screen{width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;border:0!important;box-shadow:none!important;background:#000}
+#featTop .stzp:fullscreen video,#featTop .stzp:-webkit-full-screen video{object-fit:contain!important;border-radius:0}</style>
 <style>html.guest section:not(#intro):not(#trainings):not(#ads),html.guest .cta,html.guest footer,html.guest .mem:not(.pub){display:none!important}</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -458,6 +466,7 @@ function stzpInit(root){(root||document).querySelectorAll('.stzp:not([data-i])')
  const fs=()=>{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const r=p.requestFullscreen||p.webkitRequestFullscreen;if(r)r.call(p);else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
  p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='mute'){v.muted=!v.muted;if(!v.muted&&v.volume===0)v.volume=.8;v.play().catch(()=>{})}else if(k==='fs')fs()});
  v.muted=true;const go=()=>{if(v.paused)v.play().catch(()=>{})};go();v.addEventListener('canplay',go);v.addEventListener('pause',()=>{if(!document.hidden&&!document.fullscreenElement&&!document.webkitFullscreenElement)setTimeout(go,150)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});['pointerdown','touchstart'].forEach(k=>document.addEventListener(k,go,{once:true,passive:true}));
+ let it;const wake=()=>{p.classList.remove('idle');clearTimeout(it);it=setTimeout(()=>{if(!v.paused)p.classList.add('idle')},2500)};['pointermove','pointerdown','touchstart','keydown','focusin'].forEach(k=>p.addEventListener(k,wake,{passive:true}));wake();
  upV();fill(sk)})}
 let last='';
 async function load(){try{const r=await fetch(SB_URL+'/ad_videos?select=*&order=created_at.desc&limit=1',{headers:{apikey:SB_KEY}});if(!r.ok)return;
