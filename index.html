@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stezeo – Learn skills. Compete. Get hired.</title>
+<title>Stezeo – Build Future. Compete. Get hired.</title>
 <style>
 :root{color-scheme:dark;--bg:#05060a;--card:#0e1017;--line:#1f2230;--ink:#f4f1ea;--muted:#9a9db0;--gold:#F5B301;--red:#E8192C;--purple:#8B3DFF;--orange:#FF7A1A}
 *{box-sizing:border-box;margin:0}
@@ -365,6 +365,10 @@ dialog{box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 34px rgba(230,185,60,.18),0 0 6
 #featTop .stzp[data-o=p]:not(:fullscreen) video{width:auto!important;max-width:100%!important;height:min(62vh,560px)!important;margin:0 auto}
 #featTop .stzp[data-o=p]:not(:-webkit-full-screen) video{width:auto!important;max-width:100%!important;height:min(62vh,560px)!important;margin:0 auto}
 #featTop{margin:10px auto 4px}
+/* --- Featured video controls: only mute + fullscreen. No timeline, no times, no volume slider, never pausable --- */
+#featTop .stzp .seek,#featTop .stzp .tm,#featTop .stzp .vol{display:none!important}
+#featTop .stzp .bar{justify-content:flex-end;gap:6px;padding:34px 10px 10px}
+#featTop .stzp video{pointer-events:none}
 </style>
 </head>
 <body>
