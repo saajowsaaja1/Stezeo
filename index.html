@@ -223,6 +223,149 @@ window.stzGo=function(rel,replace){var u=String(rel||"index.html");location[repl
 #am .lk{margin-top:12px;font-size:.9rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 #am a{color:#FFD84A}
 </style>
+
+<style id="stezeo-neon-theme">
+/* =====================================================================
+   STEZEO – Premium luxury neon theme (CSS only: colors, gradients,
+   glow and animation). Added last so it overrides earlier theme blocks.
+   No layout, HTML, JavaScript or Supabase code is touched.
+   ===================================================================== */
+
+/* --- Palette --- */
+:root{
+  --bg:#04120C;
+  --ink:#CDEBD6;           /* soft green main text */
+  --muted:#A9D0B8;
+  --gold:#E6B93C;
+  --yellow:#FFD84A;
+  --orange:#FF8A1F;
+  --red:#FF5C65;
+  --purple:#9333EA;
+  --neon-red:rgba(255,92,101,.55);
+  --grad-gold:linear-gradient(90deg,#FFD84A,#FF8A1F,#E6B93C,#FFD84A);
+}
+body{color:var(--ink)}
+
+/* --- Smooth, continuously moving gradient background (red / purple / orange / yellow / gold) --- */
+html::before{
+  content:"";
+  position:fixed;
+  inset:-50%;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(40% 40% at 25% 25%,rgba(255,92,101,.55),transparent 70%),
+    radial-gradient(38% 38% at 75% 20%,rgba(147,51,234,.55),transparent 70%),
+    radial-gradient(40% 40% at 78% 75%,rgba(255,138,31,.45),transparent 70%),
+    radial-gradient(36% 36% at 28% 78%,rgba(255,216,74,.30),transparent 70%),
+    radial-gradient(30% 30% at 50% 50%,rgba(230,185,60,.22),transparent 70%);
+  opacity:.38;
+  animation:stzSpin 90s linear infinite;
+  will-change:transform;
+}
+@keyframes stzSpin{
+  from{transform:rotate(0deg) scale(1.05)}
+  to{transform:rotate(360deg) scale(1.05)}
+}
+.glow{animation:stzFloat 16s ease-in-out infinite alternate}
+@keyframes stzFloat{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(22px,-16px,0) scale(1.08)}
+}
+
+/* --- Important headings: animated orange / yellow / gold gradient + red neon glow --- */
+@keyframes stzShimmer{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+h1,h2,.tier h3{
+  background:var(--grad-gold)!important;
+  background-size:220% 100%!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+  color:transparent!important;
+  -webkit-text-fill-color:transparent;
+  animation:stzShimmer 9s ease-in-out infinite;
+}
+h1,h2{filter:drop-shadow(0 0 14px rgba(255,92,101,.40))}
+h1{filter:drop-shadow(0 0 20px rgba(255,92,101,.48))}
+/* heading on the gold/green call-to-action band stays white for contrast */
+.cta h2{
+  background:none!important;
+  -webkit-text-fill-color:#fff;
+  color:#fff!important;
+  animation:none;
+  filter:drop-shadow(0 0 12px rgba(255,92,101,.55));
+}
+.logo{color:var(--gold);text-shadow:0 0 12px var(--neon-red),0 0 28px rgba(255,92,101,.30)}
+
+/* --- Text: green as the main text color --- */
+h3,.info b{color:var(--ink)}
+.hero p.sub,.lead,.fee small,.skills span,.step p,.info small,#note,.mb,.tier ul,.rules li,.sm,footer{color:var(--ink)!important}
+.chip,.lv button{color:var(--ink)}
+nav a{color:var(--ink);transition:color .25s ease,text-shadow .25s ease}
+nav ul a:not(.btn):hover{color:var(--yellow);text-shadow:0 0 10px var(--neon-red)}
+.cta p{color:#fff}
+
+/* --- Buttons: animated gold/orange/red gradient with soft glow --- */
+.btn{transition:transform .25s ease,box-shadow .25s ease}
+.btn.p,.cta .btn,.btn:not(.s):not(.o){
+  background:linear-gradient(90deg,#FF8A1F,#FFD84A,#FF5C65,#FF8A1F)!important;
+  background-size:250% 100%!important;
+  color:#04120C!important;
+  border:1px solid #FFE680!important;
+  box-shadow:0 0 18px rgba(255,138,31,.42),0 0 36px rgba(255,92,101,.24),inset 0 1px 0 rgba(255,255,255,.6)!important;
+  animation:stzShimmer 7s ease-in-out infinite;
+}
+.btn.p:hover,.cta .btn:hover,.btn:not(.s):not(.o):hover{
+  box-shadow:0 0 26px rgba(255,216,74,.55),0 0 50px rgba(255,92,101,.36),inset 0 1px 0 rgba(255,255,255,.6)!important;
+}
+.btn.o,.btn.s{
+  color:var(--yellow)!important;
+  box-shadow:0 0 12px rgba(230,185,60,.28),inset 0 0 12px rgba(230,185,60,.08)!important;
+}
+.btn.o:hover,.btn.s:hover{
+  box-shadow:0 0 22px rgba(230,185,60,.48),inset 0 0 14px rgba(230,185,60,.14)!important;
+}
+.btn:disabled{animation:none}
+.chip.grp.on,.tab.on{box-shadow:0 0 14px rgba(255,138,31,.38)}
+
+/* --- Glowing cards, dialogs and sections --- */
+.tier,.step,.fee,.card,.cc{
+  box-shadow:0 8px 30px rgba(0,20,10,.55),0 0 22px rgba(147,51,234,.16),0 0 18px rgba(255,92,101,.07),inset 0 1px 0 rgba(255,216,74,.10)!important;
+  transition:box-shadow .3s ease,border-color .3s ease,transform .3s ease;
+}
+.tier:hover,.step:hover,.fee:hover,.card:hover,.cc:hover{
+  border-color:rgba(255,216,74,.50)!important;
+  box-shadow:0 10px 34px rgba(0,20,10,.55),0 0 30px rgba(255,138,31,.22),0 0 36px rgba(255,92,101,.18),inset 0 1px 0 rgba(255,216,74,.14)!important;
+}
+.step:hover,.fee:hover,.card:hover,.cc:hover{transform:translateY(-3px)}
+dialog{box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 34px rgba(230,185,60,.18),0 0 60px rgba(147,51,234,.20)!important}
+#am .box{box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 34px rgba(230,185,60,.20),0 0 60px rgba(255,92,101,.12)}
+.comp,#lessons{box-shadow:inset 0 0 90px rgba(147,51,234,.10),inset 0 0 50px rgba(255,92,101,.05)}
+
+/* --- Mobile + accessibility --- */
+@media (max-width:640px){
+  html::before{opacity:.32;animation-duration:120s}
+  h1,h2{filter:drop-shadow(0 0 9px rgba(255,92,101,.34))}
+  .glow{animation-duration:22s}
+}
+@media (prefers-reduced-motion:reduce){
+  html::before,.glow,h1,h2,.tier h3,.btn.p,.cta .btn,.btn:not(.s):not(.o){animation:none}
+  .step:hover,.fee:hover,.card:hover,.cc:hover{transform:none}
+}
+
+/* --- Featured video: medium-size rectangle (smaller than before) --- */
+#featTop .stzp:not(:fullscreen),#featTop .stzp[data-o]:not(:fullscreen){
+  width:min(100%,200px,calc(36vh*9/16))!important;
+  border-radius:10px;
+}
+#featTop .stzp:not(:-webkit-full-screen),#featTop .stzp[data-o]:not(:-webkit-full-screen){
+  width:min(100%,200px,calc(36vh*9/16))!important;
+  border-radius:10px;
+}
+#featTop{margin:10px auto 4px}
+</style>
 </head>
 <body>
 <header class="hero">
