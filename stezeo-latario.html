@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STEZEO | Stezeo Latario</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B1315;--card:#111c1f;--line:rgba(255,255,255,.09);--gold:#F4B41A;--em:#10B981;--ink:#f3f7f5;--mute:#93a8a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 90% -10%,#0d3a2c88,transparent 70%),linear-gradient(160deg,#0B1315,#0c1f1b);background-attachment:fixed;color:var(--ink);font:14px/1.55 Figtree,system-ui,sans-serif}
+a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+.layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:#0a1113;border-right:1px solid var(--line);padding:24px 16px}
+.logo{font:700 30px/1 "Cormorant Garamond",serif;color:var(--gold);letter-spacing:1px;margin:4px 10px 28px}
+.nav{display:block;width:100%;padding:12px 13px;border:0;border-radius:12px;background:transparent;color:var(--mute);text-align:left;margin:4px 0}
+.nav:hover,.nav.active{background:#10B98118;color:var(--gold)}
+.main{min-width:0;padding:26px clamp(16px,3vw,42px)}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.eyebrow{color:var(--em);letter-spacing:2px;text-transform:uppercase;font-size:10px;font-weight:800}
+.title{font:700 clamp(32px,4vw,48px)/1.05 "Cormorant Garamond",serif;margin:4px 0}.muted{color:var(--mute)}
+.btn{border:0;background:linear-gradient(110deg,#d99a0c,var(--gold));color:#1b1207;padding:12px 20px;border-radius:14px;font-weight:800;box-shadow:0 0 22px #F4B41A44}
+.btn.alt{background:#16262a;color:var(--gold);box-shadow:none;border:1px solid var(--line);padding:9px 14px;border-radius:12px}.btn:disabled{opacity:.5}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--line);border-radius:99px;background:#111c1f;padding:9px 15px;color:var(--mute)}
+.chip.active{border-color:var(--gold);color:var(--gold);background:#F4B41A14}
+.chip.sk.active{border-color:var(--em);color:var(--em);background:#10B98114}
+.price{color:var(--em);font-weight:700}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.field{background:#0B1315;border:1px solid var(--line);padding:11px;border-radius:12px;width:100%;min-width:0}
+/* fixed frame, size never changes */
+.frame{height:600px;overflow-y:auto;overflow-x:auto;margin-top:12px;border-radius:20px;border:1px solid #F4B41A88;background:#ffffff06;backdrop-filter:blur(10px);box-shadow:0 0 28px #10B98133,inset 0 0 22px #F4B41A12;scrollbar-width:thin;scrollbar-color:var(--gold) #0B1315}
+.frame::-webkit-scrollbar{width:9px;height:9px}.frame::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),var(--em));border-radius:9px}.frame::-webkit-scrollbar-track{background:#0B1315}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:#0f1d20;color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:1px;z-index:1}
+.medal{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;color:#1b1207}
+.m1{background:linear-gradient(135deg,#fff1a8,#F4B41A)}.m2{background:linear-gradient(135deg,#f2f5f7,#9aa7ad)}.m3{background:linear-gradient(135deg,#f0b07a,#a8642e)}
+.st{font-size:11px;font-weight:700;border-radius:99px;padding:4px 10px}.st.a{color:var(--em);background:#10B98120}.st.p{color:var(--gold);background:#F4B41A1f}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hide{display:none!important}.msg{min-height:22px;margin-top:8px;color:var(--gold)}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:50}
+.box{width:min(480px,100%);max-height:92vh;overflow:auto;background:#0f1a1d;border:1px solid #F4B41A88;border-radius:20px;padding:22px;box-shadow:0 0 40px #10B98133}
+.box h3{font:700 26px "Cormorant Garamond",serif;margin:0 0 12px}.box label{display:block;margin:10px 0 4px;color:var(--mute);font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:flex;gap:8px;overflow:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.logo{margin:0 10px 0 0}.nav{width:auto;white-space:nowrap;margin:0}}
+</style>
+<style id="gate">html::before{content:"STEZEO \00B7  Loading\2026";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0B1315;color:#F4B41A;font:800 1.1rem system-ui}</style>
+</head>
+<body><div class="layout">
+<aside class="side"><div class="logo">STEZEO</div>
+<a class="nav" href="user.html">User Dashboard</a><a class="nav" href="training.html">Training Videos</a><a class="nav" href="trainer.html">Trainer Dashboard</a><a class="nav active" href="stezeo-latario.html">Stezeo Latario</a><button class="nav" id="logout">Log out</button></aside>
+<main class="main">
+<header class="top"><div><div class="eyebrow">STEZEO ARENA</div><h1 class="title">Stezeo Latario</h1><div class="muted">Every skill has its own independent Latario. Show your work and climb the ranks.</div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="openUp">Upload Project</button><a class="btn alt" href="index.html">Homepage</a></div></header>
+
+<div class="chips" id="tiers"></div>
+<div class="chips" id="skills"></div>
+
+<section class="panel">
+<div class="row"><div><h3 style="font:700 26px 'Cormorant Garamond',serif;margin:0" id="lTitle">Stezeo Latario</h3><div class="muted" id="lSub"></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="q" placeholder="Search by Name or Entry #" style="width:240px"><button class="btn alt" id="goSearch">Search</button></div></div>
+<div class="frame"><table><thead><tr><th>Rank</th><th>Entry #</th><th>Name</th><th>Profile</th><th>Creativity</th><th>Quality</th><th>Storytelling</th><th>Total Points</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="pager"><span class="muted" id="info"></span><div style="display:flex;gap:8px;align-items:center"><button class="btn alt" id="prev">Previous</button><span class="muted" id="pg"></span><button class="btn alt" id="next">Next</button></div></div>
+</section>
+
+<section class="panel hide" id="adm"><h3 style="margin:0 0 8px;font:700 22px 'Cormorant Garamond',serif">Admin: give points</h3>
+<div class="row" style="justify-content:flex-start"><input class="field" id="aNo" placeholder="Entry #" style="width:110px"><input class="field" id="aC" placeholder="Creativity" style="width:120px"><input class="field" id="aQ" placeholder="Quality" style="width:120px"><input class="field" id="aS" placeholder="Storytelling" style="width:130px"><button class="btn" id="aGo">Save points</button></div><div class="msg" id="aMsg"></div></section>
+<div class="msg" id="gMsg" role="status"></div>
+</main></div>
+
+<div class="modal hide" id="upM"><div class="box"><h3>Upload Project</h3>
+<label>Name</label><input class="field" id="uName" maxlength="80">
+<label>Profile link</label><input class="field" id="uProf" placeholder="https://...">
+<label>Tier</label><select class="field" id="uTier"></select>
+<label>Stezeo Latario</label><select class="field" id="uSkill"></select>
+<label>Project video</label><input class="field" id="uFile" type="file" accept="video/*">
+<div class="msg" id="uMsg"></div>
+<div class="row" style="margin-top:10px"><button class="btn alt" id="uX">Cancel</button><button class="btn" id="uGo">Submit</button></div></div></div>
+
+<div class="modal hide" id="pfM"><div class="box"><h3 id="pfN"></h3><p class="muted" id="pfL" style="word-break:break-all"></p><div class="row"><button class="btn alt" id="pfX">Close</button><a class="btn" id="pfGo" target="_blank" rel="noopener noreferrer">Open profile</a></div></div></div>
+
+<script>
+const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b");
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SIZE=50,BUCKET="stezeo-latario-projects";
+const TIERS={lower:{n:"Lower Tier",p:7,s:["Video Editing","Thumbnail Design","Movie Recap","Graphic Design","Logo Editing","Photo Editing"]},
+medium:{n:"Medium Tier",p:10,s:["UI/UX","Data Analysis","English","AI Agent"]},
+high:{n:"High Tier",p:13,s:["AI Web","AI App","Web Design","Python","Java"]}};
+let user=null,isAdmin=false,tier="lower",skill=TIERS.lower.s[0],page=0,total=0,term="";
+const key=n=>n+" Latario";
+async function boot(){
+ const {data}=await db.auth.getSession();if(!data.session){location.replace("login.html?next=stezeo-latario.html");return}
+ user=data.session.user;
+ const p=await db.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
+ isAdmin=p.data?.role==="admin";$("adm").classList.toggle("hide",!isAdmin);$("uName").value=p.data?.full_name||"";
+ $("gate")&&$("gate").remove();drawNav();load();
+}
+function drawNav(){
+ $("tiers").innerHTML=Object.entries(TIERS).map(([k,t])=>`<button class="chip ${k===tier?"active":""}" data-t="${k}">${t.n} · <span class="price">$${t.p}/video</span></button>`).join("");
+ $("skills").innerHTML=TIERS[tier].s.map(s=>`<button class="chip sk ${s===skill?"active":""}" data-s="${esc(s)}">${esc(key(s))}</button>`).join("");
+ $("lTitle").textContent=key(skill);$("lSub").textContent=TIERS[tier].n+" · $"+TIERS[tier].p+" per video";
+}
+$("tiers").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tier=b.dataset.t;skill=TIERS[tier].s[0];page=0;term="";$("q").value="";drawNav();load()};
+$("skills").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;skill=b.dataset.s;page=0;term="";$("q").value="";drawNav();load()};
+async function load(){
+ $("rows").innerHTML='<tr><td colspan="9" class="muted" style="text-align:center;padding:30px">Loading…</td></tr>';
+ const r=await db.rpc("get_latario_page",{p_skill:skill,p_limit:SIZE,p_offset:page*SIZE,p_search:term});
+ if(r.error){$("rows").innerHTML="";$("gMsg").textContent="Database setup required: "+r.error.message;return}
+ $("gMsg").textContent="";const d=r.data||[];total=d.length?Number(d[0].total_rows):0;
+ const n=v=>v==null?"-":Number(v).toLocaleString();
+ $("rows").innerHTML=d.length?d.map(x=>{const rk=x.rank?(x.rank<=3?`<span class="medal m${x.rank}">${x.rank}</span>`:Number(x.rank).toLocaleString()):"-";
+ return `<tr><td>${rk}</td><td>#${x.entry_no}</td><td>${esc(x.full_name)}</td><td><button class="btn alt" data-n="${esc(x.full_name)}" data-l="${esc(x.profile_link)}">View</button></td><td>${n(x.creativity)}</td><td>${n(x.quality)}</td><td>${n(x.storytelling)}</td><td><b>${n(x.total)}</b></td><td><span class="st ${x.status==="Active"?"a":"p"}">${esc(x.status)}</span></td></tr>`}).join("")
+ :'<tr><td colspan="9" class="muted" style="text-align:center;padding:30px">No entries yet in this Latario.</td></tr>';
+ const pages=Math.max(1,Math.ceil(total/SIZE));$("pg").textContent="Page "+(page+1)+" / "+pages.toLocaleString();$("info").textContent=total.toLocaleString()+" entries";
+ $("prev").disabled=page===0;$("next").disabled=page+1>=pages;$(".frame")?.scrollTo?.(0,0);document.querySelector(".frame").scrollTop=0;
+}
+$("prev").onclick=()=>{if(page>0){page--;load()}};$("next").onclick=()=>{page++;load()};
+const doSearch=()=>{term=$("q").value.trim();page=0;load()};$("goSearch").onclick=doSearch;$("q").onkeydown=e=>{if(e.key==="Enter")doSearch()};
+$("rows").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;const l=b.dataset.l;$("pfN").textContent=b.dataset.n;$("pfL").textContent=l;
+ if(/^https?:\/\//i.test(l)){$("pfGo").href=l;$("pfGo").classList.remove("hide")}else $("pfGo").classList.add("hide");$("pfM").classList.remove("hide")};
+$("pfX").onclick=()=>$("pfM").classList.add("hide");
+
+/* Upload Project */
+function fillUp(){$("uTier").innerHTML=Object.entries(TIERS).map(([k,t])=>`<option value="${k}">${t.n} ($${t.p}/video)</option>`).join("");$("uTier").value=tier;fillSk();$("uSkill").value=skill}
+function fillSk(){$("uSkill").innerHTML=TIERS[$("uTier").value].s.map(s=>`<option value="${esc(s)}">${esc(key(s))}</option>`).join("")}
+$("uTier").onchange=fillSk;
+$("openUp").onclick=()=>{fillUp();$("uMsg").textContent="";$("upM").classList.remove("hide")};$("uX").onclick=()=>$("upM").classList.add("hide");
+$("uGo").onclick=async()=>{
+ const name=$("uName").value.trim(),prof=$("uProf").value.trim(),t=$("uTier").value,s=$("uSkill").value,f=$("uFile").files[0],m=$("uMsg");
+ if(!name||!/^https?:\/\//i.test(prof)||!f){m.textContent="Please fill Name, a Profile link starting with https://, and choose a video.";return}
+ if(!f.type.startsWith("video/")){m.textContent="Please choose a video file.";return}
+ $("uGo").disabled=true;m.textContent="Uploading video… please wait.";
+ const path=user.id+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]/g,"_");
+ const up=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type});
+ if(up.error){m.textContent="Upload failed: "+up.error.message;$("uGo").disabled=false;return}
+ const url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+ const r=await db.rpc("submit_latario_entry",{p_name:name,p_profile:prof,p_tier:t,p_skill:s,p_video_url:url});
+ $("uGo").disabled=false;if(r.error){m.textContent="Could not save: "+r.error.message;return}
+ $("upM").classList.add("hide");$("uFile").value="";tier=t;skill=s;page=0;term="";drawNav();
+ $("gMsg").textContent="Done! Your Entry # is "+r.data+". Status: Pending Scoring.";load();
+};
+/* Admin points */
+$("aGo").onclick=async()=>{const r=await db.rpc("award_latario_points",{p_skill:skill,p_entry_no:Number($("aNo").value),p_creativity:Number($("aC").value),p_quality:Number($("aQ").value),p_storytelling:Number($("aS").value)});
+ $("aMsg").textContent=r.error?r.error.message:"Saved.";if(!r.error)load()};
+$("logout").onclick=async()=>{await db.auth.signOut();location.replace("login.html")};
+boot();
+</script>
+</body></html>
