@@ -94,7 +94,6 @@ tbody tr{animation:fi .35s both}tbody tr:hover{background:#fffdf6}@keyframes fi{
 <label>Project video</label><input class="field" id="uFile" type="file" accept="video/*">
 <div class="muted" id="uInfo" style="margin-top:8px"></div><div class="msg" id="uMsg"></div>
 <div class="row" style="margin-top:10px"><button class="btn alt" id="uX">Cancel</button><button class="btn" id="uGo">Submit</button></div></div></div>
-<div class="row" style="margin-top:16px"><button class="btn alt" id="pfX">Close</button></div></div></div>
 
 <script>
 const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b");
@@ -120,7 +119,8 @@ async function loadCycles(){
  if(!view||!cycles.find(x=>x.id===view))view=(r||g||{}).id;
  const o=await db.rpc("get_latario_overview",{p_cycle:view||0});
  if(o.error){$("gMsg").textContent="Database setup required: "+o.error.message;return}
- ov=o.data||[];if(!skill||!cmp(skill).skill)skill=(ov[0]||{}).skill;draw();load();mine();if(isAdmin)adminLoad();
+ ov=o.data||[];if(!skill){const w=(new URLSearchParams(location.search).get("skill")||"").trim().toLowerCase();if(w){const m=ov.find(x=>x.skill===w||x.name.toLowerCase()===w);if(m){skill=m.skill}}}
+ if(!skill||!cmp(skill).skill)skill=(ov[0]||{}).skill;draw();load();mine();if(isAdmin)adminLoad();
 }
 function draw(){
  const r=cycles.find(x=>x.status==="ranking"),g=cycles.find(x=>x.status==="registration");
@@ -162,5 +162,47 @@ $("list").onclick=e=>{const r=e.target.closest("[data-i]");if(!r)return;sel=Numb
 $("prev").onclick=()=>{if(page>0){page--;load()}};$("next").onclick=()=>{page++;load()};
 const doSearch=()=>{term=$("q").value.trim();page=0;load()};$("goSearch").onclick=doSearch;$("q").onkeydown=e=>{if(e.key==="Enter")doSearch()};
 async function loadReq(){const r=await db.from("stezeo_latario_settings").select("require_approval").eq("id",1).maybeSingle();$("aReq").checked=!!r.data?.require_approval}
+async function mine(){
+ const r=await db.from("stezeo_latario_entries").select("skill,entry_no,review_status,cycle_id,total").eq("user_id",user.id).order("created_at",{ascending:false});
+ const d=r.data||[];$("mine").innerHTML=d.length?d.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #f3ead0"><span>${esc(label(cmp(x.skill))||x.skill)} · Entry #${x.entry_no}</span><span class="st ${x.review_status==="approved"?"ok":x.review_status==="rejected"?"x":"p"}">${x.review_status==="pending"?"Waiting for admin review":x.review_status==="approved"?"Shown in the Latario":"Hidden by admin"}</span></div>`).join(""):"You have not submitted a project yet.";
+}
+/* Upload */
+function fillUp(){$("uTier").innerHTML=Object.entries(TIERS).map(([k,t])=>`<option value="${k}">${t.n} group ($${t.p}/video)</option>`).join("");$("uTier").value=(cmp(skill).tier)||"lower";fillSk();if(skill)$("uSkill").value=skill;info()}
+function fillSk(){$("uSkill").innerHTML=ov.filter(c=>c.tier===$("uTier").value).map(c=>`<option value="${esc(c.skill)}" ${state(c)!=="Open"?"disabled":""}>${esc(label(c))}${state(c)!=="Open"?" ("+state(c)+")":""}</option>`).join("");info()}
+function info(){const t=TIERS[$("uTier").value];$("uInfo").textContent="Up to "+t.v+" videos this cycle · $"+t.p+"/video = $"+(t.v*t.p)+". Upload one video at a time. It appears in the Latario right away."}
+$("uTier").onchange=fillSk;
+$("openUp").onclick=()=>{fillUp();$("uMsg").textContent="";$("upM").classList.remove("hide")};$("uX").onclick=()=>$("upM").classList.add("hide");
+$("uGo").onclick=async()=>{
+ const name=$("uName").value.trim(),s=$("uSkill").value,f=$("uFile").files[0],m=$("uMsg");
+ if(!name||!f||!s){m.textContent="Fill your Name, choose an open Latario and a video.";return}
+ if(!f.type.startsWith("video/")){m.textContent="Please choose a video file.";return}
+ $("uGo").disabled=true;m.textContent="Uploading video… please wait.";
+ const path=user.id+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]/g,"_");
+ const up=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type});
+ if(up.error){m.textContent="Upload failed: "+up.error.message;$("uGo").disabled=false;return}
+ const u=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+ const r=await db.rpc("submit_latario_entry",{p_name:name,p_skill:s,p_video_url:u});
+ $("uGo").disabled=false;if(r.error){m.textContent="Could not save: "+r.error.message;return}
+ $("upM").classList.add("hide");$("uFile").value="";$("gMsg").textContent="Done! Entry # "+r.data+" sent. It now appears in the Latario.";await loadCycles();
+};
+/* Admin */
+async function adminLoad(){
+ $("ov").innerHTML=ov.map(c=>`<div><b>${esc(label(c))}</b> <span class="st ${state(c)==="Open"?"ok":state(c)==="FULL"?"x":"p"}">${state(c)}</span><div class="muted">${Number(c.approved).toLocaleString()} / ${Number(c.capacity).toLocaleString()} approved · ${c.pending??0} pending · ${c.scored} scored${c.ai_started?" · AI started":""}</div></div>`).join("");adminList();
+}
+async function adminList(){
+ const c=cmp(skill);$("aTitle").textContent=c.name?label(c):"";$("aOpen").textContent=c.is_open?"Close competition":"Reopen competition";$("aAI").disabled=!!c.ai_started;
+ const r=await db.rpc("admin_list_latario_entries",{p_skill:skill,p_cycle:view,p_review:$("aFilter").value,p_limit:100,p_offset:0});
+ if(r.error){$("aMsg").textContent=r.error.message;return}
+ $("aRows").innerHTML=(r.data||[]).length?r.data.map(x=>`<tr><td>#${x.entry_no}</td><td><div class="who">${av(x.photo,x.full_name,38)}<b>${esc(x.full_name)}</b></div></td><td>${(x.videos||[]).map((v,i)=>url(v)?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">Video ${i+1} ↗</a>`:"").join(" · ")}</td><td>${num(x.creativity)}</td><td>${num(x.quality)}</td><td>${num(x.storytelling)}</td><td>${x.review_status!=="approved"?`<button class="btn sm" data-r="approved" data-id="${x.id}">Approve</button> `:""}${x.review_status!=="rejected"?`<button class="btn alt bad sm" data-r="rejected" data-id="${x.id}">Reject</button>`:""}</td></tr>`).join(""):'<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Nothing here.</td></tr>';
+}
+$("aFilter").onchange=adminList;
+$("aRows").onclick=async e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=await db.rpc("review_latario_entry",{p_entry:b.dataset.id,p_decision:b.dataset.r});$("aMsg").textContent=r.error?r.error.message:"Saved.";await loadCycles()};
+$("aAI").onclick=async()=>{if(!confirm("START AI RANKING for "+label(cmp(skill))+"? Only approved videos are evaluated."))return;const r=await db.rpc("start_latario_ai_ranking",{p_skill:skill,p_cycle:view});$("aMsg").textContent=r.error?r.error.message:"AI ranking started. "+r.data+" approved entries queued for evaluation. Scores appear only after the AI worker finishes.";await loadCycles()};
+$("aOpen").onclick=async()=>{const r=await db.rpc("set_latario_open",{p_skill:skill,p_open:!cmp(skill).is_open});$("aMsg").textContent=r.error?r.error.message:"Saved.";await loadCycles()};
+$("aStart").onclick=async()=>{if(!confirm("Close registration and start the 2-month cycle?"))return;const r=await db.rpc("start_latario_ranking");$("aMsg").textContent=r.error?r.error.message:"Cycle started. Booking for the next cycle is open.";await loadCycles()};
+$("aClose").onclick=async()=>{if(!confirm("Close the running cycle?"))return;const r=await db.rpc("close_latario_cycle");$("aMsg").textContent=r.error?r.error.message:"Cycle closed.";await loadCycles()};
+$("aReq").onchange=async()=>{const r=await db.rpc("set_latario_require_approval",{p:$("aReq").checked});$("aMsg").textContent=r.error?r.error.message:($("aReq").checked?"New uploads now wait for approval.":"New uploads now appear immediately.")};
+$("logout").onclick=async()=>{await db.auth.signOut();location.replace("login.html")};
+boot();
 </script>
 </body></html>
