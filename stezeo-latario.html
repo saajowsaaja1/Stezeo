@@ -60,9 +60,12 @@ tbody tr{animation:fi .35s both}tbody tr:hover{background:#fffdf6}@keyframes fi{
 .ach{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.ach>div{border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center;box-shadow:0 4px 12px #b8860b12}
 .hex{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
 .sec{font-weight:800;margin:20px 0 10px;color:var(--ink)}.plate{display:inline-block;background:linear-gradient(110deg,var(--gold),var(--gold2));color:#fff;font-size:11px;font-weight:700;padding:3px 14px;border-radius:6px;margin-top:4px}
+.li,.lhd{grid-template-columns:96px 70px minmax(150px,1.6fr) 90px 100px 110px 90px;gap:10px;min-width:740px}
+.lhd{display:grid;align-items:center;position:sticky;top:0;z-index:2;background:var(--soft);color:var(--gold);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;padding:11px 18px;border-bottom:1px solid var(--line)}
+.num{text-align:center}.bdg{width:auto;min-width:34px;padding:0 9px}
 @media(max-width:1000px){.grid2{grid-template-columns:1fr}}
 </style>
-<style id="gate">html::before{content:"STEZEO \00B7  Loading\2026";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#fff;color:#B8860B;font:800 1.1rem system-ui}</style>
+<style id="gate">html::before{content:"STEZEO \00B7  Loading\2026  (b5)";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#fff;color:#B8860B;font:800 1.1rem system-ui}</style>
 </head>
 <body><div class="layout">
 <aside class="side"><div class="logo">STEZEO</div>
@@ -96,6 +99,13 @@ tbody tr{animation:fi .35s both}tbody tr:hover{background:#fffdf6}@keyframes fi{
 <div class="row" style="margin-top:10px"><button class="btn alt" id="uX">Cancel</button><button class="btn" id="uGo">Submit</button></div></div></div>
 
 <script>
+(function(){function bar(t){var b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:100000;background:#fff3f0;color:#b3392f;padding:12px 14px;font:600 13px system-ui;border-bottom:2px solid #b3392f;word-break:break-word";document.body.appendChild(b)}b.textContent=t}
+function ungate(){var g=document.getElementById("gate");if(g)g.remove()}
+window.addEventListener("error",function(e){ungate();bar("Page error: "+(e.message||"unknown")+" ("+String(e.filename||"").split("/").pop()+":"+e.lineno+")")});
+window.addEventListener("unhandledrejection",function(e){ungate();bar("Error: "+((e.reason&&e.reason.message)||e.reason))});
+setTimeout(function(){if(document.getElementById("gate")){ungate();bar("Could not connect (timeout). Check your internet, then refresh. Build b5.")}},8000)})();
+</script>
+<script>
 const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b");
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SIZE=50,BUCKET="stezeo-latario-projects";
@@ -111,7 +121,7 @@ async function boot(){
  user=data.session.user;
  const p=await db.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
  isAdmin=p.data?.role==="admin";$("adm").classList.toggle("hide",!isAdmin);$("uName").value=p.data?.full_name||"";
- $("gate")&&$("gate").remove();await loadCycles();
+ $("gate")&&$("gate").remove();document.getElementById("errbar")&&document.getElementById("errbar").remove();await loadCycles();
 }
 async function loadCycles(){
  const c=await db.from("stezeo_latario_cycles").select("*").neq("status","closed").order("id");cycles=c.data||[];
@@ -129,21 +139,23 @@ function draw(){
  $("skSel").innerHTML=Object.entries(TIERS).map(([t,x])=>`<optgroup label="${x.n} group · $${x.p}/video">`+ov.filter(c=>c.tier===t).map(c=>`<option value="${esc(c.skill)}" ${c.skill===skill?"selected":""}>${esc(label(c))}${state(c)!=="Open"?" ("+state(c)+")":""}</option>`).join("")+"</optgroup>").join("");
  const c=cmp(skill);$("lTitle").textContent=label(c);$("crumb").textContent=c.name?(TIERS[c.tier].n+" group · "+label(c)+" · "+state(c)):"";
  $("info").textContent=c.name?`${num(c.approved)} / ${num(c.capacity)} participants`:"";
- $("lSub").textContent=c.name?(c.ai_started?"AI ranking has started.":"Points and podium appear after the admin starts AI ranking."):"";
+ $("lSub").textContent=c.name?(c.ai_started?"AI ranking has started.":"The top 3 are the first registered participants until the admin starts AI ranking. After that they are the top 3 by points."):"";
  if(isAdmin)loadReq();
 }
 $("skSel").onchange=e=>{skill=e.target.value;page=0;term="";$("q").value="";draw();load();if(isAdmin)adminList()};
 $("cycs").onclick=async e=>{const b=e.target.closest("[data-c]");if(!b)return;view=Number(b.dataset.c);page=0;await loadCycles()};
 function podium(d){
- const col=(n,h)=>{const x=d.find(y=>y.rank==n),sz=n==1?78:62;return `<div class="pcol">${x?av(x.photo,x.full_name,sz)+`<div style="font-weight:700;margin-top:6px">${esc(x.full_name)}</div><div style="font-size:11px;opacity:.9">${num(x.total)} pts</div>`:`<div class="av" style="width:${sz}px;height:${sz}px;background:#ffffff55"></div><div style="font-size:11px;opacity:.85;margin-top:6px">—</div>`}<div class="blk" style="height:${h}px">${n}</div></div>`};
+ const ranked=d.some(x=>x.rank);
+ const col=(n,h)=>{const x=ranked?d.find(y=>y.rank==n):d[n-1],sz=n==1?78:62;return `<div class="pcol">${x?av(x.photo,x.full_name,sz)+`<div style="font-weight:700;margin-top:6px">${esc(x.full_name)}</div><div style="font-size:11px;opacity:.9">${ranked?num(x.total)+" pts":"Registered #"+x.entry_no}</div>`:`<div class="av" style="width:${sz}px;height:${sz}px;background:#ffffff55"></div><div style="font-size:11px;opacity:.85;margin-top:6px">—</div>`}<div class="blk" style="height:${h}px">${n}</div></div>`};
  $("pod").innerHTML=col(2,92)+col(1,124)+col(3,72);
 }
 async function load(){
  if(!skill)return;$("list").innerHTML='<div class="muted" style="padding:30px;text-align:center">Loading…</div>';
  const [a,b]=await Promise.all([db.rpc("get_latario_page",{p_skill:skill,p_cycle:view,p_limit:SIZE,p_offset:page*SIZE,p_search:term}),db.rpc("get_latario_page",{p_skill:skill,p_cycle:view,p_limit:3,p_offset:0,p_search:""})]);
  if(a.error){$("list").innerHTML="";$("gMsg").textContent=a.error.message;return}
- cur=a.data||[];total=cur.length?Number(cur[0].total_rows):0;sel=0;podium((b.data||[]).filter(x=>x.rank));
- $("list").innerHTML=cur.length?cur.map((x,i)=>`<div class="li ${i===0?"sel":""}" data-i="${i}" style="animation-delay:${Math.min(i,12)*25}ms"><div class="bdg">${x.rank?Number(x.rank).toLocaleString():"#"+x.entry_no}</div>${av(x.photo,x.full_name,44)}<div><b>${esc(x.full_name)}</b><div class="muted" style="font-size:12px">${x.rank?"Rank "+x.rank:"Registered #"+x.entry_no}</div></div><div style="text-align:right;font-weight:700;color:var(--gold)">${x.total!=null?num(x.total)+" pts":'<span class="st p">Awaiting AI</span>'}</div></div>`).join(""):'<div class="muted" style="padding:30px;text-align:center">No participants yet in this Latario.</div>';
+ cur=a.data||[];total=cur.length?Number(cur[0].total_rows):0;sel=0;podium(b.data||[]);
+ const head='<div class="lhd"><div>Rank</div><div>Profile</div><div>Name</div><div class="num">Points</div><div class="num">Creativity</div><div class="num">Storytelling</div><div class="num">Quality</div></div>';
+ $("list").innerHTML=cur.length?head+cur.map((x,i)=>`<div class="li ${i===0?"sel":""}" data-i="${i}" style="animation-delay:${Math.min(i,12)*25}ms"><div><span class="bdg">${x.rank?Number(x.rank).toLocaleString():"#"+x.entry_no}</span></div><div>${av(x.photo,x.full_name,44)}</div><div><b>${esc(x.full_name)}</b><div class="muted" style="font-size:12px">Registered #${x.entry_no}</div></div><div class="num"><b style="color:var(--gold)">${num(x.total)}</b></div><div class="num">${num(x.creativity)}</div><div class="num">${num(x.storytelling)}</div><div class="num">${num(x.quality)}</div></div>`).join(""):'<div class="muted" style="padding:30px;text-align:center">No participants yet in this Latario.</div>';
  const pages=Math.max(1,Math.ceil(total/SIZE));$("pg").textContent="Page "+(page+1)+" / "+pages.toLocaleString();
  $("prev").disabled=page===0;$("next").disabled=page+1>=pages;$("list").scrollTop=0;side();
 }
@@ -154,7 +166,7 @@ function side(){
  if(x.rank&&x.rank<=10)ach.push(["10","Top 10","Rank "+x.rank]);if(x.rank&&x.rank<=3)ach.push(["★","Podium","Top 3 finisher"]);if(x.rank==1)ach.push(["♛","Champion","Rank 1"]);
  const ahead=x.rank&&total?Math.round((1-(x.rank-1)/total)*100):null;
  $("side").innerHTML=`<div class="who" style="gap:16px">${av(x.photo,x.full_name,84)}<div><div style="font:700 26px 'Cormorant Garamond',serif">${esc(x.full_name)}</div><div class="muted">${esc(label(cmp(skill)))}</div>${x.rank?`<span class="plate">Rank ${x.rank}</span>`:`<span class="plate" style="background:#d4af3733;color:var(--gold)">Registered #${x.entry_no}</span>`}</div></div>
- ${sc?`<div class="sec">Scores</div>${bar("Creativity",x.creativity)}${bar("Quality",x.quality)}${bar("Storytelling",x.storytelling)}<div class="row" style="margin-top:12px"><span>Total points</span><b style="font-size:22px;color:var(--gold)">${num(x.total)}</b></div>`:`<div class="sec">Scores</div><div class="muted">Awaiting AI ranking. Scores appear after the admin starts it.</div>`}
+ ${sc?`<div class="sec">Scores</div>${bar("Creativity",x.creativity)}${bar("Storytelling",x.storytelling)}${bar("Quality",x.quality)}<div class="row" style="margin-top:12px"><span>Total points</span><b style="font-size:22px;color:var(--gold)">${num(x.total)}</b></div>`:`<div class="sec">Scores</div><div class="muted">Awaiting AI ranking. Scores appear after the admin starts it.</div>`}
  <div class="sec">Achievements</div><div class="ach">${ach.map(a=>`<div><div class="hex">${a[0]}</div><div><b>${a[1]}</b><div class="muted" style="font-size:12px">${a[2]}</div></div></div>`).join("")}</div>
  ${ahead!=null?`<div class="sec">Progress</div><div class="row"><span class="muted">Ahead of ${ahead}% of participants</span><b>${ahead}%</b></div><div class="bar"><i style="width:${ahead}%"></i></div>`:""}`;
 }
@@ -183,7 +195,7 @@ $("uGo").onclick=async()=>{
  const u=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
  const r=await db.rpc("submit_latario_entry",{p_name:name,p_skill:s,p_video_url:u});
  $("uGo").disabled=false;if(r.error){m.textContent="Could not save: "+r.error.message;return}
- $("upM").classList.add("hide");$("uFile").value="";$("gMsg").textContent="Done! Entry # "+r.data+" sent. It now appears in the Latario.";await loadCycles();
+ $("upM").classList.add("hide");$("uFile").value="";skill=s;{const g=cycles.find(x=>x.status==="registration");if(g)view=g.id}page=0;term="";$("gMsg").textContent="Done! Entry # "+r.data+" sent. It now appears in the Latario.";await loadCycles();
 };
 /* Admin */
 async function adminLoad(){
