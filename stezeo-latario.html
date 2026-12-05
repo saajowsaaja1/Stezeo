@@ -5,151 +5,176 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0B1315;--card:#111c1f;--line:rgba(255,255,255,.09);--gold:#F4B41A;--em:#10B981;--ink:#f3f7f5;--mute:#93a8a2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 90% -10%,#0d3a2c88,transparent 70%),linear-gradient(160deg,#0B1315,#0c1f1b);background-attachment:fixed;color:var(--ink);font:14px/1.55 Figtree,system-ui,sans-serif}
+:root{--gold:#B8860B;--gold2:#D4AF37;--ink:#2a2418;--mute:#7a6f5d;--line:#e8d9ae;--soft:#fffaf0;--ok:#1d7a4f;--bad:#b3392f}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.55 Figtree,system-ui,sans-serif}
 a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .layout{max-width:1440px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
-.side{background:#0a1113;border-right:1px solid var(--line);padding:24px 16px}
-.logo{font:700 30px/1 "Cormorant Garamond",serif;color:var(--gold);letter-spacing:1px;margin:4px 10px 28px}
-.nav{display:block;width:100%;padding:12px 13px;border:0;border-radius:12px;background:transparent;color:var(--mute);text-align:left;margin:4px 0}
-.nav:hover,.nav.active{background:#10B98118;color:var(--gold)}
+.side{background:#fff;border-right:1px solid var(--line);padding:24px 16px}
+.logo{font:700 30px/1 "Cormorant Garamond",serif;color:var(--gold);letter-spacing:2px;margin:4px 10px 28px}
+.nav{display:block;width:100%;padding:12px 13px;border:0;border-radius:12px;background:transparent;color:var(--mute);text-align:left;margin:4px 0;transition:.2s}
+.nav:hover,.nav.active{background:var(--soft);color:var(--gold);box-shadow:inset 0 0 0 1px var(--line)}
 .main{min-width:0;padding:26px clamp(16px,3vw,42px)}
-.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.eyebrow{color:var(--em);letter-spacing:2px;text-transform:uppercase;font-size:10px;font-weight:800}
-.title{font:700 clamp(32px,4vw,48px)/1.05 "Cormorant Garamond",serif;margin:4px 0}.muted{color:var(--mute)}
-.btn{border:0;background:linear-gradient(110deg,#d99a0c,var(--gold));color:#1b1207;padding:12px 20px;border-radius:14px;font-weight:800;box-shadow:0 0 22px #F4B41A44}
-.btn.alt{background:#16262a;color:var(--gold);box-shadow:none;border:1px solid var(--line);padding:9px 14px;border-radius:12px}.btn:disabled{opacity:.5}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.chip{border:1px solid var(--line);border-radius:99px;background:#111c1f;padding:9px 15px;color:var(--mute)}
-.chip.active{border-color:var(--gold);color:var(--gold);background:#F4B41A14}
-.chip.sk.active{border-color:var(--em);color:var(--em);background:#10B98114}
-.price{color:var(--em);font-weight:700}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.eyebrow{color:var(--gold);letter-spacing:3px;text-transform:uppercase;font-size:10px;font-weight:800}
+.title{font:700 clamp(34px,4vw,50px)/1.05 "Cormorant Garamond",serif;margin:4px 0;color:var(--gold)}.muted{color:var(--mute)}
+.btn{border:1px solid var(--gold);background:linear-gradient(110deg,var(--gold),var(--gold2));color:#fff;padding:11px 20px;border-radius:12px;font-weight:800;box-shadow:0 6px 18px #b8860b33;transition:.2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px #b8860b44}
+.btn.alt{background:#fff;color:var(--gold);box-shadow:none;padding:8px 14px;border-radius:10px}.btn.sm{padding:6px 11px;font-size:12px}.btn.bad{color:var(--bad);border-color:var(--bad)}.btn:disabled{opacity:.45;transform:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);border-radius:99px;background:#fff;padding:8px 14px;color:var(--mute);transition:.2s}
+.chip:hover{border-color:var(--gold2)}.chip.active{border-color:var(--gold);color:var(--gold);background:var(--soft);font-weight:700}
+.gl{font:700 11px Figtree;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:14px 0 0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px;box-shadow:0 10px 30px #b8860b14}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.field{background:#0B1315;border:1px solid var(--line);padding:11px;border-radius:12px;width:100%;min-width:0}
-/* fixed frame, size never changes */
-.frame{height:600px;overflow-y:auto;overflow-x:auto;margin-top:12px;border-radius:20px;border:1px solid #F4B41A88;background:#ffffff06;backdrop-filter:blur(10px);box-shadow:0 0 28px #10B98133,inset 0 0 22px #F4B41A12;scrollbar-width:thin;scrollbar-color:var(--gold) #0B1315}
-.frame::-webkit-scrollbar{width:9px;height:9px}.frame::-webkit-scrollbar-thumb{background:linear-gradient(var(--gold),var(--em));border-radius:9px}.frame::-webkit-scrollbar-track{background:#0B1315}
-table{width:100%;border-collapse:collapse;min-width:860px}
-th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-th{position:sticky;top:0;background:#0f1d20;color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:1px;z-index:1}
-.medal{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;color:#1b1207}
-.m1{background:linear-gradient(135deg,#fff1a8,#F4B41A)}.m2{background:linear-gradient(135deg,#f2f5f7,#9aa7ad)}.m3{background:linear-gradient(135deg,#f0b07a,#a8642e)}
-.st{font-size:11px;font-weight:700;border-radius:99px;padding:4px 10px}.st.a{color:var(--em);background:#10B98120}.st.p{color:var(--gold);background:#F4B41A1f}
+h3.h{font:700 28px "Cormorant Garamond",serif;margin:0;color:var(--gold)}
+.field{background:#fff;border:1px solid var(--line);padding:10px;border-radius:10px;width:100%;min-width:0}.field:focus{outline:2px solid #d4af3755}
+.frame{height:600px;overflow:auto;margin-top:12px;border-radius:20px;border:1px solid var(--gold2);box-shadow:0 0 0 4px #d4af3714,0 12px 30px #b8860b1f;scrollbar-width:thin;scrollbar-color:var(--gold2) #fff}
+.frame::-webkit-scrollbar{width:9px;height:9px}.frame::-webkit-scrollbar-thumb{background:var(--gold2);border-radius:9px}
+table{width:100%;border-collapse:collapse;min-width:900px}th,td{padding:12px;text-align:left;border-bottom:1px solid #f3ead0;white-space:nowrap}
+th{position:sticky;top:0;background:var(--soft);color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:1.5px;z-index:1}
+tbody tr{animation:fi .35s both}tbody tr:hover{background:#fffdf6}@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.who{display:flex;align-items:center;gap:10px}.av{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);background:var(--soft);display:grid;place-items:center;font-weight:800;color:var(--gold);flex:none}
+.medal{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;font-weight:800;color:#2a1b00}
+.m1{background:linear-gradient(135deg,#fff1a8,#D4AF37)}.m2{background:linear-gradient(135deg,#f4f6f7,#a5afb4)}.m3{background:linear-gradient(135deg,#f0b07a,#a8642e)}
+.st{font-size:11px;font-weight:700;border-radius:99px;padding:4px 10px}.st.a,.st.ok{color:var(--ok);background:#1d7a4f18}.st.p{color:var(--gold);background:#d4af3722}.st.x{color:var(--bad);background:#b3392f15}
 .pager{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
-.hide{display:none!important}.msg{min-height:22px;margin-top:8px;color:var(--gold)}
-.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:50}
-.box{width:min(480px,100%);max-height:92vh;overflow:auto;background:#0f1a1d;border:1px solid #F4B41A88;border-radius:20px;padding:22px;box-shadow:0 0 40px #10B98133}
-.box h3{font:700 26px "Cormorant Garamond",serif;margin:0 0 12px}.box label{display:block;margin:10px 0 4px;color:var(--mute);font-size:12px}
+.hide{display:none!important}.msg{min-height:22px;margin-top:8px;color:var(--gold);font-weight:600}
+.modal{position:fixed;inset:0;background:#2a241866;display:grid;place-items:center;padding:16px;z-index:50}
+.box{width:min(480px,100%);max-height:92vh;overflow:auto;background:#fff;border:1px solid var(--gold2);border-radius:20px;padding:22px;box-shadow:0 20px 60px #b8860b44}
+.box label{display:block;margin:10px 0 4px;color:var(--mute);font-size:12px}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:10px}.mini>div{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--soft)}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:flex;gap:8px;overflow:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.logo{margin:0 10px 0 0}.nav{width:auto;white-space:nowrap;margin:0}}
 </style>
-<style id="gate">html::before{content:"STEZEO \00B7  Loading\2026";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0B1315;color:#F4B41A;font:800 1.1rem system-ui}</style>
+<style id="gate">html::before{content:"STEZEO \00B7  Loading\2026";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#fff;color:#B8860B;font:800 1.1rem system-ui}</style>
 </head>
 <body><div class="layout">
 <aside class="side"><div class="logo">STEZEO</div>
 <a class="nav" href="user.html">User Dashboard</a><a class="nav" href="training.html">Training Videos</a><a class="nav" href="trainer.html">Trainer Dashboard</a><a class="nav active" href="stezeo-latario.html">Stezeo Latario</a><button class="nav" id="logout">Log out</button></aside>
 <main class="main">
-<header class="top"><div><div class="eyebrow">STEZEO ARENA</div><h1 class="title">Stezeo Latario</h1><div class="muted">Every skill has its own independent Latario. Show your work and climb the ranks.</div></div>
+<header class="top"><div><div class="eyebrow">STEZEO ARENA</div><h1 class="title">Stezeo Latario</h1><div class="muted">Fifteen independent competitions. Approved participants only. Scores come from AI ranking, started by the admin.</div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="openUp">Upload Project</button><a class="btn alt" href="index.html">Homepage</a></div></header>
-
-<div class="panel" id="cycBar" style="margin:0 0 12px"></div><div class="chips" id="cycs"></div>
-<div class="chips" id="tiers"></div>
-<div class="chips" id="skills"></div>
+<div class="panel" id="cycBar" style="margin-top:0"></div><div class="chips" id="cycs"></div>
+<div id="groups"></div>
 
 <section class="panel">
-<div class="row"><div><h3 style="font:700 26px 'Cormorant Garamond',serif;margin:0" id="lTitle">Stezeo Latario</h3><div class="muted" id="lSub"></div></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="q" placeholder="Search by Name or Entry #" style="width:240px"><button class="btn alt" id="goSearch">Search</button></div></div>
+<div class="row"><div><h3 class="h" id="lTitle"></h3><div class="muted" id="lSub"></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="q" placeholder="Search by Name or Entry #" style="width:230px"><button class="btn alt" id="goSearch">Search</button></div></div>
 <div class="frame"><table><thead><tr><th>Rank</th><th>Entry #</th><th>Name</th><th>Profile</th><th>Creativity</th><th>Quality</th><th>Storytelling</th><th>Total Points</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="pager"><span class="muted" id="info"></span><div style="display:flex;gap:8px;align-items:center"><button class="btn alt" id="prev">Previous</button><span class="muted" id="pg"></span><button class="btn alt" id="next">Next</button></div></div>
 </section>
 
-<section class="panel hide" id="adm"><h3 style="margin:0 0 8px;font:700 22px 'Cormorant Garamond',serif">Admin: give points</h3>
-<div class="row" style="justify-content:flex-start"><input class="field" id="aNo" placeholder="Entry #" style="width:110px"><input class="field" id="aC" placeholder="Creativity" style="width:120px"><input class="field" id="aQ" placeholder="Quality" style="width:120px"><input class="field" id="aS" placeholder="Storytelling" style="width:130px"><button class="btn" id="aGo">Save points</button><button class="btn alt" id="aStart">Start ranking</button><button class="btn alt" id="aClose">Close cycle</button></div><div class="msg" id="aMsg"></div></section>
+<section class="panel"><h3 class="h" style="font-size:24px">My submissions</h3><div id="mine" class="muted" style="margin-top:8px">Loading…</div></section>
+
+<section class="panel hide" id="adm"><h3 class="h">Admin control</h3>
+<div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn alt" id="aStart">Close registration · start cycle</button><button class="btn alt bad" id="aClose">Close running cycle</button></div>
+<div class="mini" id="ov"></div>
+<div class="row" style="margin-top:16px"><div><b id="aTitle"></b></div><div style="display:flex;gap:8px;flex-wrap:wrap"><select class="field" id="aFilter" style="width:150px"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><button class="btn" id="aAI">START AI RANKING</button><button class="btn alt" id="aOpen">Close / Reopen</button></div></div>
+<div class="frame" style="height:380px"><table style="min-width:760px"><thead><tr><th>Entry #</th><th>Participant</th><th>Videos</th><th>Creativity</th><th>Quality</th><th>Storytelling</th><th>Review</th></tr></thead><tbody id="aRows"></tbody></table></div>
+<div class="msg" id="aMsg"></div></section>
 <div class="msg" id="gMsg" role="status"></div>
 </main></div>
 
-<div class="modal hide" id="upM"><div class="box"><h3>Upload Project</h3>
+<div class="modal hide" id="upM"><div class="box"><h3 class="h">Upload Project</h3>
 <label>Name</label><input class="field" id="uName" maxlength="80">
 <label>Profile link</label><input class="field" id="uProf" placeholder="https://...">
-<label>Tier</label><select class="field" id="uTier"></select>
+<label>Group</label><select class="field" id="uTier"></select>
 <label>Stezeo Latario</label><select class="field" id="uSkill"></select>
 <label>Project video</label><input class="field" id="uFile" type="file" accept="video/*">
 <div class="muted" id="uInfo" style="margin-top:8px"></div><div class="msg" id="uMsg"></div>
 <div class="row" style="margin-top:10px"><button class="btn alt" id="uX">Cancel</button><button class="btn" id="uGo">Submit</button></div></div></div>
-
-<div class="modal hide" id="pfM"><div class="box"><h3 id="pfN"></h3><p class="muted" id="pfL" style="word-break:break-all"></p><div class="row"><button class="btn alt" id="pfX">Close</button><a class="btn" id="pfGo" target="_blank" rel="noopener noreferrer">Open profile</a></div></div></div>
+<div class="modal hide" id="pfM"><div class="box"><h3 class="h" id="pfN"></h3><p class="muted" id="pfL" style="word-break:break-all"></p><div class="row"><button class="btn alt" id="pfX">Close</button><a class="btn" id="pfGo" target="_blank" rel="noopener noreferrer">Open profile</a></div></div></div>
 
 <script>
 const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b");
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SIZE=50,BUCKET="stezeo-latario-projects";
-const TIERS={lower:{n:"Lower Tier",p:7,v:8,s:["Video Editing","Thumbnail Design","Movie Recap","Graphic Design","Logo Editing","Photo Editing"]},
-medium:{n:"Medium Tier",p:10,v:4,s:["UI/UX","Data Analysis","English","AI Agent"]},
-high:{n:"High Tier",p:13,v:4,s:["AI Web","AI App","Web Design","Python","Java"]}};
-let cycles=[],view=null,user=null,isAdmin=false,tier="lower",skill=TIERS.lower.s[0],page=0,total=0,term="";
-const key=n=>n+" Latario";
+const TIERS={lower:{n:"Lower",p:7,v:8},medium:{n:"Medium",p:10,v:4},high:{n:"High",p:13,v:4}};
+let user=null,isAdmin=false,cycles=[],view=null,ov=[],skill=null,page=0,term="";
+const cmp=k=>ov.find(x=>x.skill===k)||{},label=c=>c.name+" Latario";
+const state=c=>c.approved>=c.capacity?"FULL":(c.is_open?"Open":"Closed");
+const url=u=>/^https?:\/\//i.test(u||"")?u:null;
 async function boot(){
  const {data}=await db.auth.getSession();if(!data.session){location.replace("login.html?next=stezeo-latario.html");return}
  user=data.session.user;
  const p=await db.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
  isAdmin=p.data?.role==="admin";$("adm").classList.toggle("hide",!isAdmin);$("uName").value=p.data?.full_name||"";
- $("gate")&&$("gate").remove();await loadCycles();drawNav();load();
+ $("gate")&&$("gate").remove();await loadCycles();
 }
-async function loadCycles(){const c=await db.from("stezeo_latario_cycles").select("*").neq("status","closed").order("id");cycles=c.data||[];const r=cycles.find(x=>x.status==="ranking"),g=cycles.find(x=>x.status==="registration");if(!view||!cycles.find(x=>x.id===view))view=(r||g||{}).id;drawCyc()}
-function drawCyc(){const r=cycles.find(x=>x.status==="ranking"),g=cycles.find(x=>x.status==="registration");
- $("cycs").innerHTML=cycles.map(x=>`<button class="chip ${x.id===view?"active":""}" data-c="${x.id}">Cycle ${x.cycle_no} · ${x.status==="ranking"?"Ranking":x.status==="registration"&&r?"Booking next cycle":"Registration open"}</button>`).join("");
- $("cycBar").innerHTML=(r?`<b style="color:var(--gold)">Cycle ${r.cycle_no} is in ranking.</b> Registration for it is closed. You can book Cycle ${g?g.cycle_no:"next"} now. Ends: ${r.ends_at?new Date(r.ends_at).toLocaleDateString():"-"}.`:`<b style="color:var(--em)">Registration is open.</b> Each cycle lasts 2 months. Ranking starts after enough people have joined.`)+`<div class="muted" style="margin-top:6px">Lower: 8 videos × $7 = $56 · Medium: 4 videos × $10 = $40 · High: 4 videos × $13 = $52</div>`}
-$("cycs").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;view=Number(b.dataset.c);page=0;drawCyc();load()};
-function drawNav(){
- $("tiers").innerHTML=Object.entries(TIERS).map(([k,t])=>`<button class="chip ${k===tier?"active":""}" data-t="${k}">${t.n} · <span class="price">$${t.p}/video</span></button>`).join("");
- $("skills").innerHTML=TIERS[tier].s.map(s=>`<button class="chip sk ${s===skill?"active":""}" data-s="${esc(s)}">${esc(key(s))}</button>`).join("");
- $("lTitle").textContent=key(skill);$("lSub").textContent=TIERS[tier].n+" · $"+TIERS[tier].p+" per video";
+async function loadCycles(){
+ const c=await db.from("stezeo_latario_cycles").select("*").neq("status","closed").order("id");cycles=c.data||[];
+ const r=cycles.find(x=>x.status==="ranking"),g=cycles.find(x=>x.status==="registration");
+ if(!view||!cycles.find(x=>x.id===view))view=(r||g||{}).id;
+ const o=await db.rpc("get_latario_overview",{p_cycle:view||0});
+ if(o.error){$("gMsg").textContent="Database setup required: "+o.error.message;return}
+ ov=o.data||[];if(!skill||!cmp(skill).skill)skill=(ov[0]||{}).skill;draw();load();mine();if(isAdmin)adminLoad();
 }
-$("tiers").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tier=b.dataset.t;skill=TIERS[tier].s[0];page=0;term="";$("q").value="";drawNav();load()};
-$("skills").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;skill=b.dataset.s;page=0;term="";$("q").value="";drawNav();load()};
+function draw(){
+ const r=cycles.find(x=>x.status==="ranking"),g=cycles.find(x=>x.status==="registration");
+ $("cycs").innerHTML=cycles.map(x=>`<button class="chip ${x.id===view?"active":""}" data-c="${x.id}">Cycle ${x.cycle_no} · ${x.status==="ranking"?"Ranking":r?"Booking next cycle":"Registration open"}</button>`).join("");
+ $("cycBar").innerHTML=(r?`<b style="color:var(--gold)">Cycle ${r.cycle_no} is in ranking.</b> Registration for it is closed. You can book Cycle ${g?g.cycle_no:"next"} now.`:`<b style="color:var(--ok)">Registration is open.</b> Each cycle lasts 2 months.`)+`<div class="muted" style="margin-top:6px">Lower: 8 videos × $7 = $56 · Medium: 4 videos × $10 = $40 · High: 4 videos × $13 = $52</div>`;
+ $("groups").innerHTML=Object.entries(TIERS).map(([t,x])=>`<div class="gl">${x.n} group · $${x.p}/video</div><div class="chips">`+ov.filter(c=>c.tier===t).map(c=>`<button class="chip ${c.skill===skill?"active":""}" data-s="${esc(c.skill)}">${esc(label(c))} ${state(c)!=="Open"?`<span class="st ${state(c)==="FULL"?"x":"p"}">${state(c)}</span>`:""}</button>`).join("")+"</div>").join("");
+ const c=cmp(skill);$("lTitle").textContent=c.name?label(c):"";
+ $("lSub").textContent=c.name?`${state(c)} · ${Number(c.approved).toLocaleString()} / ${Number(c.capacity).toLocaleString()} approved participants`+(c.ai_started?" · AI ranking started":" · AI ranking not started yet"):"";
+}
+$("cycs").onclick=async e=>{const b=e.target.closest("[data-c]");if(!b)return;view=Number(b.dataset.c);page=0;await loadCycles()};
+$("groups").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;skill=b.dataset.s;page=0;term="";$("q").value="";draw();load();if(isAdmin)adminList()};
 async function load(){
- $("rows").innerHTML='<tr><td colspan="9" class="muted" style="text-align:center;padding:30px">Loading…</td></tr>';
+ if(!skill)return;$("rows").innerHTML='<tr><td colspan="9" class="muted" style="text-align:center;padding:30px">Loading…</td></tr>';
  const r=await db.rpc("get_latario_page",{p_skill:skill,p_cycle:view,p_limit:SIZE,p_offset:page*SIZE,p_search:term});
- if(r.error){$("rows").innerHTML="";$("gMsg").textContent="Database setup required: "+r.error.message;return}
- $("gMsg").textContent="";const d=r.data||[];total=d.length?Number(d[0].total_rows):0;
- const n=v=>v==null?"-":Number(v).toLocaleString();
- $("rows").innerHTML=d.length?d.map(x=>{const rk=x.rank?(x.rank<=3?`<span class="medal m${x.rank}">${x.rank}</span>`:Number(x.rank).toLocaleString()):"-";
- return `<tr><td>${rk}</td><td>#${x.entry_no}</td><td>${esc(x.full_name)}</td><td><button class="btn alt" data-n="${esc(x.full_name)}" data-l="${esc(x.profile_link)}">View</button></td><td>${n(x.creativity)}</td><td>${n(x.quality)}</td><td>${n(x.storytelling)}</td><td><b>${n(x.total)}</b></td><td><span class="st ${x.status==="Active"?"a":"p"}">${esc(x.status)}</span></td></tr>`}).join("")
- :'<tr><td colspan="9" class="muted" style="text-align:center;padding:30px">No entries yet in this Latario.</td></tr>';
- const pages=Math.max(1,Math.ceil(total/SIZE));$("pg").textContent="Page "+(page+1)+" / "+pages.toLocaleString();$("info").textContent=total.toLocaleString()+" entries";
- $("prev").disabled=page===0;$("next").disabled=page+1>=pages;$(".frame")?.scrollTo?.(0,0);document.querySelector(".frame").scrollTop=0;
+ if(r.error){$("rows").innerHTML="";$("gMsg").textContent=r.error.message;return}
+ const d=r.data||[],total=d.length?Number(d[0].total_rows):0,n=v=>v==null?"—":Number(v).toLocaleString();
+ $("rows").innerHTML=d.length?d.map(x=>{const rk=x.rank?(x.rank<=3?`<span class="medal m${x.rank}">${x.rank}</span>`:Number(x.rank).toLocaleString()):"—";
+ const av=url(x.photo)?`<img class="av" src="${esc(x.photo)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'av',textContent:'${esc((x.full_name||"?")[0]).toUpperCase()}'}))">`:`<div class="av">${esc((x.full_name||"?")[0]).toUpperCase()}</div>`;
+ return `<tr><td>${rk}</td><td>#${x.entry_no}</td><td><div class="who">${av}<b>${esc(x.full_name)}</b></div></td><td><button class="btn alt sm" data-n="${esc(x.full_name)}" data-l="${esc(x.profile_link)}">View</button></td><td>${n(x.creativity)}</td><td>${n(x.quality)}</td><td>${n(x.storytelling)}</td><td><b>${n(x.total)}</b></td><td><span class="st ${x.status==="Active"?"a":"p"}">${x.status==="Active"?"Scored":"Awaiting AI ranking"}</span></td></tr>`}).join("")
+ :'<tr><td colspan="9" class="muted" style="text-align:center;padding:30px">No approved participants yet.</td></tr>';
+ const pages=Math.max(1,Math.ceil(total/SIZE));$("pg").textContent="Page "+(page+1)+" / "+pages.toLocaleString();$("info").textContent=total.toLocaleString()+" participants";
+ $("prev").disabled=page===0;$("next").disabled=page+1>=pages;document.querySelector(".frame").scrollTop=0;
 }
 $("prev").onclick=()=>{if(page>0){page--;load()}};$("next").onclick=()=>{page++;load()};
 const doSearch=()=>{term=$("q").value.trim();page=0;load()};$("goSearch").onclick=doSearch;$("q").onkeydown=e=>{if(e.key==="Enter")doSearch()};
 $("rows").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;const l=b.dataset.l;$("pfN").textContent=b.dataset.n;$("pfL").textContent=l;
- if(/^https?:\/\//i.test(l)){$("pfGo").href=l;$("pfGo").classList.remove("hide")}else $("pfGo").classList.add("hide");$("pfM").classList.remove("hide")};
+ if(url(l)){$("pfGo").href=l;$("pfGo").classList.remove("hide")}else $("pfGo").classList.add("hide");$("pfM").classList.remove("hide")};
 $("pfX").onclick=()=>$("pfM").classList.add("hide");
-
-/* Upload Project */
-function fillUp(){$("uTier").innerHTML=Object.entries(TIERS).map(([k,t])=>`<option value="${k}">${t.n} ($${t.p}/video)</option>`).join("");$("uTier").value=tier;fillSk();$("uSkill").value=skill}
-function fillSk(){info();$("uSkill").innerHTML=TIERS[$("uTier").value].s.map(s=>`<option value="${esc(s)}">${esc(key(s))}</option>`).join("")}
-function info(){const t=TIERS[$("uTier").value];$("uInfo").textContent="Up to "+t.v+" videos in this cycle · $"+t.p+" per video = $"+(t.v*t.p)+". You can upload one video at a time."}
+async function mine(){
+ const r=await db.from("stezeo_latario_entries").select("skill,entry_no,review_status,cycle_id,total").eq("user_id",user.id).order("created_at",{ascending:false});
+ const d=r.data||[];$("mine").innerHTML=d.length?d.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #f3ead0"><span>${esc(label(cmp(x.skill))||x.skill)} · Entry #${x.entry_no}</span><span class="st ${x.review_status==="approved"?"ok":x.review_status==="rejected"?"x":"p"}">${x.review_status==="pending"?"Waiting for admin review":x.review_status==="approved"?"Approved":"Rejected"}</span></div>`).join(""):"You have not submitted a project yet.";
+}
+/* Upload */
+function fillUp(){$("uTier").innerHTML=Object.entries(TIERS).map(([k,t])=>`<option value="${k}">${t.n} group ($${t.p}/video)</option>`).join("");$("uTier").value=(cmp(skill).tier)||"lower";fillSk();if(skill)$("uSkill").value=skill;info()}
+function fillSk(){$("uSkill").innerHTML=ov.filter(c=>c.tier===$("uTier").value).map(c=>`<option value="${esc(c.skill)}" ${state(c)!=="Open"?"disabled":""}>${esc(label(c))}${state(c)!=="Open"?" ("+state(c)+")":""}</option>`).join("");info()}
+function info(){const t=TIERS[$("uTier").value];$("uInfo").textContent="Up to "+t.v+" videos this cycle · $"+t.p+"/video = $"+(t.v*t.p)+". Upload one video at a time. An admin must approve it before it appears publicly."}
 $("uTier").onchange=fillSk;
 $("openUp").onclick=()=>{fillUp();$("uMsg").textContent="";$("upM").classList.remove("hide")};$("uX").onclick=()=>$("upM").classList.add("hide");
 $("uGo").onclick=async()=>{
- const name=$("uName").value.trim(),prof=$("uProf").value.trim(),t=$("uTier").value,s=$("uSkill").value,f=$("uFile").files[0],m=$("uMsg");
- if(!name||!/^https?:\/\//i.test(prof)||!f){m.textContent="Please fill Name, a Profile link starting with https://, and choose a video.";return}
+ const name=$("uName").value.trim(),prof=$("uProf").value.trim(),s=$("uSkill").value,f=$("uFile").files[0],m=$("uMsg");
+ if(!name||!/^https?:\/\//i.test(prof)||!f||!s){m.textContent="Fill Name, a Profile link starting with https://, choose an open Latario and a video.";return}
  if(!f.type.startsWith("video/")){m.textContent="Please choose a video file.";return}
  $("uGo").disabled=true;m.textContent="Uploading video… please wait.";
  const path=user.id+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]/g,"_");
  const up=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type});
  if(up.error){m.textContent="Upload failed: "+up.error.message;$("uGo").disabled=false;return}
- const url=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
- const r=await db.rpc("submit_latario_entry",{p_name:name,p_profile:prof,p_tier:t,p_skill:s,p_video_url:url});
+ const u=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+ const r=await db.rpc("submit_latario_entry",{p_name:name,p_profile:prof,p_skill:s,p_video_url:u});
  $("uGo").disabled=false;if(r.error){m.textContent="Could not save: "+r.error.message;return}
- $("upM").classList.add("hide");$("uFile").value="";tier=t;skill=s;page=0;term="";drawNav();
- $("gMsg").textContent="Done! Your Entry # is "+r.data+". Status: Pending Scoring. Upload your next video the same way (max "+TIERS[t].v+").";await loadCycles();load();
+ $("upM").classList.add("hide");$("uFile").value="";$("gMsg").textContent="Done! Entry # "+r.data+" sent. It will appear after admin approval.";await loadCycles();
 };
-/* Admin points */
-$("aGo").onclick=async()=>{const r=await db.rpc("award_latario_points",{p_skill:skill,p_cycle:view,p_entry_no:Number($("aNo").value),p_creativity:Number($("aC").value),p_quality:Number($("aQ").value),p_storytelling:Number($("aS").value)});
- $("aMsg").textContent=r.error?r.error.message:"Saved.";if(!r.error)load()};
-$("aStart").onclick=async()=>{if(!confirm("Close registration and start the 2-month ranking?"))return;const r=await db.rpc("start_latario_ranking");$("aMsg").textContent=r.error?r.error.message:"Ranking started.";await loadCycles();load()};
-$("aClose").onclick=async()=>{if(!confirm("Close the running cycle?"))return;const r=await db.rpc("close_latario_cycle");$("aMsg").textContent=r.error?r.error.message:"Cycle closed.";await loadCycles();load()};
+/* Admin */
+async function adminLoad(){
+ $("ov").innerHTML=ov.map(c=>`<div><b>${esc(label(c))}</b> <span class="st ${state(c)==="Open"?"ok":state(c)==="FULL"?"x":"p"}">${state(c)}</span><div class="muted">${Number(c.approved).toLocaleString()} / ${Number(c.capacity).toLocaleString()} approved · ${c.pending??0} pending · ${c.scored} scored${c.ai_started?" · AI started":""}</div></div>`).join("");adminList();
+}
+async function adminList(){
+ const c=cmp(skill);$("aTitle").textContent=c.name?label(c):"";$("aOpen").textContent=c.is_open?"Close competition":"Reopen competition";$("aAI").disabled=!!c.ai_started;
+ const r=await db.rpc("admin_list_latario_entries",{p_skill:skill,p_cycle:view,p_review:$("aFilter").value,p_limit:100,p_offset:0});
+ if(r.error){$("aMsg").textContent=r.error.message;return}
+ const n=v=>v==null?"—":Number(v).toLocaleString();
+ $("aRows").innerHTML=(r.data||[]).length?r.data.map(x=>`<tr><td>#${x.entry_no}</td><td><div class="who"><div class="av">${esc((x.full_name||"?")[0]).toUpperCase()}</div><div><b>${esc(x.full_name)}</b><br>${url(x.profile_link)?`<a href="${esc(x.profile_link)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">Profile ↗</a>`:""}</div></div></td><td>${(x.videos||[]).map((v,i)=>url(v)?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer" style="color:var(--gold)">Video ${i+1} ↗</a>`:"").join(" · ")}</td><td>${n(x.creativity)}</td><td>${n(x.quality)}</td><td>${n(x.storytelling)}</td><td>${x.review_status!=="approved"?`<button class="btn sm" data-r="approved" data-id="${x.id}">Approve</button> `:""}${x.review_status!=="rejected"?`<button class="btn alt bad sm" data-r="rejected" data-id="${x.id}">Reject</button>`:""}</td></tr>`).join(""):'<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Nothing here.</td></tr>';
+}
+$("aFilter").onchange=adminList;
+$("aRows").onclick=async e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=await db.rpc("review_latario_entry",{p_entry:b.dataset.id,p_decision:b.dataset.r});$("aMsg").textContent=r.error?r.error.message:"Saved.";await loadCycles()};
+$("aAI").onclick=async()=>{if(!confirm("START AI RANKING for "+label(cmp(skill))+"? Only approved videos are evaluated."))return;const r=await db.rpc("start_latario_ai_ranking",{p_skill:skill,p_cycle:view});$("aMsg").textContent=r.error?r.error.message:"AI ranking started. "+r.data+" approved entries queued for evaluation. Scores appear only after the AI worker finishes.";await loadCycles()};
+$("aOpen").onclick=async()=>{const r=await db.rpc("set_latario_open",{p_skill:skill,p_open:!cmp(skill).is_open});$("aMsg").textContent=r.error?r.error.message:"Saved.";await loadCycles()};
+$("aStart").onclick=async()=>{if(!confirm("Close registration and start the 2-month cycle?"))return;const r=await db.rpc("start_latario_ranking");$("aMsg").textContent=r.error?r.error.message:"Cycle started. Booking for the next cycle is open.";await loadCycles()};
+$("aClose").onclick=async()=>{if(!confirm("Close the running cycle?"))return;const r=await db.rpc("close_latario_cycle");$("aMsg").textContent=r.error?r.error.message:"Cycle closed.";await loadCycles()};
 $("logout").onclick=async()=>{await db.auth.signOut();location.replace("login.html")};
 boot();
 </script>
