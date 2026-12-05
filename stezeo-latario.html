@@ -52,6 +52,7 @@ th{position:sticky;top:0;background:#0f1d20;color:var(--gold);font-size:11px;tex
 <header class="top"><div><div class="eyebrow">STEZEO ARENA</div><h1 class="title">Stezeo Latario</h1><div class="muted">Every skill has its own independent Latario. Show your work and climb the ranks.</div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="openUp">Upload Project</button><a class="btn alt" href="index.html">Homepage</a></div></header>
 
+<div class="panel" id="cycBar" style="margin:0 0 12px"></div><div class="chips" id="cycs"></div>
 <div class="chips" id="tiers"></div>
 <div class="chips" id="skills"></div>
 
@@ -63,7 +64,7 @@ th{position:sticky;top:0;background:#0f1d20;color:var(--gold);font-size:11px;tex
 </section>
 
 <section class="panel hide" id="adm"><h3 style="margin:0 0 8px;font:700 22px 'Cormorant Garamond',serif">Admin: give points</h3>
-<div class="row" style="justify-content:flex-start"><input class="field" id="aNo" placeholder="Entry #" style="width:110px"><input class="field" id="aC" placeholder="Creativity" style="width:120px"><input class="field" id="aQ" placeholder="Quality" style="width:120px"><input class="field" id="aS" placeholder="Storytelling" style="width:130px"><button class="btn" id="aGo">Save points</button></div><div class="msg" id="aMsg"></div></section>
+<div class="row" style="justify-content:flex-start"><input class="field" id="aNo" placeholder="Entry #" style="width:110px"><input class="field" id="aC" placeholder="Creativity" style="width:120px"><input class="field" id="aQ" placeholder="Quality" style="width:120px"><input class="field" id="aS" placeholder="Storytelling" style="width:130px"><button class="btn" id="aGo">Save points</button><button class="btn alt" id="aStart">Start ranking</button><button class="btn alt" id="aClose">Close cycle</button></div><div class="msg" id="aMsg"></div></section>
 <div class="msg" id="gMsg" role="status"></div>
 </main></div>
 
@@ -73,7 +74,7 @@ th{position:sticky;top:0;background:#0f1d20;color:var(--gold);font-size:11px;tex
 <label>Tier</label><select class="field" id="uTier"></select>
 <label>Stezeo Latario</label><select class="field" id="uSkill"></select>
 <label>Project video</label><input class="field" id="uFile" type="file" accept="video/*">
-<div class="msg" id="uMsg"></div>
+<div class="muted" id="uInfo" style="margin-top:8px"></div><div class="msg" id="uMsg"></div>
 <div class="row" style="margin-top:10px"><button class="btn alt" id="uX">Cancel</button><button class="btn" id="uGo">Submit</button></div></div></div>
 
 <div class="modal hide" id="pfM"><div class="box"><h3 id="pfN"></h3><p class="muted" id="pfL" style="word-break:break-all"></p><div class="row"><button class="btn alt" id="pfX">Close</button><a class="btn" id="pfGo" target="_blank" rel="noopener noreferrer">Open profile</a></div></div></div>
@@ -82,18 +83,23 @@ th{position:sticky;top:0;background:#0f1d20;color:var(--gold);font-size:11px;tex
 const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b");
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SIZE=50,BUCKET="stezeo-latario-projects";
-const TIERS={lower:{n:"Lower Tier",p:7,s:["Video Editing","Thumbnail Design","Movie Recap","Graphic Design","Logo Editing","Photo Editing"]},
-medium:{n:"Medium Tier",p:10,s:["UI/UX","Data Analysis","English","AI Agent"]},
-high:{n:"High Tier",p:13,s:["AI Web","AI App","Web Design","Python","Java"]}};
-let user=null,isAdmin=false,tier="lower",skill=TIERS.lower.s[0],page=0,total=0,term="";
+const TIERS={lower:{n:"Lower Tier",p:7,v:8,s:["Video Editing","Thumbnail Design","Movie Recap","Graphic Design","Logo Editing","Photo Editing"]},
+medium:{n:"Medium Tier",p:10,v:4,s:["UI/UX","Data Analysis","English","AI Agent"]},
+high:{n:"High Tier",p:13,v:4,s:["AI Web","AI App","Web Design","Python","Java"]}};
+let cycles=[],view=null,user=null,isAdmin=false,tier="lower",skill=TIERS.lower.s[0],page=0,total=0,term="";
 const key=n=>n+" Latario";
 async function boot(){
  const {data}=await db.auth.getSession();if(!data.session){location.replace("login.html?next=stezeo-latario.html");return}
  user=data.session.user;
  const p=await db.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
  isAdmin=p.data?.role==="admin";$("adm").classList.toggle("hide",!isAdmin);$("uName").value=p.data?.full_name||"";
- $("gate")&&$("gate").remove();drawNav();load();
+ $("gate")&&$("gate").remove();await loadCycles();drawNav();load();
 }
+async function loadCycles(){const c=await db.from("stezeo_latario_cycles").select("*").neq("status","closed").order("id");cycles=c.data||[];const r=cycles.find(x=>x.status==="ranking"),g=cycles.find(x=>x.status==="registration");if(!view||!cycles.find(x=>x.id===view))view=(r||g||{}).id;drawCyc()}
+function drawCyc(){const r=cycles.find(x=>x.status==="ranking"),g=cycles.find(x=>x.status==="registration");
+ $("cycs").innerHTML=cycles.map(x=>`<button class="chip ${x.id===view?"active":""}" data-c="${x.id}">Cycle ${x.cycle_no} · ${x.status==="ranking"?"Ranking":x.status==="registration"&&r?"Booking next cycle":"Registration open"}</button>`).join("");
+ $("cycBar").innerHTML=(r?`<b style="color:var(--gold)">Cycle ${r.cycle_no} is in ranking.</b> Registration for it is closed. You can book Cycle ${g?g.cycle_no:"next"} now. Ends: ${r.ends_at?new Date(r.ends_at).toLocaleDateString():"-"}.`:`<b style="color:var(--em)">Registration is open.</b> Each cycle lasts 2 months. Ranking starts after enough people have joined.`)+`<div class="muted" style="margin-top:6px">Lower: 8 videos × $7 = $56 · Medium: 4 videos × $10 = $40 · High: 4 videos × $13 = $52</div>`}
+$("cycs").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;view=Number(b.dataset.c);page=0;drawCyc();load()};
 function drawNav(){
  $("tiers").innerHTML=Object.entries(TIERS).map(([k,t])=>`<button class="chip ${k===tier?"active":""}" data-t="${k}">${t.n} · <span class="price">$${t.p}/video</span></button>`).join("");
  $("skills").innerHTML=TIERS[tier].s.map(s=>`<button class="chip sk ${s===skill?"active":""}" data-s="${esc(s)}">${esc(key(s))}</button>`).join("");
@@ -103,7 +109,7 @@ $("tiers").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tier=b.
 $("skills").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;skill=b.dataset.s;page=0;term="";$("q").value="";drawNav();load()};
 async function load(){
  $("rows").innerHTML='<tr><td colspan="9" class="muted" style="text-align:center;padding:30px">Loading…</td></tr>';
- const r=await db.rpc("get_latario_page",{p_skill:skill,p_limit:SIZE,p_offset:page*SIZE,p_search:term});
+ const r=await db.rpc("get_latario_page",{p_skill:skill,p_cycle:view,p_limit:SIZE,p_offset:page*SIZE,p_search:term});
  if(r.error){$("rows").innerHTML="";$("gMsg").textContent="Database setup required: "+r.error.message;return}
  $("gMsg").textContent="";const d=r.data||[];total=d.length?Number(d[0].total_rows):0;
  const n=v=>v==null?"-":Number(v).toLocaleString();
@@ -121,7 +127,8 @@ $("pfX").onclick=()=>$("pfM").classList.add("hide");
 
 /* Upload Project */
 function fillUp(){$("uTier").innerHTML=Object.entries(TIERS).map(([k,t])=>`<option value="${k}">${t.n} ($${t.p}/video)</option>`).join("");$("uTier").value=tier;fillSk();$("uSkill").value=skill}
-function fillSk(){$("uSkill").innerHTML=TIERS[$("uTier").value].s.map(s=>`<option value="${esc(s)}">${esc(key(s))}</option>`).join("")}
+function fillSk(){info();$("uSkill").innerHTML=TIERS[$("uTier").value].s.map(s=>`<option value="${esc(s)}">${esc(key(s))}</option>`).join("")}
+function info(){const t=TIERS[$("uTier").value];$("uInfo").textContent="Up to "+t.v+" videos in this cycle · $"+t.p+" per video = $"+(t.v*t.p)+". You can upload one video at a time."}
 $("uTier").onchange=fillSk;
 $("openUp").onclick=()=>{fillUp();$("uMsg").textContent="";$("upM").classList.remove("hide")};$("uX").onclick=()=>$("upM").classList.add("hide");
 $("uGo").onclick=async()=>{
@@ -136,11 +143,13 @@ $("uGo").onclick=async()=>{
  const r=await db.rpc("submit_latario_entry",{p_name:name,p_profile:prof,p_tier:t,p_skill:s,p_video_url:url});
  $("uGo").disabled=false;if(r.error){m.textContent="Could not save: "+r.error.message;return}
  $("upM").classList.add("hide");$("uFile").value="";tier=t;skill=s;page=0;term="";drawNav();
- $("gMsg").textContent="Done! Your Entry # is "+r.data+". Status: Pending Scoring.";load();
+ $("gMsg").textContent="Done! Your Entry # is "+r.data+". Status: Pending Scoring. Upload your next video the same way (max "+TIERS[t].v+").";await loadCycles();load();
 };
 /* Admin points */
-$("aGo").onclick=async()=>{const r=await db.rpc("award_latario_points",{p_skill:skill,p_entry_no:Number($("aNo").value),p_creativity:Number($("aC").value),p_quality:Number($("aQ").value),p_storytelling:Number($("aS").value)});
+$("aGo").onclick=async()=>{const r=await db.rpc("award_latario_points",{p_skill:skill,p_cycle:view,p_entry_no:Number($("aNo").value),p_creativity:Number($("aC").value),p_quality:Number($("aQ").value),p_storytelling:Number($("aS").value)});
  $("aMsg").textContent=r.error?r.error.message:"Saved.";if(!r.error)load()};
+$("aStart").onclick=async()=>{if(!confirm("Close registration and start the 2-month ranking?"))return;const r=await db.rpc("start_latario_ranking");$("aMsg").textContent=r.error?r.error.message:"Ranking started.";await loadCycles();load()};
+$("aClose").onclick=async()=>{if(!confirm("Close the running cycle?"))return;const r=await db.rpc("close_latario_cycle");$("aMsg").textContent=r.error?r.error.message:"Cycle closed.";await loadCycles();load()};
 $("logout").onclick=async()=>{await db.auth.signOut();location.replace("login.html")};
 boot();
 </script>
