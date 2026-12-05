@@ -137,13 +137,13 @@ window.stzGo=function(rel,replace){var u=String(rel||"index.html");location[repl
   <button class="nav on" data-p="home">Dashboard</button>
   <button class="nav" data-p="training">My training</button>
   <a class="nav" href="training.html">Training Videos</a>
-  <a class="nav" href="compotion.html">Competition</a>
+  <a class="nav" href="stezeo-latario.html">Stezeo Latario</a>
   <button class="nav" data-p="payments">Payments</button>
   
   <a class="nav" href="trainer.html">Trainer Dashboard</a>
   <button class="nav" id="out">Log out</button>
  </nav>
- <div class="promo"><svg viewBox="0 0 64 64" fill="none" stroke="#2a1704" stroke-width="3" aria-hidden="true"><circle cx="32" cy="26" r="14"/><path d="M20 52c2-9 8-12 12-12s10 3 12 12"/><path d="M18 14l6 6M46 14l-6 6"/></svg><b>Join the next competition</b><a class="btn" style="background:#2a1704;color:#fff;width:100%;display:block;text-align:center;text-decoration:none" href="compotion.html">Open competition</a></div>
+ <div class="promo"><svg viewBox="0 0 64 64" fill="none" stroke="#2a1704" stroke-width="3" aria-hidden="true"><circle cx="32" cy="26" r="14"/><path d="M20 52c2-9 8-12 12-12s10 3 12 12"/><path d="M18 14l6 6M46 14l-6 6"/></svg><b>Join the next Stezeo Latario</b><a class="btn" style="background:#2a1704;color:#fff;width:100%;display:block;text-align:center;text-decoration:none" href="stezeo-latario.html">Open Stezeo Latario</a></div>
 </aside>
 
 <div class="main">
@@ -401,7 +401,7 @@ document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
  if(x=E(".nav[data-p]"))return go(x.dataset.p);
  if(x=E("[data-go]"))return go(x.dataset.go);
 
- if(x=E("[data-sk]")){const c=comps.find(y=>norm(y.skill_name)===norm(x.dataset.sk));if(c)stzGo("compotion.html?skill="+encodeURIComponent(x.dataset.sk));else go("training");return}
+ if(x=E("[data-sk]")){const c=comps.find(y=>norm(y.skill_name)===norm(x.dataset.sk));if(c)stzGo("stezeo-latario.html?skill="+encodeURIComponent(x.dataset.sk));else go("training");return}
  if(x=E("[data-l]"))return playLesson(x.dataset.l);
  if(x=E("[data-done]"))return saveProg(x.dataset.done,true);
  if(x=E("[data-oc]"))return stzGo("training.html?c="+encodeURIComponent(x.dataset.oc));
