@@ -103,16 +103,7 @@ table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;tex
 <div class="wrap">
 <div class="err hide" id="gErr"></div>
 
-<section class="glass hide" id="adm"><h2>Admin control</h2>
-<div class="tools" style="margin-top:10px"><button class="btn p" id="aAI">START AI RANKING</button><span class="muted" id="aTitle"></span><button class="btn" id="aOpen">Close / Reopen</button></div>
-<div class="fg"><input class="field" id="iTitle" placeholder="Latario title"><input class="field" id="iDesc" placeholder="Description">
-<div><label class="muted">Registration closes</label><input class="field" id="iReg" type="datetime-local"></div><div><label class="muted">Starts</label><input class="field" id="iStart" type="datetime-local"></div><div><label class="muted">Ends</label><input class="field" id="iEnd" type="datetime-local"></div></div>
-<div class="tools" style="margin-top:10px"><button class="btn p" id="iSave">Save dates</button><button class="btn" id="aStart">Close registration · start Latario</button><button class="btn bad" id="aClose">End Latario</button></div>
-<label style="display:flex;gap:8px;margin-top:12px;align-items:center"><input type="checkbox" id="aReq"> Require admin approval before new participants appear</label>
-<div class="mini" id="ov"></div>
-<div class="bar" style="margin-top:16px"><b>Participants</b><select class="field" id="aFilter" style="width:150px"><option value="approved">Shown</option><option value="pending">Pending</option><option value="rejected">Rejected</option></select></div>
-<div class="scrollx"><table><thead><tr><th>Entry #</th><th>Participant</th><th>Videos</th><th>Creativity</th><th>Quality</th><th>Storytelling</th><th>Review</th></tr></thead><tbody id="aRows"></tbody></table></div>
-<div class="msg" id="aMsg"></div></section>
+
 
 <section class="skwrap" id="skills"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
 <h2>Choose your Stezeo Latario</h2><div class="muted">Pick a skill to open its Latario and register.</div><div id="sk"></div></section>
@@ -147,144 +138,179 @@ setTimeout(function(){if(document.getElementById("gate")){ungate();bar("Could no
 <script>
 const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b");
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const SIZE=15,BUCKET="stezeo-latario-projects";
-const TIERS={lower:{n:"Lower",p:7,v:8},medium:{n:"Medium",p:10,v:4},high:{n:"High",p:13,v:4}};
-const ORDER=["lower/video-editing","lower/thumbnail","lower/photo-editing","lower/logo-design","lower/movie-recap","lower/graphic-design","medium/ai-agent","medium/data-analysis","medium/english","medium/ui-ux","high/ai-web","high/ai-app","high/python","high/java","high/web-development"];
-let user=null,isAdmin=false,profName="",cycles=[],view=null,ov=[],skill=null,page=0,term="",cur=[],total=0,myE=[];
-const cmp=k=>ov.find(x=>x.skill===k)||{},label=c=>c.name?c.name+" Latario":"";
-const cyc=()=>cycles.find(x=>x.id===view)||null;
-const state=c=>c.approved>=c.capacity?"FULL":(c.is_open?"Open":"Closed");
+const SIZE=15,BUCKET="competition-videos",RANKS=900000;
+const TIERS={lower:{n:"Lower",p:7},medium:{n:"Medium",p:10},high:{n:"High",p:13}};
+const TORDER={lower:1,medium:2,high:3};
+let user=null,profName="",cycle=null,items=[],skill=null,page=0,term="",cur=[],total=0,myReg={},mode=null,busy=false,reqId=0;
 const url=u=>/^https?:\/\//i.test(u||"")?u:null;
-const num=v=>v==null?"—":Number(v).toLocaleString();
+const num=v=>v==null?"—":Number(v).toLocaleString(undefined,{maximumFractionDigits:2});
 const T=x=>x?new Date(x).getTime():null;
 const fmt=x=>x?new Date(x).toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):null;
+const fee=x=>Number(x&&x.entry_price)||(TIERS[x&&x.tier]||{}).p||0;
+const label=x=>x&&x.name?x.name+" Latario":"";
+const cap=x=>Number(x&&x.max_participants)||RANKS;
 const av=(ph,n,sz)=>`<div class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz/2.4)}px">${esc((n||"?")[0]).toUpperCase()}${url(ph)?`<img src="${esc(ph)}" alt="" onerror="this.remove()">`:""}</div>`;
+const cmp=id=>items.find(x=>String(x.id)===String(id))||{};
 function phase(c){
- if(!c)return{k:"none",l:"No Latario"};const now=Date.now(),rc=T(c.registration_closes_at),st=T(c.starts_at),en=T(c.ends_at);
- if(c.status==="closed")return{k:"done",l:"Latario completed"};
- if(c.status==="ranking"){if(st&&now<st)return{k:"closed",l:"Registration closed"};if(en&&now>en)return{k:"proc",l:"Results processing"};return{k:"active",l:"Latario active"}}
- if(rc&&now>=rc)return{k:"closed",l:"Registration closed"};return{k:"open",l:"Upcoming · Registration open"}}
-function target(c,p){const st=T(c.starts_at),en=T(c.ends_at),rc=T(c.registration_closes_at);
- if(p.k==="open"){if(st)return[st,"Latario starts in"];if(rc)return[rc,"Registration closes in"];return[null,"Dates will be announced"]}
- if(p.k==="closed"){if(st&&st>Date.now())return[st,"Latario starts in"];return[null,"Waiting for the Latario to start"]}
+ if(!c)return{k:"none",l:"No Latario"};const now=Date.now(),st=T(c.starts_at),en=T(c.ends_at);
+ if(c.status==="closed"||c.status==="completed")return{k:"done",l:"Latario completed"};
+ if(en&&now>en)return{k:"proc",l:"Results processing"};
+ if(st&&now>=st)return{k:"active",l:"Latario active"};
+ return{k:"open",l:"Upcoming · Registration open"}}
+function target(c,p){const st=T(c.starts_at),en=T(c.ends_at);
+ if(p.k==="open"){if(st)return[st,"Latario starts in"];return[null,"Dates will be announced"]}
  if(p.k==="active"){if(en)return[en,"Latario ends in"];return[null,"The Latario is running"]}
  if(p.k==="proc")return[null,"Final results are being processed"];return[null,"Final results are verified"]}
-function tick(){const c=cyc();if(!c)return;const p=phase(c),[t,l]=target(c,p);$("cdl").textContent=l;
- const set=(a,b,cc,d)=>{$("cdD").textContent=a;$("cdH").textContent=b;$("cdM").textContent=cc;$("cdS").textContent=d};
+function tick(){if(!cycle)return;const p=phase(cycle),[t,l]=target(cycle,p);$("cdl").textContent=l;
+ const set=(a,b,c,d)=>{$("cdD").textContent=a;$("cdH").textContent=b;$("cdM").textContent=c;$("cdS").textContent=d};
  if(!t){set("--","--","--","--");$("podCd").textContent=l;return}let s=Math.max(0,Math.floor((t-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;
  const two=n=>String(n).padStart(2,"0"),m=Math.floor(s/60),sec=s%60;set(two(d),two(h),two(m),two(sec));$("podCd").textContent=l+" "+d+"d "+two(h)+"h "+two(m)+"m "+two(sec)+"s"}
 setInterval(tick,1000);
+
 async function boot(){
  const {data}=await db.auth.getSession();if(!data.session){location.replace("login.html?next=stezeo-latario.html");return}
  user=data.session.user;
- const p=await db.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
- isAdmin=p.data?.role==="admin";profName=p.data?.full_name||"";$("adm").classList.toggle("hide",!isAdmin);
- $("gate")&&$("gate").remove();document.getElementById("errbar")&&document.getElementById("errbar").remove();await loadCycles();
- setInterval(()=>{if(!document.hidden&&skill)load(true)},15000);
+ const p=await db.from("profiles").select("full_name").eq("id",user.id).maybeSingle();
+ profName=(p.data&&p.data.full_name)||"";
+ $("gate")&&$("gate").remove();document.getElementById("errbar")&&document.getElementById("errbar").remove();
+ await loadAll();
 }
-function showErr(m){const t="Database setup needed: "+m+" — run the SQL files in Supabase SQL Editor, then refresh.";$("gErr").textContent=t;$("gErr").classList.remove("hide");$("list").innerHTML=""}
-async function getCycles(){const c=await db.from("stezeo_latario_cycles").select("*").order("id",{ascending:false}).limit(8);return (c.data||[]).reverse()}
-async function loadCycles(){
- cycles=await getCycles();
- if(!cycles.some(x=>x.status!=="closed")){await db.rpc("ensure_latario_cycle");cycles=await getCycles()}
- if(!cycles.length){showErr("no cycle found");return}
- if(!view||!cyc()){const r=cycles.find(x=>x.status==="ranking"),g=cycles.find(x=>x.status==="registration");view=(r||g||cycles[cycles.length-1]).id}
- const o=await db.rpc("get_latario_overview",{p_cycle:view});
- if(o.error){showErr(o.error.message);return}
+function showErr(m){$("gErr").textContent="Stezeo Latario could not load: "+m;$("gErr").classList.remove("hide")}
+async function loadAll(){
+ let c=await db.from("competition_cycles").select("*").eq("status","open").order("starts_at",{ascending:false}).limit(1);
+ if(c.error){showErr(c.error.message);return}
+ if(!(c.data||[]).length){c=await db.from("competition_cycles").select("*").order("starts_at",{ascending:false}).limit(1)}
+ cycle=(c.data||[])[0]||null;
+ const r=cycle?await db.from("skill_competitions").select("id,skill_id,tier,entry_price,video_target,max_participants,registration_open,skills(name)").eq("cycle_id",cycle.id):{data:[],error:null};
+ if(r.error){showErr(r.error.message);return}
+ items=(r.data||[]).map(x=>({...x,name:(x.skills&&x.skills.name)||"Skill",count:null})).sort((a,b)=>(TORDER[a.tier]||9)-(TORDER[b.tier]||9)||a.name.localeCompare(b.name));
  $("gErr").classList.add("hide");
- ov=(o.data||[]).slice().sort((a,b)=>{const i=ORDER.indexOf(a.skill),j=ORDER.indexOf(b.skill);return (i<0?99:i)-(j<0?99:j)});
- if(!skill){const w=(new URLSearchParams(location.search).get("skill")||"").trim().toLowerCase();const m=w&&ov.find(x=>x.skill===w||x.name.toLowerCase()===w);if(m)skill=m.skill}
- if(skill&&!cmp(skill).skill)skill=null;
- draw();await mine();if(skill)load();if(isAdmin){adminLoad();fillInfo()}
+ const w=(new URLSearchParams(location.search).get("skill")||"").trim().toLowerCase(),m=w&&items.find(x=>x.name.toLowerCase()===w);
+ if(m)skill=m.id;
+ draw();await mine();if(skill)load();
+ items.forEach(it=>db.rpc("get_competition_participant_count",{p_skill_competition_id:it.id}).then(r=>{if(!r.error){it.count=Number(r.data||0);draw()}}));
 }
+function state(x){return x.registration_open===false?"Closed":(x.count!=null&&x.count>=cap(x)?"FULL":"Open")}
 function draw(){
- const c=cyc(),p=phase(c),sk=cmp(skill);
- $("hPill").textContent=c.starts_at?"Stezeo Latario starts: "+fmt(c.starts_at):"Start date will be announced";
- $("hTitle").textContent=c.title||"Stezeo Latario";
- $("hDesc").textContent=c.description||"Fifteen skills. One arena. Upload your work, earn your place and rise through the ranks.";
- const dc=p.k==="open"?"":p.k==="done"?"end":"off";
- $("hMeta").innerHTML=`<span><i class="dot ${dc}"></i>${esc(p.l)}</span><span>Registration closes: ${esc(fmt(c.registration_closes_at)||"to be announced")}</span><span>Ends: ${esc(fmt(c.ends_at)||"to be announced")}</span>`;
- $("regBtn").disabled=p.k!=="open";$("regBtn").textContent=p.k==="open"?"Register Now":p.l;
- $("sk").innerHTML=Object.entries(TIERS).map(([t,x])=>`<div class="gh3">${x.n} group · $${x.p}/video · ${x.v} videos</div><div class="sg">`+ov.filter(o=>o.tier===t).map(o=>`<button class="bk ${o.skill===skill?"on":""}" data-s="${esc(o.skill)}"><b>${esc(o.name)}</b><small>${esc(label(o))}</small><div class="s ${state(o)==="Open"?"o":"f"}">${state(o)} · ${num(o.approved)} registered</div></button>`).join("")+"</div>").join("");
+ const c=cycle,p=phase(c),sk=cmp(skill);
+ $("hPill").textContent=c&&c.starts_at?"Stezeo Latario starts: "+fmt(c.starts_at):"Start date will be announced";
+ $("hTitle").textContent="Stezeo Latario";
+ $("hDesc").textContent="Fifteen skills. One arena. Upload your work, earn your place and rise through the ranks.";
+ const dc=p.k==="open"||p.k==="active"?"":p.k==="done"?"end":"off";
+ $("hMeta").innerHTML=`<span><i class="dot ${dc}"></i>${esc(p.l)}</span><span>Up to ${RANKS.toLocaleString()} ranks in every Latario</span><span>Fees: $7 · $10 · $13</span>`;
+ $("regBtn").disabled=!items.length;$("regBtn").textContent="Register Now";
+ $("sk").innerHTML=Object.entries(TIERS).map(([t,x])=>{const l=items.filter(o=>o.tier===t);return l.length?`<div class="gh3">${x.n} group · $${x.p} entry</div><div class="sg">`+l.map(o=>`<button class="bk ${String(o.id)===String(skill)?"on":""}" data-s="${esc(o.id)}"><b>${esc(o.name)}</b><small>${esc(label(o))}</small><div class="s ${state(o)==="Open"?"o":"f"}">${state(o)} · $${fee(o)}${o.count==null?"":" · "+num(o.count)+" registered"}</div></button>`).join("")+"</div>":""}).join("")||'<div class="muted" style="margin-top:12px">No Latario is open right now.</div>';
  $("lat").classList.toggle("hide",!skill);
- if(sk.name){$("lTitle").textContent=label(sk);$("lSub").textContent=`${state(sk)} · ${num(sk.approved)} / ${num(sk.capacity)} participants · $${TIERS[sk.tier].p}/video · up to ${TIERS[sk.tier].v} videos`;
-  const can=p.k==="open"&&state(sk)==="Open";$("regBtn2").disabled=!can;$("regBtn2").textContent=can?"Register in "+sk.name:(state(sk)==="FULL"?"FULL":p.k==="open"?"Closed":p.l)}
- $("cycs").innerHTML=cycles.map(x=>`<button class="chip ${x.id===view?"on":""}" data-c="${x.id}">Cycle ${x.cycle_no} · ${esc(phase(x).l)}</button>`).join("");
- tick();if(isAdmin)loadReq();
+ if(sk.name){$("lTitle").textContent=label(sk);$("lSub").textContent=`${state(sk)} · ${sk.count==null?"…":num(sk.count)} / ${num(cap(sk))} participants · $${fee(sk)} entry · up to ${Number(sk.video_target||8)} videos`;
+  const can=state(sk)==="Open";$("regBtn2").disabled=!can;$("regBtn2").textContent=can?"Register in "+sk.name:state(sk)}
+ $("cycs").innerHTML="";tick();
 }
-$("sk").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;skill=b.dataset.s;page=0;term="";$("q").value="";draw();load();if(isAdmin)adminList();$("lat").scrollIntoView({behavior:"smooth",block:"start"})};
-$("cycs").onclick=async e=>{const b=e.target.closest("[data-c]");if(!b)return;view=Number(b.dataset.c);page=0;await loadCycles()};
+$("sk").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;skill=b.dataset.s;page=0;term="";$("q").value="";draw();load();$("lat").scrollIntoView({behavior:"smooth",block:"start"})};
+
+/* ----- board data: 15 per page, server-side paging/search (built for 900,000 ranks) ----- */
+const viewMissing=e=>!!e&&(e.status===404||/PGRST20[0-9]|42P01|latario_board|does not exist|schema cache|not found/i.test((e.code||"")+" "+(e.message||"")));
+async function fetchRows(from,to,tm){
+ const s=tm.trim(),m=s.match(/^#?\s*(\d{1,12})$/),clean=s.replace(/[%_\\,()*]/g," ").replace(/\s+/g," ").trim(),id=skill;
+ if(mode===null||mode==="view"){
+  let qb=db.from("latario_board").select("entry_no,student_id,name,profile_photo,rank,total,creativity,quality,storytelling,status",{count:"exact"}).eq("skill_competition_id",id);
+  if(s)qb=m?qb.eq("entry_no",+m[1]):(clean?qb.ilike("name","%"+clean+"%"):qb);
+  const r=await qb.order("rank",{ascending:true,nullsFirst:false}).order("entry_no",{ascending:true}).range(from,to);
+  if(!r.error){mode="view";return{rows:r.data||[],total:r.count==null?(r.data||[]).length:r.count}}
+  if(!viewMissing(r.error))throw r.error;mode="legacy";
+ }
+ let ids=null;
+ if(s&&!m){const p=await db.from("profiles").select("id").ilike("full_name","%"+(clean||"%")+"%").limit(300);ids=(p.data||[]).map(x=>x.id);if(!ids.length)return{rows:[],total:0}}
+ let rk=db.from("competition_rankings").select("student_id,rank,total,creativity,storytelling,quality",{count:"exact"}).eq("skill_competition_id",id);
+ if(ids)rk=rk.in("student_id",ids);if(m)rk=rk.eq("rank",+m[1]);
+ const a=await rk.order("rank",{ascending:true}).range(from,to);if(a.error)throw a.error;
+ let list,tot,src;
+ if((a.count||0)>0||m){list=a.data||[];tot=a.count==null?list.length:a.count;src="rank"}
+ else{
+  let rg=db.from("competition_registrations").select("student_id,registered_at,status",{count:"exact"}).eq("skill_competition_id",id).in("status",["active","pending_payment"]);
+  if(ids)rg=rg.in("student_id",ids);
+  const b=await rg.order("registered_at",{ascending:true}).range(from,to);if(b.error)throw b.error;
+  list=b.data||[];tot=b.count==null?list.length:b.count;src="reg"}
+ const pr=list.length?await db.from("profiles").select("id,full_name,profile_photo").in("id",list.map(x=>x.student_id)):{data:[]},pm=Object.fromEntries((pr.data||[]).map(x=>[x.id,x]));
+ return{total:tot,rows:list.map((x,i)=>{const p=pm[x.student_id]||{};return{entry_no:src==="reg"&&!ids?from+i+1:null,student_id:x.student_id,name:p.full_name||"Stezeo User",profile_photo:p.profile_photo,rank:src==="rank"?x.rank:null,total:src==="rank"?x.total:null,creativity:src==="rank"?x.creativity:null,quality:src==="rank"?x.quality:null,storytelling:src==="rank"?x.storytelling:null,status:src==="rank"?"active":"pending"}})}
+}
 function podium(rows){
- const c=cyc(),p=phase(c),sk=cmp(skill),sc=["active","proc","done"].includes(p.k);
- const col=(i,cls)=>{const x=rows[i],n=i+1,sz=n==1?92:72,r=x&&x.rank?x.rank:n;
-  return `<div class="pcard ${cls} ${x?"":"ghost"}"><div class="who">${x?av(x.photo,x.full_name,sz):av("","?",sz)}<div class="nm">${x?esc(x.full_name):"—"}</div></div><div class="pbox"><div class="tro t${n}">${n}</div><div class="l">${x&&x.total!=null?"Points":"Registered"}</div><div class="v">${x?(x.total!=null?num(x.total):"Position "+x.entry_no):"—"}</div></div></div>`};
+ const col=(i,cls)=>{const x=rows[i],n=i+1,sz=n==1?92:72;
+  return `<div class="pcard ${cls} ${x?"":"ghost"}"><div class="who">${x?av(x.profile_photo,x.name,sz):av("","?",sz)}<div class="nm">${x?esc(x.name):"—"}</div></div><div class="pbox"><div class="tro t${n}">${n}</div><div class="l">${x&&x.total!=null?"Points":"Registered"}</div><div class="v">${x?(x.total!=null?num(x.total):"Pending Scoring"):"—"}</div></div></div>`};
  $("pod").innerHTML=col(1,"")+col(0,"first")+col(2,"");
- $("podMsg").textContent=rows.some(x=>x.rank)?(p.k==="done"?"Final verified Top 3":"Top 3 by verified points · updates automatically"):"Top 3 shows the first registered participants. Points come from the AI after the Latario starts.";
+ $("podMsg").textContent=rows.some(x=>x.rank)?"Top 3 by points · updates automatically":"Top 3 shows the first registered participants. Points appear after scoring.";
 }
 function strip(){
- const sk=cmp(skill),me=myE.find(x=>x.skill===skill&&x.cycle_id===view),n=sk.approved||0;
- $("strip").textContent=me?(me.rank?`You are ranked #${num(me.rank)} out of ${num(n)} participants`:`You are registered at position ${num(me.entry_no)} out of ${num(n)} participants`):"You have not registered in this Latario yet.";
+ const me=myReg[skill];
+ $("strip").textContent=me?({active:"You are registered in this Latario",pending_payment:"You are registered · Pending Scoring",waitlisted:"You are on the waiting list"}[me]||"Your entry: "+me):"You have not registered in this Latario yet.";
 }
 async function load(silent){
- if(!skill)return;if(!silent)$("list").innerHTML='<div class="muted" style="padding:30px;text-align:center">Loading…</div>';
- const [a,b]=await Promise.all([db.rpc("get_latario_page",{p_skill:skill,p_cycle:view,p_limit:SIZE,p_offset:page*SIZE,p_search:term}),db.rpc("get_latario_page",{p_skill:skill,p_cycle:view,p_limit:3,p_offset:0,p_search:""})]);
- if(a.error){showErr(a.error.message);return}
- cur=a.data||[];total=cur.length?Number(cur[0].total_rows):0;podium(b.data||[]);strip();
- $("list").innerHTML=cur.length?cur.map((x,i)=>{const r=x.rank,ev=x.eval==="scored"?'<span class="tag ok">Scored</span>':x.eval==="error"?'<span class="tag er">Evaluation failed</span>':x.eval==="pending"?'<span class="tag pe">Evaluation pending</span>':'<span class="tag">Registered</span>';
-  return `<div class="gt gr" style="animation-delay:${i*30}ms"><div><span class="rk ${r?(r<=3?"r"+r:""):"pre"}">${num(r||x.entry_no)}</span></div><div>${av(x.photo,x.full_name,44)}</div><div><b>${esc(x.full_name)}</b><div>${ev}</div></div><div class="num"><b>${num(x.total)}</b></div><div class="num">${num(x.creativity)}</div><div class="num">${num(x.quality)}</div><div class="num">${num(x.storytelling)}</div></div>`}).join(""):'<div class="muted" style="padding:30px;text-align:center">No participants yet in this Latario.</div>';
+ if(!skill)return;const my=++reqId;if(!silent)$("list").innerHTML='<div class="muted" style="padding:30px;text-align:center">Loading…</div>';
+ try{
+  const [a,b]=await Promise.all([fetchRows(page*SIZE,page*SIZE+SIZE-1,term),page===0&&!term?null:fetchRows(0,2,"")]);
+  if(my!==reqId)return;
+  cur=a.rows;total=a.total;podium((b||a).rows);strip();
+ }catch(err){if(my!==reqId)return;console.error(err);cur=[];total=0;$("list").innerHTML='<div class="muted" style="padding:30px;text-align:center">This Latario could not load. Please refresh.</div>';$("pg").textContent="";return}
+ $("list").innerHTML=cur.length?cur.map((x,i)=>{const pend=x.rank==null,r=x.rank,ev=pend?'<span class="tag pe">Pending Scoring</span>':'<span class="tag ok">Scored</span>';
+  return `<div class="gt gr" style="animation-delay:${i*30}ms"><div><span class="rk ${r?(r<=3?"r"+r:""):"pre"}">${r?Number(r).toLocaleString():"-"}</span></div><div>${av(x.profile_photo,x.name,44)}</div><div><b>${esc(x.name)}</b><div>${ev}</div></div><div class="num"><b>${num(x.total)}</b></div><div class="num">${num(x.creativity)}</div><div class="num">${num(x.quality)}</div><div class="num">${num(x.storytelling)}</div></div>`}).join(""):'<div class="muted" style="padding:30px;text-align:center">'+(term?"No matching participants.":"No participants yet in this Latario.")+'</div>';
  const pages=Math.max(1,Math.ceil(total/SIZE));$("pg").textContent=`Page ${(page+1).toLocaleString()} / ${pages.toLocaleString()} · ${total.toLocaleString()} participants`;
  $("prev").disabled=page===0;$("next").disabled=page+1>=pages;
 }
 $("prev").onclick=()=>{if(page>0){page--;load()}};$("next").onclick=()=>{page++;load()};
-$("go").onclick=()=>{const n=Number($("jump").value);if(n>=1){page=n-1;load()}};
+$("go").onclick=()=>{const n=Number($("jump").value),pages=Math.max(1,Math.ceil(total/SIZE));if(n>=1){page=Math.min(pages,n)-1;load()}};
 const doSearch=()=>{term=$("q").value.trim();page=0;load()};$("goSearch").onclick=doSearch;$("q").onkeydown=e=>{if(e.key==="Enter")doSearch()};
-async function loadReq(){const r=await db.from("stezeo_latario_settings").select("require_approval").eq("id",1).maybeSingle();$("aReq").checked=!!r.data?.require_approval}
 async function mine(){
- const r=await db.from("stezeo_latario_entries").select("skill,entry_no,review_status,cycle_id,total,rank").eq("user_id",user.id).order("created_at",{ascending:false});
- myE=r.data||[];$("mine").innerHTML=myE.length?myE.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid #ffffff12"><span>${esc(label(cmp(x.skill))||x.skill)} · Entry #${x.entry_no}</span><span class="st ${x.review_status==="approved"?"ok":x.review_status==="rejected"?"x":"p"}">${x.review_status==="pending"?"Waiting for admin review":x.review_status==="approved"?"Registered":"Hidden by admin"}</span></div>`).join(""):"You have not registered yet.";
+ const r=await db.from("competition_registrations").select("skill_competition_id,status").eq("student_id",user.id);
+ const l=r.data||[];myReg={};l.forEach(x=>myReg[x.skill_competition_id]=x.status);
+ $("mine").innerHTML=l.length?l.map(x=>{const it=cmp(x.skill_competition_id);return `<div class="row" style="padding:8px 0;border-bottom:1px solid #ffffff12"><span>${esc(label(it)||"Latario")}</span><span class="st ${x.status==="active"?"ok":x.status==="waitlisted"?"x":"p"}">${x.status==="active"?"Registered":x.status==="waitlisted"?"Waiting list":"Registered · Pending Scoring"}</span></div>`}).join(""):"You have not registered yet.";
 }
-/* Register + upload */
-function fillUp(){$("uTier").innerHTML=Object.entries(TIERS).map(([k,t])=>`<option value="${k}">${t.n} group ($${t.p}/video)</option>`).join("");$("uTier").value=cmp(skill).tier||"lower";fillSk();if(skill)$("uSkill").value=skill;info();$("uName").value=profName||$("uName").value;$("uName").readOnly=!!profName}
-function fillSk(){$("uSkill").innerHTML=ov.filter(c=>c.tier===$("uTier").value).map(c=>`<option value="${esc(c.skill)}" ${state(c)!=="Open"?"disabled":""}>${esc(label(c))}${state(c)!=="Open"?" ("+state(c)+")":""}</option>`).join("");info()}
-function info(){const t=TIERS[$("uTier").value];$("uInfo").textContent="Up to "+t.v+" videos this cycle · $"+t.p+"/video = $"+(t.v*t.p)+". Your profile picture and name are added automatically. Points are given by the AI only after the Latario starts."}
-$("uTier").onchange=fillSk;
-const openReg=()=>{fillUp();$("uMsg").textContent="";$("upM").classList.remove("hide")};
-$("regBtn").onclick=()=>{if(skill)openReg();else $("skills").scrollIntoView({behavior:"smooth"})};$("regBtn2").onclick=openReg;$("uX").onclick=()=>$("upM").classList.add("hide");
+/* ----- Register + upload ----- */
+function fillUp(){$("uTier").innerHTML=Object.entries(TIERS).map(([k,t])=>`<option value="${k}">${t.n} group ($${t.p})</option>`).join("");$("uTier").value=cmp(skill).tier||"lower";fillSk();if(skill&&cmp(skill).id)$("uSkill").value=skill;info();$("uName").value=profName||$("uName").value;$("uName").readOnly=!!profName}
+function fillSk(){$("uSkill").innerHTML=items.filter(c=>c.tier===$("uTier").value).map(c=>`<option value="${esc(c.id)}" ${state(c)!=="Open"?"disabled":""}>${esc(label(c))}${state(c)!=="Open"?" ("+state(c)+")":""}</option>`).join("");info()}
+function info(){const t=TIERS[$("uTier").value],it=cmp($("uSkill").value);$("uInfo").textContent="Entry $"+(it.id?fee(it):t.p)+". Your profile picture and name are added to the Latario automatically. Points appear after scoring."}
+$("uTier").onchange=fillSk;$("uSkill").onchange=info;
+const openReg=()=>{if(!items.length)return;fillUp();$("uMsg").textContent="";$("uFile").value="";$("upM").classList.remove("hide")};
+$("regBtn").onclick=openReg;$("regBtn2").onclick=openReg;$("uX").onclick=()=>$("upM").classList.add("hide");$("uGo").textContent="Upload Project";
+function xhrUpload(path,file,token,onp){
+ return new Promise((res,rej)=>{const x=new XMLHttpRequest();
+  x.open("POST","https://uxrltzlxdttbjstomhkb.supabase.co/storage/v1/object/"+BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/"));
+  x.setRequestHeader("apikey","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b");x.setRequestHeader("Authorization","Bearer "+token);x.setRequestHeader("x-upsert","false");x.setRequestHeader("Content-Type",file.type||"video/mp4");
+  x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};
+  x.onload=()=>{if(x.status>=200&&x.status<300)return res();let m="";try{m=JSON.parse(x.responseText).message||""}catch(e){}rej(new Error(x.status===413?"This video is larger than the upload limit. Try a smaller file.":(m||"Upload failed ("+x.status+")")))};
+  x.onerror=()=>rej(new Error("Network error while uploading. Check your connection and try again."));x.send(file)})}
 $("uGo").onclick=async()=>{
- const name=$("uName").value.trim(),s=$("uSkill").value,f=$("uFile").files[0],m=$("uMsg");
- if(!s||!f){m.textContent="Choose an open Latario and a video.";return}
- if(!f.type.startsWith("video/")){m.textContent="Please choose a video file.";return}
- $("uGo").disabled=true;m.textContent="Uploading video… please wait.";
- const path=user.id+"/"+Date.now()+"-"+f.name.replace(/[^\w.\-]/g,"_");
- const up=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type});
- if(up.error){m.textContent="Upload failed: "+up.error.message;$("uGo").disabled=false;return}
- const u=db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
- const r=await db.rpc("submit_latario_entry",{p_name:name,p_skill:s,p_video_url:u});
- $("uGo").disabled=false;if(r.error){m.textContent="Could not save: "+r.error.message;return}
- $("upM").classList.add("hide");$("uFile").value="";skill=s;{const g=cycles.find(x=>x.status==="registration");if(g)view=g.id}page=0;term="";await loadCycles();$("gMsg").textContent="Registered! Your Entry # is "+r.data+". You now appear in the standings.";
+ const it=cmp($("uSkill").value),f=$("uFile").files[0],m=$("uMsg");if(busy)return;
+ if(!it.id||!f){m.textContent="Choose an open Latario and a video.";return}
+ if(!/^video\//.test(f.type)){m.textContent="Please choose a video file.";return}
+ if(f.size>500*1024*1024){m.textContent="Maximum video size is 500 MB.";return}
+ busy=true;$("uGo").disabled=true;let uploaded=false,path="";
+ try{
+  m.textContent="Registering…";
+  let reg=await db.from("competition_registrations").select("status").eq("skill_competition_id",it.id).eq("student_id",user.id).maybeSingle();
+  if(reg.error)throw reg.error;
+  let st=reg.data&&reg.data.status;
+  if(!st){
+   const c=await db.rpc("get_competition_participant_count",{p_skill_competition_id:it.id});if(c.error)throw c.error;
+   const full=Number(c.data||0)>=cap(it);st=full?"waitlisted":"pending_payment";
+   const ins=await db.from("competition_registrations").insert({skill_competition_id:it.id,student_id:user.id,status:st,payment_status:"pending",registered_at:new Date().toISOString()});
+   if(ins.error)throw ins.error;
+  }
+  if(st==="waitlisted"){m.textContent="This Latario is full. You are on the waiting list for the next cycle.";return}
+  const sb=await db.from("competition_submissions").select("video_no").eq("skill_competition_id",it.id).eq("student_id",user.id);
+  const done=new Set((sb.data||[]).map(x=>x.video_no)),n=Number(it.video_target||8);let vn=1;while(vn<=n&&done.has(vn))vn++;if(vn>n)vn=1;
+  const s=await db.auth.getSession();if(!s.data.session)throw new Error("Please log in again.");
+  path=user.id+"/"+it.id+"/video-"+vn+"-"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  await xhrUpload(path,f,s.data.session.access_token,p=>{m.textContent="Uploading video… "+Math.round(p*100)+"%"});uploaded=true;
+  const r=await db.from("competition_submissions").upsert({skill_competition_id:it.id,student_id:user.id,video_no:vn,video_path:path,status:"submitted",submitted_at:new Date().toISOString()},{onConflict:"skill_competition_id,student_id,video_no"});
+  if(r.error)throw r.error;
+  $("upM").classList.add("hide");skill=it.id;page=0;term="";$("q").value="";
+  $("gMsg").textContent="Registered! Your name and profile now appear in "+label(it)+" · Pending Scoring.";
+  const ct=await db.rpc("get_competition_participant_count",{p_skill_competition_id:it.id});if(!ct.error)it.count=Number(ct.data||0);
+  await mine();draw();await load();$("lat").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(err){
+  if(uploaded){try{await db.storage.from(BUCKET).remove([path])}catch(e){}}
+  m.textContent=(err&&err.message)||"Something went wrong.";
+ }finally{busy=false;$("uGo").disabled=false}
 };
-/* Admin */
-const loc=x=>{if(!x)return"";const d=new Date(x);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
-function fillInfo(){const c=cyc();if(!c)return;$("iTitle").value=c.title||"";$("iDesc").value=c.description||"";$("iReg").value=loc(c.registration_closes_at);$("iStart").value=loc(c.starts_at);$("iEnd").value=loc(c.ends_at)}
-const iso=v=>v?new Date(v).toISOString():null;
-$("iSave").onclick=async()=>{const r=await db.rpc("set_latario_cycle_info",{p_cycle:view,p_title:$("iTitle").value,p_desc:$("iDesc").value,p_reg_closes:iso($("iReg").value),p_starts:iso($("iStart").value),p_ends:iso($("iEnd").value)});$("aMsg").textContent=r.error?r.error.message:"Dates saved.";await loadCycles()};
-async function adminLoad(){
- $("ov").innerHTML=ov.map(c=>`<div><b>${esc(label(c))}</b> <span class="st ${state(c)==="Open"?"ok":state(c)==="FULL"?"x":"p"}">${state(c)}</span><div class="muted">${Number(c.approved).toLocaleString()} / ${Number(c.capacity).toLocaleString()} registered · ${c.pending??0} pending · ${c.scored} scored${c.ai_started?" · AI started":""}</div></div>`).join("");adminList();
-}
-async function adminList(){
- const c=cmp(skill);$("aTitle").textContent=c.name?"Selected: "+label(c):"Select a Latario below to manage it";$("aOpen").textContent=c.is_open===false?"Reopen this Latario":"Close this Latario";$("aAI").disabled=!c.name||!!c.ai_started;$("aOpen").disabled=!c.name;
- if(!skill){$("aRows").innerHTML='<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Select a Latario first.</td></tr>';return}
- const r=await db.rpc("admin_list_latario_entries",{p_skill:skill,p_cycle:view,p_review:$("aFilter").value,p_limit:100,p_offset:0});
- if(r.error){$("aMsg").textContent=r.error.message;return}
- $("aRows").innerHTML=(r.data||[]).length?r.data.map(x=>`<tr><td>#${x.entry_no}</td><td><div class="row" style="justify-content:flex-start">${av(x.photo,x.full_name,36)}<b>${esc(x.full_name)}</b></div></td><td>${(x.videos||[]).map((v,i)=>url(v)?`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer" style="color:#c4b5fd">Video ${i+1} ↗</a>`:"").join(" · ")}</td><td>${num(x.creativity)}</td><td>${num(x.quality)}</td><td>${num(x.storytelling)}</td><td>${x.review_status!=="approved"?`<button class="btn sm p" data-r="approved" data-id="${x.id}">Approve</button> `:""}${x.review_status!=="rejected"?`<button class="btn sm bad" data-r="rejected" data-id="${x.id}">Reject</button>`:""}</td></tr>`).join(""):'<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">Nothing here.</td></tr>';
-}
-$("aFilter").onchange=adminList;
-$("aRows").onclick=async e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=await db.rpc("review_latario_entry",{p_entry:b.dataset.id,p_decision:b.dataset.r});$("aMsg").textContent=r.error?r.error.message:"Saved.";await loadCycles()};
-$("aAI").onclick=async()=>{if(!skill)return;if(!confirm("START AI RANKING for "+label(cmp(skill))+"? Only registered participants' videos are evaluated."))return;const r=await db.rpc("start_latario_ai_ranking",{p_skill:skill,p_cycle:view});$("aMsg").textContent=r.error?r.error.message:"AI ranking started. "+r.data+" entries queued. Scores appear only after the AI evaluation worker finishes.";await loadCycles()};
-$("aOpen").onclick=async()=>{if(!skill)return;const r=await db.rpc("set_latario_open",{p_skill:skill,p_open:cmp(skill).is_open===false});$("aMsg").textContent=r.error?r.error.message:"Saved.";await loadCycles()};
-$("aStart").onclick=async()=>{if(!confirm("Close registration and start the Latario?"))return;const r=await db.rpc("start_latario_ranking");$("aMsg").textContent=r.error?r.error.message:"Latario started. Registration for the next cycle is open.";await loadCycles()};
-$("aClose").onclick=async()=>{if(!confirm("End the running Latario and publish final results?"))return;const r=await db.rpc("close_latario_cycle");$("aMsg").textContent=r.error?r.error.message:"Latario ended.";await loadCycles()};
-$("aReq").onchange=async()=>{const r=await db.rpc("set_latario_require_approval",{p:$("aReq").checked});$("aMsg").textContent=r.error?r.error.message:($("aReq").checked?"New uploads now wait for approval.":"New uploads now appear immediately.")};
 $("logout").onclick=async()=>{await db.auth.signOut();location.replace("login.html")};
 boot();
 </script>
