@@ -90,6 +90,7 @@ table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;tex
 #lat .scrollx::before{content:"";position:absolute;left:40%;top:45%;width:260px;height:260px;border-radius:50%;filter:blur(70px);background:var(--c3);pointer-events:none;z-index:-1}
 #lat .scrollx{position:relative}
 #lat .gr{background:#ffffff12;backdrop-filter:blur(10px)}
+#vp .gr{height:68px;margin-bottom:8px;box-sizing:border-box;animation:none}
 </style>
 <style id="gate">html::before{content:"STEZEO \00B7  Loading\2026  (b10)";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#05030d;color:#a78bfa;font:800 1.1rem system-ui}</style>
 </head>
@@ -123,8 +124,8 @@ table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;tex
 <div class="tools" id="cycs"></div>
 <div class="pod" id="pod"></div><div class="pcd" id="podCd"></div><div class="strip" id="strip"></div><div class="muted" style="text-align:center;margin-top:8px;font-size:12px" id="podMsg"></div>
 <div class="bar" style="margin-top:26px"><h2 style="font-size:20px">Standings</h2><div class="tools"><input class="field" id="q" placeholder="Search name or Entry #" style="width:200px"><button class="btn" id="goSearch">Search</button></div></div>
-<div class="scrollx"><div class="gt gh"><div>Rank</div><div>Profile</div><div>Participant</div><div class="num">Points</div><div class="num">Creativity</div><div class="num">Quality</div><div class="num">Storytelling</div></div><div id="list" style="min-width:780px"></div></div>
-<div class="pager"><span class="muted" id="pg"></span><div class="tools"><button class="btn" id="prev">Previous</button><input class="field f" id="jump" type="number" min="1" placeholder="Page"><button class="btn" id="go">Go</button><button class="btn" id="next">Next</button></div></div>
+<div class="scrollx"><div class="gt gh"><div>Rank</div><div>Profile</div><div>Participant</div><div class="num">Points</div><div class="num">Creativity</div><div class="num">Quality</div><div class="num">Storytelling</div></div><div id="vp" style="height:600px;overflow-y:auto;overflow-x:hidden;position:relative;min-width:780px;overscroll-behavior:contain"><div id="sp"></div><div id="list" style="position:absolute;left:0;right:0;top:0;will-change:transform"></div></div></div>
+<div class="pager"><span class="muted" id="pg"></span><div class="tools"><input class="field f" id="jump" type="number" min="1" placeholder="Rank #" style="width:110px"><button class="btn" id="go">Go to rank</button></div></div>
 <div class="msg" id="gMsg" role="status"></div></section>
 
 <section class="glass"><h2>My submissions</h2><div id="mine" class="muted" style="margin-top:8px">Loading…</div></section>
@@ -253,24 +254,46 @@ function strip(){
  const me=myReg[skill];
  $("strip").textContent=me?({active:"You are registered in this Latario",pending_payment:"You are registered · Pending Scoring",waitlisted:"You are on the waiting list"}[me]||"Your entry: "+me):"You have not registered in this Latario yet.";
 }
-const pagesOf=()=>{const c=cap(cmp(skill));return Math.max(1,Math.ceil((term?total:Math.max(c,total))/SIZE))};
-async function load(silent){
- if(!skill)return;const my=++reqId;if(!silent)$("list").innerHTML='<div class="muted" style="padding:30px;text-align:center">Loading…</div>';
- try{
-  const [a,b]=await Promise.all([fetchRows(page*SIZE,page*SIZE+SIZE-1,term),page===0&&!term?null:fetchRows(0,2,"")]);
-  if(my!==reqId)return;
-  cur=a.rows.slice();total=a.total;podium((b||a).rows);strip();
-  if(!term){const from=page*SIZE,c=cap(cmp(skill));while(cur.length<SIZE&&from+cur.length<Math.max(c,total))cur.push({empty:true})}
- }catch(err){if(my!==reqId)return;console.error(err);cur=[];total=0;$("list").innerHTML='<div class="muted" style="padding:30px;text-align:center">This Latario could not load. Please refresh.</div>';$("pg").textContent="";return}
- $("list").innerHTML=cur.length?cur.map((x,i)=>{const slot=(page*SIZE+i+1).toLocaleString();
-  if(x.empty)return `<div class="gt gr empty" style="opacity:.55"><div><span class="rk pre">${slot}</span></div><div><div class="av" style="width:44px;height:44px;opacity:.4"></div></div><div><span class="muted">Open place</span></div><div class="num">—</div><div class="num">—</div><div class="num">—</div><div class="num">—</div></div>`;
-  const pend=x.rank==null,r=x.rank,ev=pend?'<span class="tag pe">Pending Scoring</span>':'<span class="tag ok">Scored</span>';
-  return `<div class="gt gr" style="animation-delay:${i*30}ms"><div><span class="rk ${r?(r<=3?"r"+r:""):"pre"}">${r?Number(r).toLocaleString():(term?"-":slot)}</span></div><div>${av(x.profile_photo,x.name,44)}</div><div><b>${esc(x.name)}</b><div>${ev}</div></div><div class="num"><b>${num(x.total)}</b></div><div class="num">${num(x.creativity)}</div><div class="num">${num(x.quality)}</div><div class="num">${num(x.storytelling)}</div></div>`}).join(""):'<div class="muted" style="padding:30px;text-align:center">'+(term?"No matching participants.":"No participants yet in this Latario.")+'</div>';
- const pages=pagesOf();$("pg").textContent=`Page ${(page+1).toLocaleString()} / ${pages.toLocaleString()} · ${total.toLocaleString()} participants`+(term?"":" · "+Math.max(cap(cmp(skill)),total).toLocaleString()+" ranks");
- $("prev").disabled=page===0;$("next").disabled=page+1>=pages;
+const ROW=76,VH=600,CH=50,MAXH=10000000,VIS=Math.ceil(VH/ROW)+2;
+let chunks=new Map(),nRows=0,epoch=0,pend=new Set(),ft=null;
+function setRows(){nRows=term?total:Math.max(cap(cmp(skill)),total);$("sp").style.height=Math.max(Math.min(nRows*ROW,MAXH),VH)+"px"}
+function startIdx(){const vp=$("vp"),H=parseFloat($("sp").style.height)||VH,mx=Math.max(0,nRows-VIS);
+ if(nRows*ROW<=MAXH)return Math.min(mx,Math.floor(vp.scrollTop/ROW));
+ return Math.min(mx,Math.round(vp.scrollTop/Math.max(1,H-VH)*mx))}
+function rowHtml(x,slot){
+ if(!x)return `<div class="gt gr empty" style="opacity:.55"><div><span class="rk pre">${slot.toLocaleString()}</span></div><div><div class="av" style="width:44px;height:44px;opacity:.4"></div></div><div><span class="muted">Open place</span></div><div class="num">—</div><div class="num">—</div><div class="num">—</div><div class="num">—</div></div>`;
+ if(x.loading)return `<div class="gt gr" style="opacity:.35"><div><span class="rk pre">${slot.toLocaleString()}</span></div><div><div class="av" style="width:44px;height:44px;opacity:.4"></div></div><div class="muted">Loading…</div><div></div><div></div><div></div><div></div></div>`;
+ const r=x.rank,ev=r==null?'<span class="tag pe">Pending Scoring</span>':'<span class="tag ok">Scored</span>';
+ return `<div class="gt gr"><div><span class="rk ${r?(r<=3?"r"+r:""):"pre"}">${r?Number(r).toLocaleString():(term?"-":slot.toLocaleString())}</span></div><div>${av(x.profile_photo,x.name,44)}</div><div><b>${esc(x.name)}</b><div>${ev}</div></div><div class="num"><b>${num(x.total)}</b></div><div class="num">${num(x.creativity)}</div><div class="num">${num(x.quality)}</div><div class="num">${num(x.storytelling)}</div></div>`}
+function render(){
+ const vp=$("vp"),idx=startIdx(),n=Math.min(VIS,nRows-idx),need=new Set();let h="";
+ if(!nRows){$("list").innerHTML='<div class="muted" style="padding:30px;text-align:center">'+(term?"No matching participants.":"No participants yet in this Latario.")+'</div>';return}
+ for(let k=0;k<n;k++){const r=idx+k,c=Math.floor(r/CH),ch=chunks.get(c);
+  if(!ch){need.add(c);h+=rowHtml({loading:1},r+1)}else{const x=ch[r%CH];h+=(x||!term)?rowHtml(x,r+1):""}}
+ $("list").innerHTML=h;$("list").style.transform="translateY("+vp.scrollTop+"px)";
+ $("pg").textContent=total.toLocaleString()+" participants · ranks "+(idx+1).toLocaleString()+"–"+(idx+n).toLocaleString()+" of "+nRows.toLocaleString();
+ if(need.size){clearTimeout(ft);ft=setTimeout(()=>need.forEach(fetchChunk),90)}
 }
-$("prev").onclick=()=>{if(page>0){page--;load()}};$("next").onclick=()=>{page++;load()};
-$("go").onclick=()=>{const n=Number($("jump").value),pages=pagesOf();if(n>=1){page=Math.min(pages,n)-1;load()}};
+async function fetchChunk(c){
+ if(chunks.has(c)||pend.has(c)||!skill)return;pend.add(c);const my=epoch;
+ try{const d=await fetchRows(c*CH,c*CH+CH-1,term);if(my!==epoch)return;chunks.set(c,d.rows);if(chunks.size>60)chunks.delete(chunks.keys().next().value);
+  if(d.total!==total&&!term){total=d.total;setRows()}render()}
+ catch(e){console.error(e)}finally{pend.delete(c)}
+}
+$("vp").addEventListener("scroll",()=>requestAnimationFrame(render),{passive:true});
+async function load(silent){
+ if(!skill)return;epoch++;pend.clear();chunks=new Map();const my=epoch;
+ if(!silent)$("list").innerHTML='<div class="muted" style="padding:30px;text-align:center">Loading…</div>';
+ try{
+  const a=await fetchRows(0,CH-1,term);if(my!==epoch)return;
+  const b=term?await fetchRows(0,2,""):a;if(my!==epoch)return;
+  chunks.set(0,a.rows);total=a.total;podium(b.rows);strip();
+ }catch(err){if(my!==epoch)return;console.error(err);total=0;nRows=0;$("list").innerHTML='<div class="muted" style="padding:30px;text-align:center">This Latario could not load. Please refresh.</div>';$("pg").textContent="";return}
+ setRows();$("vp").scrollTop=0;render();
+}
+$("go").onclick=()=>{const n=Math.floor(Number($("jump").value));if(!(n>=1)||!nRows)return;const t=Math.min(n,nRows)-1,mx=Math.max(1,nRows-VIS);
+ $("vp").scrollTop=nRows*ROW<=MAXH?t*ROW:Math.min(1,t/mx)*(parseFloat($("sp").style.height)-VH)};
+$("jump").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
 const doSearch=()=>{term=$("q").value.trim();page=0;load()};$("goSearch").onclick=doSearch;$("q").onkeydown=e=>{if(e.key==="Enter")doSearch()};
 async function mine(){
  const r=await db.from("competition_registrations").select("skill_competition_id,status").eq("student_id",user.id);
