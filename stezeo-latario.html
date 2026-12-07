@@ -40,7 +40,7 @@ h2{margin:0;font-size:24px;font-weight:700}.muted{color:var(--mute)}.hide{displa
 /* skill buckets: luxury blue blur */
 .skwrap{position:relative;margin-top:22px;padding:26px clamp(14px,3vw,28px);border-radius:28px;overflow:hidden;border:1px solid #93c5fd22;background:#0a0b24}
 .blob{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}.b1{width:380px;height:380px;background:#2563eb88;left:-80px;top:-60px}.b2{width:340px;height:340px;background:#7c3aed88;right:-60px;bottom:-80px}.b3{width:240px;height:240px;background:#06b6d466;left:45%;top:30%}
-.skwrap>*{position:relative;z-index:1}
+.skwrap>*:not(.blob){position:relative;z-index:1}
 .gh3{margin:20px 0 10px;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#bfdbfe}
 .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .bk{text-align:left;border-radius:20px;padding:16px;border:1px solid #bfdbfe44;background:linear-gradient(145deg,#3b82f638,#6366f11c);backdrop-filter:blur(28px) saturate(1.5);box-shadow:0 10px 40px #2563eb40,inset 0 1px 0 #ffffff40;transition:.25s;color:#fff}
@@ -80,6 +80,7 @@ h2{margin:0;font-size:24px;font-weight:700}.muted{color:var(--mute)}.hide{displa
 table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;text-align:left;border-bottom:1px solid #ffffff12;white-space:nowrap}th{color:#c4b5fd;font-size:11px;text-transform:uppercase}
 .err{margin-top:16px;padding:14px 18px;border-radius:16px;background:#2a0a14;border:1px solid #fb7185;color:#fda4af;font-weight:600}
 @media(max-width:700px){.cd div{width:64px}.cd b{font-size:24px}.hero{min-height:720px;padding-top:56px}.m1{width:90px;height:90px;top:200px;left:-20px}.pod{gap:8px}.pbox{padding:12px 6px}.pbox .v{font-size:15px}.nav{gap:10px}}
+@media(max-width:700px){.pod{gap:6px}.pcard{min-width:0;flex:1 1 0}.pcard .nm{font-size:12px;max-width:100%}.pcard .av{width:52px!important;height:52px!important;font-size:20px!important}.pcard.first .av{width:68px!important;height:68px!important}.pbox .v{font-size:12px;word-break:break-word}.pbox .l{font-size:10px}.tro{width:34px;height:34px;font-size:16px}.pcard .who{min-width:0;width:100%}}
 </style>
 <style id="gate">html::before{content:"STEZEO \00B7  Loading\2026  (b10)";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#05030d;color:#a78bfa;font:800 1.1rem system-ui}</style>
 </head>
