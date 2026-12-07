@@ -81,6 +81,15 @@ table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;tex
 .err{margin-top:16px;padding:14px 18px;border-radius:16px;background:#2a0a14;border:1px solid #fb7185;color:#fda4af;font-weight:600}
 @media(max-width:700px){.cd div{width:64px}.cd b{font-size:24px}.hero{min-height:720px;padding-top:56px}.m1{width:90px;height:90px;top:200px;left:-20px}.pod{gap:8px}.pbox{padding:12px 6px}.pbox .v{font-size:15px}.nav{gap:10px}}
 @media(max-width:700px){.pod{gap:6px}.pcard{min-width:0;flex:1 1 0}.pcard .nm{font-size:12px;max-width:100%}.pcard .av{width:52px!important;height:52px!important;font-size:20px!important}.pcard.first .av{width:68px!important;height:68px!important}.pbox .v{font-size:12px;word-break:break-word}.pbox .l{font-size:10px}.tro{width:34px;height:34px;font-size:16px}.pcard .who{min-width:0;width:100%}}
+#lat{position:relative;overflow:hidden;isolation:isolate;border-color:#93c5fd30;background:#0a0b24;--c1:#2563eb99;--c2:#7c3aed99;--c3:#06b6d455}
+#lat[data-tier=medium]{--c1:#7c3aedaa;--c2:#db2777805;--c3:#3b82f655;--c2:#c026d388}
+#lat[data-tier=high]{--c1:#6d28d9aa;--c2:#0ea5e988;--c3:#f59e0b44}
+#lat::before,#lat::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:-1}
+#lat::before{width:420px;height:420px;left:-100px;top:-80px;background:var(--c1)}
+#lat::after{width:380px;height:380px;right:-80px;bottom:-90px;background:var(--c2)}
+#lat .scrollx::before{content:"";position:absolute;left:40%;top:45%;width:260px;height:260px;border-radius:50%;filter:blur(70px);background:var(--c3);pointer-events:none;z-index:-1}
+#lat .scrollx{position:relative}
+#lat .gr{background:#ffffff12;backdrop-filter:blur(10px)}
 </style>
 <style id="gate">html::before{content:"STEZEO \00B7  Loading\2026  (b10)";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#05030d;color:#a78bfa;font:800 1.1rem system-ui}</style>
 </head>
@@ -201,8 +210,8 @@ function draw(){
  $("hMeta").innerHTML=`<span><i class="dot ${dc}"></i>${esc(p.l)}</span><span>Up to ${RANKS.toLocaleString()} ranks in every Latario</span><span>Fees: $7 · $10 · $13</span>`;
  $("regBtn").disabled=!items.length;$("regBtn").textContent="Register Now";
  $("sk").innerHTML=Object.entries(TIERS).map(([t,x])=>{const l=items.filter(o=>o.tier===t);return l.length?`<div class="gh3">${x.n} group · $${x.p} entry</div><div class="sg">`+l.map(o=>`<button class="bk ${String(o.id)===String(skill)?"on":""}" data-s="${esc(o.id)}"><b>${esc(o.name)}</b><small>${esc(label(o))}</small><div class="s ${state(o)==="Open"?"o":"f"}">${state(o)} · $${fee(o)}${o.count==null?"":" · "+num(o.count)+" registered"}</div></button>`).join("")+"</div>":""}).join("")||'<div class="muted" style="margin-top:12px">No Latario is open right now.</div>';
- $("lat").classList.toggle("hide",!skill);
- if(sk.name){$("lTitle").textContent=label(sk);$("lSub").textContent=`${state(sk)} · ${sk.count==null?"…":num(sk.count)} / ${num(cap(sk))} participants · $${fee(sk)} entry · up to ${Number(sk.video_target||8)} videos`;
+ $("lat").classList.toggle("hide",!skill);if(sk.tier)$("lat").dataset.tier=sk.tier;
+ if(sk.name){$("lTitle").textContent=label(sk);$("lSub").textContent=`${state(sk)} · ${sk.count==null?"…":num(sk.count)} / ${num(cap(sk))} participants · $${fee(sk)} entry · up to ${Number(sk.video_target||8)} videos · ranks 1–${num(cap(sk))} given automatically after scoring`;
   const can=state(sk)==="Open";$("regBtn2").disabled=!can;$("regBtn2").textContent=can?"Register in "+sk.name:state(sk)}
  $("cycs").innerHTML="";tick();
 }
