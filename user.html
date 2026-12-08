@@ -135,8 +135,7 @@ window.stzGo=function(rel,replace){var u=String(rel||"index.html");location[repl
  <div class="logo">Ste<b>zeo</b></div>
  <nav>
   <button class="nav on" data-p="home">Dashboard</button>
-  <button class="nav" data-p="training">My training</button>
-  <a class="nav" href="training.html">Training Videos</a>
+  <a class="nav" href="training.html">My training</a>
   <a class="nav" href="stezeo-latario.html">Stezeo Latario</a>
   <button class="nav" data-p="payments">Payments</button>
   
@@ -271,7 +270,7 @@ async function start(){
  await Promise.all([loadEntries(),loadIntro(),loadNotes(),loadLp(),loadPay()]);
  drawHero();drawModule();listen();openHash()}
 function openHash(){if(new URLSearchParams(location.search).has("enroll"))return go("training");const h=location.hash.slice(1);if(["home","training","payments","profile"].includes(h))go(h)}
-function go(p){cur=p;
+function go(p){if(p==="training"){stzGo("training.html");return}cur=p;
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("on",x.id===p));
  document.querySelectorAll(".nav[data-p]").forEach(x=>x.classList.toggle("on",x.dataset.p===p));
  $("side").classList.remove("open");window.scrollTo(0,0);
