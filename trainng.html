@@ -109,8 +109,9 @@ const norm=s=>String(s||"").trim().toLowerCase();
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4000)};
 const sel=async p=>{const{data,error}=await p;if(error){toast("Could not load: "+error.message);return[]}return data||[]};
 const signed=async v=>{if(!v||/^https?:/.test(v))return v||"";const r=await db.storage.from("lesson-videos").createSignedUrl(v,3600);return r.error?"":r.data.signedUrl};
-let intros={},user=null,courses=[],skills={},levels={},tinfo={},acc=[],lessons={},prog={},q="";
+let reqs=[],intros={},user=null,courses=[],skills={},levels={},tinfo={},acc=[],lessons={},prog={},q="";
 const ACCESS_OK=["active"];
+const waiting=id=>reqs.some(r=>String(r.course_id)===String(id)&&r.status==="pending");
 const owned=id=>acc.some(a=>String(a.course_id)===String(id)&&ACCESS_OK.includes(a.access_status));
 db.auth.getSession().then(async({data,error})=>{
  if(error||!data.session){stzGo(LOGIN,true);return}
@@ -120,6 +121,7 @@ async function start(){loadAds();loadHeader();
  const[c,sk,lv]=await Promise.all([sel(db.from("courses").select("*").eq("status","published")),sel(db.from("skills").select("*").order("display_order")),sel(db.from("skill_levels").select("*"))]);
  courses=c;skills=Object.fromEntries(sk.map(s=>[s.id,s]));levels=Object.fromEntries(lv.map(l=>[l.id,l]));
  acc=await sel(db.from("course_access").select("*").eq("student_id",user.id));
+ reqs=await sel(db.from("unlock_requests").select("course_id,status").eq("student_id",user.id));
  const tid=[...new Set(c.map(x=>x.teacher_id))];
  const pr=tid.length?await sel(db.from("profiles").select("id,full_name").in("id",tid)):[];
  const tp=tid.length?await sel(db.from("teacher_profiles").select("user_id,rating_points").in("user_id",tid)):[];
@@ -135,10 +137,10 @@ async function loadHeader(){
  const d=new Set(lp.map(x=>(x.last_watched_at||"").slice(0,10)));let k=0;for(let i=0;i<400;i++){const key=new Date(Date.now()-i*864e5).toISOString().slice(0,10);if(d.has(key))k++;else if(i>0)break}
  $("pStr").textContent=sp[0]&&sp[0].learning_streak!=null?Math.max(Number(sp[0].learning_streak),k):k}
 const card=(c,mine)=>{const s=skills[c.skill_id]||{},l=levels[c.skill_level_id]||{},t=tinfo[c.teacher_id]||{};
- return `<div class="box"><small>${esc(s.name||"Training")}</small><div style="margin:6px 0"><span class="tag ok" style="font-size:13px;font-weight:700">Level ${esc(l.level_number||"")}</span></div><h3 style="margin:6px 0">${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p>${mine?"":`<div class="price">$${Number(c.price||0)}</div>`}${mine||owned(c.id)?`<button class="btn sm" data-o="${esc(c.id)}">Watch Level ${esc(l.level_number||"")}</button>${mine?"":' <span class="tag ok">Owned</span>'}`:`<button class="btn sm" data-i="${esc(c.id)}">${intros[c.teacher_id]?"Watch intro":"Details"}</button> <button class="btn sm alt" data-b="${esc(c.id)}">Unlock Level ${esc(l.level_number||"")} · $${Number(c.price||0)}</button>`}</div>`};
+ return `<div class="box"><small>${esc(s.name||"Training")}</small><div style="margin:6px 0"><span class="tag ok" style="font-size:13px;font-weight:700">Level ${esc(l.level_number||"")}</span></div><h3 style="margin:6px 0">${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p>${mine?"":`<div class="price">$${Number(c.price||0)}</div>`}${mine||owned(c.id)?`<button class="btn sm" data-o="${esc(c.id)}">Watch Level ${esc(l.level_number||"")}</button>${mine?"":' <span class="tag ok">Owned</span>'}`:`<button class="btn sm" data-i="${esc(c.id)}">${intros[c.teacher_id]?"Watch intro":"Details"}</button> ${waiting(c.id)?`<span class="tag">Waiting for approval</span>`:`<button class="btn sm alt" data-b="${esc(c.id)}">Unlock Level ${esc(l.level_number||"")}</button>`}`}</div>`};
 async function showIntro(id){const c=courses.find(x=>String(x.id)===String(id))||{},v=intros[c.teacher_id],t=tinfo[c.teacher_id]||{},lv=levels[c.skill_level_id]||{};
  const src=v?(/^https?:/.test(v.video_url)?v.video_url:db.storage.from("trainer-intro-videos").getPublicUrl(v.video_url).data.publicUrl):"";
- $("mb").innerHTML=(src?`<video class="vid" controls playsinline src="${esc(src)}"></video>`:'<p class="empty">This trainer has no intro video yet.</p>')+`<h3 style="margin:12px 0 4px">Level ${esc(lv.level_number||"")} · ${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p><p style="margin:8px 0">${esc((v&&v.description)||"")}</p>${c.description?`<p style="margin:8px 0">${esc(c.description)}</p>`:""}<div id="outline"></div><div class="price">$${Number(c.price||0)}</div><button class="btn" data-b="${esc(id)}">Unlock Level ${esc(lv.level_number||"")} · $${Number(c.price||0)}</button>`;
+ $("mb").innerHTML=(src?`<video class="vid" controls playsinline src="${esc(src)}"></video>`:'<p class="empty">This trainer has no intro video yet.</p>')+`<h3 style="margin:12px 0 4px">Level ${esc(lv.level_number||"")} · ${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p><p style="margin:8px 0">${esc((v&&v.description)||"")}</p>${c.description?`<p style="margin:8px 0">${esc(c.description)}</p>`:""}<div id="outline"></div><div class="price">$${Number(c.price||0)}</div>${waiting(id)?`<span class="tag">Waiting for approval</span>`:`<button class="btn" data-b="${esc(id)}">Unlock Level ${esc(lv.level_number||"")}</button>`}`;
  $("modal").classList.add("on");
  try{const r=await db.from("lessons").select("title,lesson_order").eq("course_id",id).eq("status","published").order("lesson_order");const ls=(r&&r.data)||[],o=$("outline");
   if(o&&ls.length)o.innerHTML=`<h4 style="margin:14px 0 6px">What you get in Level ${esc(lv.level_number||"")} · ${ls.length} video${ls.length===1?"":"s"}</h4>`+ls.map((l,i)=>`<div class="les" style="opacity:.85;cursor:default">🔒 <b>${i+1}. ${esc(l.title)}</b></div>`).join("")+'<p class="mut" style="font-size:12px;margin:6px 0 0">Videos open after you unlock this level.</p>'}catch(e){}}
@@ -161,8 +163,14 @@ async function save(id,done){const ex=prog[id],now=new Date().toISOString(),pl={
  if(ex){const{error}=await db.from("lesson_progress").update(pl).eq("id",ex.id).eq("student_id",user.id);if(!error)prog[id]={...ex,...pl}}
  else{const r=await db.from("lesson_progress").insert({student_id:user.id,lesson_id:id,...pl}).select().single();if(r.data)prog[id]=r.data}
  if(done){toast("Video completed.");openTraining(lessons[id].course_id)}}
-async function buy(id){$("msg").textContent="Opening checkout…";const{data,error}=await db.functions.invoke("create-checkout",{body:{course_id:id}});
- if(error||!(data&&data.url)){$("msg").textContent="Unlock is not connected yet. Please contact support to unlock this training.";return}location.href=data.url}
+async function buy(id){
+ if(owned(id))return openTraining(id);
+ $("msg").textContent="Unlocking…";
+ const r=await db.rpc("test_unlock",{p_course:String(id)});
+ if(r.error){$("msg").textContent=/function|does not exist|schema cache/i.test(r.error.message)?"Unlock is not set up yet. Run test_unlock.sql in Supabase.":"Could not unlock: "+r.error.message;return}
+ acc=await sel(db.from("course_access").select("*").eq("student_id",user.id));
+ if(!owned(id))acc.push({student_id:user.id,course_id:id,access_status:"active"});
+ $("msg").textContent="";draw();toast("Unlocked! Your videos are open.");openTraining(id)}
 document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
  if(x=E("[data-i]"))return showIntro(x.dataset.i);if(x=E("[data-o]"))return openTraining(x.dataset.o);if(x=E("[data-b]"))return buy(x.dataset.b);
  if(x=E("[data-l]"))return play(x.dataset.l);if(x=E("[data-d]"))return save(x.dataset.d,true);if(x=E("[data-back]"))return openTraining(x.dataset.back);
