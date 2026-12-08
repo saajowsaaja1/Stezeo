@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Stezeo | Training Videos</title>
+<title>Stezeo | My Training</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -58,6 +58,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .stzp:fullscreen,.stzp:-webkit-full-screen{width:100%;height:100%;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center}.stzp:fullscreen video,.stzp:-webkit-full-screen video{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
 @media(max-width:560px){.stzp{border-radius:16px}.stzp .bar{gap:6px;padding:26px 8px 8px}.stzp .vol{width:58px}.stzp button.big{width:60px;height:60px}.stzp .bar button{width:30px;height:30px}}
 @media(max-width:380px){.stzp .vol{display:none}}
+.promo{border-radius:20px;padding:18px;background:linear-gradient(160deg,#ffd9a1,var(--o));color:#2a1704;margin-top:14px}
+.promo b{display:block;font-size:17px;line-height:1.2;margin-bottom:12px}
+.promo svg{width:54px;height:54px;margin-bottom:8px}
+.top .f{margin:0;flex:1;max-width:420px}
+.pills{margin-left:auto;display:flex;gap:10px;align-items:center}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:13px;white-space:nowrap}.pill b{color:var(--o2)}
+.avb{width:40px;height:40px;border-radius:50%;border:2px solid var(--o);background:var(--card);overflow:hidden;display:grid;place-items:center;font-weight:700;padding:0}.avb img{width:100%;height:100%;object-fit:cover}
+.f{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:6px 0 14px}.f:focus{border-color:var(--o);outline:0}
+.btn{background:linear-gradient(135deg,var(--o2),var(--o));color:#2a1704;border:0;border-radius:999px;padding:10px 20px;font-weight:700;transition:.2s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.sm{padding:6px 14px;font-size:13px}
+a.nav{text-decoration:none}
+a.avb{text-decoration:none;color:inherit}
+@media(max-width:760px){.top .f{display:none}.pills .pill:nth-child(2){display:none}}
 </style>
 <style id="gate">html::before{content:"STEZEO \00B7  Loading training videos\2026";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;background:#04120c;color:#E6B93C;font:800 1.1rem system-ui}</style>
 <script>window.stzGo=function(rel,replace){location[replace?"replace":"assign"](String(rel||"index.html"))};</script>
@@ -67,18 +81,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <aside class="side" id="side">
  <div class="logo">Ste<b>zeo</b></div>
  <nav>
-  <a class="nav" href="user.html">User Dashboard</a>
-  <a class="nav on" href="training.html">Training Videos</a>
+  <a class="nav" href="user.html">Dashboard</a>
+  <a class="nav on" href="training.html">My training</a>
   <a class="nav" href="stezeo-latario.html">Stezeo Latario</a>
+  <a class="nav" href="user.html#payments">Payments</a>
   <a class="nav" href="trainer.html">Trainer Dashboard</a>
   <button class="nav" id="out">Log out</button>
  </nav>
+ <div class="promo"><svg viewBox="0 0 64 64" fill="none" stroke="#2a1704" stroke-width="3" aria-hidden="true"><circle cx="32" cy="26" r="14"/><path d="M20 52c2-9 8-12 12-12s10 3 12 12"/><path d="M18 14l6 6M46 14l-6 6"/></svg><b>Join the next Stezeo Latario</b><a class="btn" style="background:#2a1704;color:#fff;width:100%;display:block;text-align:center;text-decoration:none" href="stezeo-latario.html">Open Stezeo Latario</a></div>
 </aside>
 <div class="main">
- <header class="top"><button class="burger" id="burger">Menu</button><input class="f" id="q" type="search" placeholder="Search a training or skill"></header>
+ <header class="top"><button class="burger" id="burger">Menu</button><input class="f" id="q" type="search" placeholder="Search a training, skill or video" aria-label="Search"><div class="pills"><span class="pill"><b id="pPts">0</b> points</span><span class="pill"><b id="pStr">0</b> days</span><a class="avb" id="tav" href="user.html#profile" aria-label="Profile"></a></div></header>
  <div id="featVid" style="margin-bottom:22px"></div>
- <h2 class="sec">My trainings</h2><div class="grid" id="mine"></div>
- <h2 class="sec">All trainings</h2><div id="cat"></div>
+ <h2 class="sec">My training</h2><div class="grid" id="mine"></div>
+ <h2 class="sec">Browse trainings</h2><div id="cat"></div>
  <div class="mut" id="msg"></div>
 </div>
 </div>
@@ -94,12 +110,13 @@ const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTime
 const sel=async p=>{const{data,error}=await p;if(error){toast("Could not load: "+error.message);return[]}return data||[]};
 const signed=async v=>{if(!v||/^https?:/.test(v))return v||"";const r=await db.storage.from("lesson-videos").createSignedUrl(v,3600);return r.error?"":r.data.signedUrl};
 let intros={},user=null,courses=[],skills={},levels={},tinfo={},acc=[],lessons={},prog={},q="";
-const owned=id=>acc.some(a=>String(a.course_id)===String(id)&&a.access_status==="active");
+const ACCESS_OK=["active"];
+const owned=id=>acc.some(a=>String(a.course_id)===String(id)&&ACCESS_OK.includes(a.access_status));
 db.auth.getSession().then(async({data,error})=>{
  if(error||!data.session){stzGo(LOGIN,true);return}
  user=data.session.user;const g=$("gate");if(g)g.remove();start()}).catch(()=>stzGo(LOGIN,true));
 db.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")stzGo(LOGIN,true)});
-async function start(){loadAds();
+async function start(){loadAds();loadHeader();
  const[c,sk,lv]=await Promise.all([sel(db.from("courses").select("*").eq("status","published")),sel(db.from("skills").select("*").order("display_order")),sel(db.from("skill_levels").select("*"))]);
  courses=c;skills=Object.fromEntries(sk.map(s=>[s.id,s]));levels=Object.fromEntries(lv.map(l=>[l.id,l]));
  acc=await sel(db.from("course_access").select("*").eq("student_id",user.id));
@@ -110,12 +127,21 @@ async function start(){loadAds();
  const iv=tid.length?await sel(db.from("teacher_intro_videos").select("*").eq("is_published",true).in("teacher_user_id",tid)):[];
  iv.forEach(v=>{if(!intros[v.teacher_user_id])intros[v.teacher_user_id]=v});
  draw();const open=new URLSearchParams(location.search).get("c");if(open&&owned(open))openTraining(open)}
+async function loadHeader(){
+ const[p,sc,lp,sp]=await Promise.all([sel(db.from("profiles").select("full_name,profile_photo").eq("id",user.id)),sel(db.from("competition_rankings").select("total").eq("student_id",user.id)),sel(db.from("lesson_progress").select("last_watched_at").eq("student_id",user.id)),sel(db.from("student_profiles").select("learning_streak").eq("user_id",user.id))]);
+ const me=p[0]||{},n=me.full_name||"User",ph=/^https?:/.test(me.profile_photo||"")?me.profile_photo:"";
+ $("tav").innerHTML=ph?`<img src="${esc(ph)}" alt="">`:esc(n[0].toUpperCase());
+ $("pPts").textContent=sc.reduce((a,x)=>a+Number(x.total||0),0).toLocaleString();
+ const d=new Set(lp.map(x=>(x.last_watched_at||"").slice(0,10)));let k=0;for(let i=0;i<400;i++){const key=new Date(Date.now()-i*864e5).toISOString().slice(0,10);if(d.has(key))k++;else if(i>0)break}
+ $("pStr").textContent=sp[0]&&sp[0].learning_streak!=null?Math.max(Number(sp[0].learning_streak),k):k}
 const card=(c,mine)=>{const s=skills[c.skill_id]||{},l=levels[c.skill_level_id]||{},t=tinfo[c.teacher_id]||{};
- return `<div class="box"><small>${esc(s.name||"Training")} · Level ${esc(l.level_number||"")}</small><h3 style="margin:6px 0">${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p>${mine?"":`<div class="price">$${Number(c.price||0)}</div>`}${mine||owned(c.id)?`<button class="btn sm" data-o="${esc(c.id)}">Watch videos</button>${mine?"":' <span class="tag ok">Owned</span>'}`:`<button class="btn sm" data-i="${esc(c.id)}">${intros[c.teacher_id]?"Watch intro":"Details"}</button> <button class="btn sm alt" data-b="${esc(c.id)}">Buy $${Number(c.price||0)}</button>`}</div>`};
-function showIntro(id){const c=courses.find(x=>String(x.id)===String(id))||{},v=intros[c.teacher_id],t=tinfo[c.teacher_id]||{};
+ return `<div class="box"><small>${esc(s.name||"Training")}</small><div style="margin:6px 0"><span class="tag ok" style="font-size:13px;font-weight:700">Level ${esc(l.level_number||"")}</span></div><h3 style="margin:6px 0">${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p>${mine?"":`<div class="price">$${Number(c.price||0)}</div>`}${mine||owned(c.id)?`<button class="btn sm" data-o="${esc(c.id)}">Watch Level ${esc(l.level_number||"")}</button>${mine?"":' <span class="tag ok">Owned</span>'}`:`<button class="btn sm" data-i="${esc(c.id)}">${intros[c.teacher_id]?"Watch intro":"Details"}</button> <button class="btn sm alt" data-b="${esc(c.id)}">Unlock Level ${esc(l.level_number||"")} · $${Number(c.price||0)}</button>`}</div>`};
+async function showIntro(id){const c=courses.find(x=>String(x.id)===String(id))||{},v=intros[c.teacher_id],t=tinfo[c.teacher_id]||{},lv=levels[c.skill_level_id]||{};
  const src=v?(/^https?:/.test(v.video_url)?v.video_url:db.storage.from("trainer-intro-videos").getPublicUrl(v.video_url).data.publicUrl):"";
- $("mb").innerHTML=(src?`<video class="vid" controls playsinline src="${esc(src)}"></video>`:'<p class="empty">This trainer has no intro video yet.</p>')+`<h3 style="margin:12px 0 4px">${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p><p style="margin:8px 0">${esc((v&&v.description)||"")}</p><div class="price">$${Number(c.price||0)}</div><button class="btn" data-b="${esc(id)}">Buy this training</button>`;
- $("modal").classList.add("on")}
+ $("mb").innerHTML=(src?`<video class="vid" controls playsinline src="${esc(src)}"></video>`:'<p class="empty">This trainer has no intro video yet.</p>')+`<h3 style="margin:12px 0 4px">Level ${esc(lv.level_number||"")} · ${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p><p style="margin:8px 0">${esc((v&&v.description)||"")}</p>${c.description?`<p style="margin:8px 0">${esc(c.description)}</p>`:""}<div id="outline"></div><div class="price">$${Number(c.price||0)}</div><button class="btn" data-b="${esc(id)}">Unlock Level ${esc(lv.level_number||"")} · $${Number(c.price||0)}</button>`;
+ $("modal").classList.add("on");
+ try{const r=await db.from("lessons").select("title,lesson_order").eq("course_id",id).eq("status","published").order("lesson_order");const ls=(r&&r.data)||[],o=$("outline");
+  if(o&&ls.length)o.innerHTML=`<h4 style="margin:14px 0 6px">What you get in Level ${esc(lv.level_number||"")} · ${ls.length} video${ls.length===1?"":"s"}</h4>`+ls.map((l,i)=>`<div class="les" style="opacity:.85;cursor:default">🔒 <b>${i+1}. ${esc(l.title)}</b></div>`).join("")+'<p class="mut" style="font-size:12px;margin:6px 0 0">Videos open after you unlock this level.</p>'}catch(e){}}
 function draw(){
  const my=courses.filter(c=>owned(c.id));
  $("mine").innerHTML=my.map(c=>card(c,true)).join("")||'<div class="box empty" style="grid-column:1/-1">You have not bought a training yet.</div>';
@@ -123,7 +149,7 @@ function draw(){
  $("cat").innerHTML=Object.values(skills).map(s=>{const cs=list.filter(c=>c.skill_id===s.id).sort((a,b)=>((levels[a.skill_level_id]||{}).level_number||0)-((levels[b.skill_level_id]||{}).level_number||0));
   return cs.length?`<h3 class="sec" style="font-size:18px">${esc(s.name)}</h3><div class="grid">${cs.map(c=>card(c,false)).join("")}</div>`:""}).join("")||'<p class="empty">No trainings found.</p>'}
 async function openTraining(id){
- if(!owned(id))return toast("Buy this training to unlock the videos.");
+ if(!owned(id))return toast("Unlock this training to watch the videos.");
  const ls=await sel(db.from("lessons").select("*").eq("course_id",id).eq("status","published").order("lesson_order"));
  const pg=ls.length?await sel(db.from("lesson_progress").select("*").eq("student_id",user.id).in("lesson_id",ls.map(l=>l.id))):[];
  prog=Object.fromEntries(pg.map(p=>[p.lesson_id,p]));ls.forEach(l=>lessons[l.id]=l);
@@ -136,7 +162,7 @@ async function save(id,done){const ex=prog[id],now=new Date().toISOString(),pl={
  else{const r=await db.from("lesson_progress").insert({student_id:user.id,lesson_id:id,...pl}).select().single();if(r.data)prog[id]=r.data}
  if(done){toast("Video completed.");openTraining(lessons[id].course_id)}}
 async function buy(id){$("msg").textContent="Opening checkout…";const{data,error}=await db.functions.invoke("create-checkout",{body:{course_id:id}});
- if(error||!(data&&data.url)){$("msg").textContent="Online payment is not connected yet. Please contact support to buy this training.";return}location.href=data.url}
+ if(error||!(data&&data.url)){$("msg").textContent="Unlock is not connected yet. Please contact support to unlock this training.";return}location.href=data.url}
 document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
  if(x=E("[data-i]"))return showIntro(x.dataset.i);if(x=E("[data-o]"))return openTraining(x.dataset.o);if(x=E("[data-b]"))return buy(x.dataset.b);
  if(x=E("[data-l]"))return play(x.dataset.l);if(x=E("[data-d]"))return save(x.dataset.d,true);if(x=E("[data-back]"))return openTraining(x.dataset.back);
