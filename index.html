@@ -564,6 +564,9 @@ fetch(SB_URL+'/competition_cycles?select=id,cycle_number,ends_at&status=eq.open&
   const r=await fetch(SB_URL+'/teacher_intro_videos?select=*&is_published=eq.true&order=published_at.desc&limit=8',{headers:{apikey:SB_KEY}});
   if(!r.ok)throw new Error('Could not read published introductions ('+r.status+'). Check table SELECT policy.');
   const d=await r.json();
+  let courses=[],lvls={};
+  try{const [cr,lr]=await Promise.all([fetch(SB_URL+'/courses?select=id,title,teacher_id,skill_level_id&status=eq.published',{headers:{apikey:SB_KEY}}),fetch(SB_URL+'/skill_levels?select=id,level_number',{headers:{apikey:SB_KEY}})]);courses=cr.ok?await cr.json():[];const ll=lr.ok?await lr.json():[];lvls=Object.fromEntries(ll.map(x=>[x.id,x.level_number]))}catch(_){}
+  const courseFor=v=>courses.find(c=>String(c.teacher_id)===String(v.teacher_user_id)&&+lvls[c.skill_level_id]===+(v.level||1));
   const ids=[...new Set(d.map(v=>v.teacher_user_id).filter(Boolean))];
   let profiles=[],trainerProfiles=[];
   if(ids.length){
@@ -579,7 +582,7 @@ fetch(SB_URL+'/competition_cycles?select=id,cycle_number,ends_at&status=eq.open&
   const tm=Object.fromEntries(trainerProfiles.map(p=>[p.user_id,p]));
   $('vg').innerHTML=d.map(v=>{
    const p=pm[v.teacher_user_id]||{},t=tm[v.teacher_user_id]||{},nm=p.full_name||'Stezeo trainer',ph=AV(p.profile_photo);
-   return `<button class="card vc" data-iv="${E(v.id)}"><div class="th" style="${v.thumbnail_url?`background-image:url('${E(U(v.thumbnail_url))}')`:''}"><i>▶</i></div><div class="info"><div style="display:flex;gap:8px;align-items:center">${ph?`<img src="${E(ph)}" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)">`:''}<b>${E(v.title)}</b></div><small>${E(nm)}${t.specialization?' · '+E(t.specialization):''}</small><small>${(v.skills||[]).map(E).join(' · ')}</small></div></button>`;
+   return `<button class="card vc" data-iv="${E(v.id)}"><div class="th" style="${v.thumbnail_url?`background-image:url('${E(U(v.thumbnail_url))}')`:''}"><i>▶</i></div><div class="info"><div style="display:flex;gap:8px;align-items:center">${ph?`<img src="${E(ph)}" alt="" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)">`:''}<b>${E(v.title)}</b></div><small>${E(nm)}${t.specialization?' · '+E(t.specialization):''}</small><small>${(v.skills||[]).map(E).join(' · ')}</small>${courseFor(v)?`<small>Training: ${E(courseFor(v).title)} · Level ${E(v.level||1)}</small>`:''}</div></button>`;
   }).join('')||'<p class="sm">Intro videos are coming soon.</p>';
   document.addEventListener('click',e=>{
    const b=e.target.closest('[data-iv]');if(!b)return;
