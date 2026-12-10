@@ -108,7 +108,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const norm=s=>String(s||"").trim().toLowerCase();
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4000)};
 const sel=async p=>{const{data,error}=await p;if(error){toast("Could not load: "+error.message);return[]}return data||[]};
-const signed=async v=>{if(!v||/^https?:/.test(v))return v||"";const r=await db.storage.from("lesson-videos").createSignedUrl(v,3600);return r.error?"":r.data.signedUrl};
+const signed=async v=>{if(!v||/^https?:/.test(v))return v||"";const r=await db.storage.from("lesson-videos").createSignedUrl(v,900);return r.error?"":r.data.signedUrl};
 let reqs=[],introList=[],user=null,courses=[],skills={},levels={},tinfo={},acc=[],lessons={},prog={},q="";
 const ACCESS_OK=["active"];
 const waiting=id=>reqs.some(r=>String(r.course_id)===String(id)&&r.status==="pending");
@@ -121,7 +121,6 @@ const introFor=c=>{const sn=norm((skills[c.skill_id]||{}).name),mine=introList.f
 async function deepLink(){const c=courses.find(matchC);
  if(!c)return toast("This trainer has not added Level "+(P_L||1)+" yet.");
  if(owned(c.id))return openTraining(c.id);
- if(P_GO)return buy(c.id);
  showIntro(c.id)}
 db.auth.getSession().then(async({data,error})=>{
  if(error||!data.session){stzGo(LOGIN,true);return}
@@ -146,11 +145,14 @@ async function loadHeader(){
  $("pPts").textContent=sc.reduce((a,x)=>a+Number(x.total||0),0).toLocaleString();
  const d=new Set(lp.map(x=>(x.last_watched_at||"").slice(0,10)));let k=0;for(let i=0;i<400;i++){const key=new Date(Date.now()-i*864e5).toISOString().slice(0,10);if(d.has(key))k++;else if(i>0)break}
  $("pStr").textContent=sp[0]&&sp[0].learning_streak!=null?Math.max(Number(sp[0].learning_streak),k):k}
+const isTest=id=>acc.some(a=>String(a.course_id)===String(id)&&ACCESS_OK.includes(a.access_status)&&(a.access_source||"test")==="test");
+function unlockPanel(id){const c=courses.find(x=>String(x.id)===String(id))||{},mine=courses.filter(x=>String(x.teacher_id)===String(c.teacher_id)),n=k=>mine.filter(x=>lvn(x)===k).length;
+ return `<div class="box" style="margin:14px 0"><span class="tag">TEST MODE · no real payment</span><p class="mut" style="margin:8px 0 12px">Unlock for free while Stezeo is being tested. Choose what to open (this trainer only):</p><div style="display:grid;gap:8px"><button class="btn" data-u="course" data-id="${esc(id)}">Unlock this course</button>${[1,2,3].map(k=>`<button class="btn alt" data-u="level" data-lv="${k}" data-id="${esc(id)}" ${n(k)?"":"disabled"}>Unlock Full Level ${k} <small>(${n(k)} course${n(k)===1?"":"s"})</small></button>`).join("")}<button class="btn alt" data-u="all" data-id="${esc(id)}">Unlock All Levels <small>(${mine.length} course${mine.length===1?"":"s"})</small></button></div></div>`}
 const card=(c,mine)=>{const s=skills[c.skill_id]||{},l=levels[c.skill_level_id]||{},t=tinfo[c.teacher_id]||{};
- return `<div class="box"><small>${esc(s.name||"Training")}</small><div style="margin:6px 0"><span class="tag ok" style="font-size:13px;font-weight:700">Level ${esc(l.level_number||"")}</span></div><h3 style="margin:6px 0">${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p>${mine?"":`<div class="price">$${Number(c.price||0)}</div>`}${mine||owned(c.id)?`<button class="btn sm" data-o="${esc(c.id)}">Watch Level ${esc(l.level_number||"")}</button>${mine?"":' <span class="tag ok">Owned</span>'}`:`<button class="btn sm" data-i="${esc(c.id)}">${introFor(c)?"Watch intro":"Details"}</button> ${waiting(c.id)?`<span class="tag">Waiting for approval</span>`:`<button class="btn sm alt" data-b="${esc(c.id)}">Unlock Level ${esc(l.level_number||"")}</button>`}`}</div>`};
+ return `<div class="box"><small>${esc(s.name||"Training")}</small><div style="margin:6px 0"><span class="tag ok" style="font-size:13px;font-weight:700">Level ${esc(l.level_number||"")}</span></div><h3 style="margin:6px 0">${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p>${mine?"":`<div class="price">$${Number(c.price||0)}</div>`}${mine||owned(c.id)?`<button class="btn sm" data-o="${esc(c.id)}">Watch Level ${esc(l.level_number||"")}</button>${mine?"":' <span class="tag ok">Owned</span>'}${isTest(c.id)?' <span class="tag">Test access</span>':""}`:`<button class="btn sm" data-i="${esc(c.id)}">${introFor(c)?"Watch intro":"Details"}</button> <button class="btn sm alt" data-b="${esc(c.id)}">Unlock Level ${esc(l.level_number||"")}</button>`}</div>`};
 async function showIntro(id){const c=courses.find(x=>String(x.id)===String(id))||{},v=introFor(c),t=tinfo[c.teacher_id]||{},lv=levels[c.skill_level_id]||{};
  const src=v?(/^https?:/.test(v.video_url)?v.video_url:db.storage.from("trainer-intro-videos").getPublicUrl(v.video_url).data.publicUrl):"";
- $("mb").innerHTML=(src?`<video class="vid" controls playsinline src="${esc(src)}"></video>`:'<p class="empty">This trainer has no intro video yet.</p>')+`<h3 style="margin:12px 0 4px">Level ${esc(lv.level_number||"")} · ${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p><p style="margin:8px 0">${esc((v&&v.description)||"")}</p>${c.description?`<p style="margin:8px 0">${esc(c.description)}</p>`:""}<div id="outline"></div><div class="price">$${Number(c.price||0)}</div>${waiting(id)?`<span class="tag">Waiting for approval</span>`:`<button class="btn" data-b="${esc(id)}">Unlock Level ${esc(lv.level_number||"")}</button>`}`;
+ $("mb").innerHTML=(src?`<video class="vid" controls playsinline src="${esc(src)}"></video>`:'<p class="empty">This trainer has no intro video yet.</p>')+`<h3 style="margin:12px 0 4px">Level ${esc(lv.level_number||"")} · ${esc(c.title)}</h3><p class="mut">${esc(t.name||"Stezeo trainer")} · ★ ${esc(t.pts||0)} points</p><p style="margin:8px 0">${esc((v&&v.description)||"")}</p>${c.description?`<p style="margin:8px 0">${esc(c.description)}</p>`:""}<div id="outline"></div><div class="price">$${Number(c.price||0)}</div>${unlockPanel(id)}`;
  $("modal").classList.add("on");
  try{const r=await db.from("lessons").select("title,lesson_order").eq("course_id",id).eq("status","published").order("lesson_order");const ls=(r&&r.data)||[],o=$("outline");
   if(o&&ls.length)o.innerHTML=`<h4 style="margin:14px 0 6px">What you get in Level ${esc(lv.level_number||"")} · ${ls.length} video${ls.length===1?"":"s"}</h4>`+ls.map((l,i)=>`<div class="les" style="opacity:.85;cursor:default">🔒 <b>${i+1}. ${esc(l.title)}</b></div>`).join("")+'<p class="mut" style="font-size:12px;margin:6px 0 0">Videos open after you unlock this level.</p>'}catch(e){}}
@@ -174,16 +176,17 @@ async function save(id,done){const ex=prog[id],now=new Date().toISOString(),pl={
  if(ex){const{error}=await db.from("lesson_progress").update(pl).eq("id",ex.id).eq("student_id",user.id);if(!error)prog[id]={...ex,...pl}}
  else{const r=await db.from("lesson_progress").insert({student_id:user.id,lesson_id:id,...pl}).select().single();if(r.data)prog[id]=r.data}
  if(done){toast("Video completed.");openTraining(lessons[id].course_id)}}
-async function buy(id){
- if(owned(id))return openTraining(id);
- $("msg").textContent="Unlocking…";
- const r=await db.rpc("test_unlock",{p_course:String(id)});
- if(r.error){$("msg").textContent=/function|does not exist|schema cache/i.test(r.error.message)?"Unlock is not set up yet. Run test_unlock.sql in Supabase.":"Could not unlock: "+r.error.message;return}
+async function unlock(scope,id,lv){
+ if(scope==="course"&&owned(id))return openTraining(id);
+ $("msg").textContent="Unlocking (test)…";
+ const r=await db.rpc("unlock_test",{p_scope:scope,p_course:String(id),p_level:lv?+lv:null});
+ if(r.error){$("msg").textContent="";return toast(/function|does not exist|schema cache/i.test(r.error.message)?"Test unlock is not set up yet. Run test_unlock_system.sql in Supabase.":"Could not unlock: "+r.error.message)}
  acc=await sel(db.from("course_access").select("*").eq("student_id",user.id));
- if(!owned(id))acc.push({student_id:user.id,course_id:id,access_status:"active"});
- $("msg").textContent="";draw();toast("Unlocked! Your videos are open.");openTraining(id)}
+ $("msg").textContent="";draw();
+ const n=Number(r.data)||1;toast("Test access opened for "+n+" training"+(n===1?"":"s")+". No payment was made.");
+ if(owned(id))openTraining(id);else{$("modal").classList.remove("on");$("mb").innerHTML=""}}
 document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
- if(x=E("[data-i]"))return showIntro(x.dataset.i);if(x=E("[data-o]"))return openTraining(x.dataset.o);if(x=E("[data-b]"))return buy(x.dataset.b);
+ if(x=E("[data-i]"))return showIntro(x.dataset.i);if(x=E("[data-o]"))return openTraining(x.dataset.o);if(x=E("[data-b]"))return showIntro(x.dataset.b);if(x=E("[data-u]"))return unlock(x.dataset.u,x.dataset.id,x.dataset.lv);
  if(x=E("[data-l]"))return play(x.dataset.l);if(x=E("[data-d]"))return save(x.dataset.d,true);if(x=E("[data-back]"))return openTraining(x.dataset.back);
  if(e.target===$("modal"))$("modal").classList.remove("on")});
 $("mx").onclick=()=>{$("modal").classList.remove("on");$("mb").innerHTML=""};
