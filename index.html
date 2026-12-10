@@ -588,7 +588,7 @@ fetch(SB_URL+'/competition_cycles?select=id,cycle_number,ends_at&status=eq.open&
    cur={title:v.title,teacher_name:p.full_name||'Stezeo trainer',description:v.description};
    $('mt').textContent=v.title;
    $('mb').textContent=[p.full_name,v.description].filter(Boolean).join(' — ');
-   $('stage').innerHTML=player(U(v.video_url),'Introduction video unavailable.');
+   $('stage').innerHTML=player(U(v.video_url),'Introduction video unavailable.')+'<p style="margin-top:12px"><a class="btn p" href="login.html?next='+encodeURIComponent('training.html?teacher='+v.teacher_user_id+'&level='+(v.level||1)+'&skill='+encodeURIComponent((v.skills||[])[0]||'')+'&go=1')+'">Unlock Level '+(v.level||1)+'</a></p>';
    $('dlg').showModal();
   });
  }catch(e){
