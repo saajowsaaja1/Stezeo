@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Stezeo | My Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#100e0c;--side:#14110f;--panel:#1b1814;--card:#221e19;--line:rgba(255,255,255,.08);--o:#f59a3d;--o2:#ffb866;--b1:#5a3b1b;--b2:#b9843f;--cream:#fff7ea;--ink:#f7f0e7;--mute:#a69c90;--gold:#f3c26b;--violet:#8a4fd6;--red:#8b0000;--ok:#7bd1a0;--bad:#e07a7a;--serif:"Cormorant Garamond",Georgia,serif;--sans:Figtree,system-ui,sans-serif;--r:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.55 var(--sans);min-height:100vh;padding-bottom:env(safe-area-inset-bottom,0)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:26px 16px;background:var(--side);border-right:1px solid var(--line);z-index:30}
+.logo{font:700 30px var(--serif);color:var(--o);padding:0 10px 26px}.logo b{color:var(--ink);font-weight:700}
+.side nav{flex:1}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;padding:12px 16px;margin:3px 0;border-radius:14px;color:var(--mute);font-weight:500;transition:.2s}
+.nav:hover{color:var(--ink)}.nav.on{background:#2a251f;color:#fff;font-weight:700}
+.promo{border-radius:20px;padding:18px;background:linear-gradient(160deg,#ffd9a1,var(--o));color:#2a1704;margin-top:14px}
+.promo b{display:block;font-size:17px;line-height:1.2;margin-bottom:12px}
+.promo svg{width:54px;height:54px;margin-bottom:8px}
+.main{min-width:0;padding:20px 28px 50px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.burger{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.top .f{margin:0;flex:1;max-width:420px}
+.pills{margin-left:auto;display:flex;gap:10px;align-items:center}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:13px;white-space:nowrap}.pill b{color:var(--o2)}
+.avb{width:40px;height:40px;border-radius:50%;border:2px solid var(--o);background:var(--card);overflow:hidden;display:grid;place-items:center;font-weight:700;padding:0}.avb img{width:100%;height:100%;object-fit:cover}
+.f{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:6px 0 14px}.f:focus{border-color:var(--o);outline:0}
+.btn{background:linear-gradient(135deg,var(--o2),var(--o));color:#2a1704;border:0;border-radius:999px;padding:10px 20px;font-weight:700;transition:.2s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.sm{padding:6px 14px;font-size:13px}
+.page{display:none}.page.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:20px;align-items:center;padding:28px;border-radius:24px;background:linear-gradient(120deg,var(--b1),var(--b2));margin-bottom:22px;overflow:hidden}
+.hero small{opacity:.9;font-size:14px}.hero h1{font:800 clamp(28px,3.6vw,46px)/1.05 var(--sans);margin:6px 0 22px;color:#fff}
+.hero .btn{background:var(--o);color:#fff}
+.hcards{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.hc{flex:0 0 150px;min-height:200px;border:0;border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;background:#fff;color:#1d1408;transition:.2s}
+.hc.c1{background:#f9c58a}.hc:hover{transform:translateY(-4px)}
+.hc small{color:#c9791f;font-weight:700}.hc b{font-size:18px;line-height:1.1}
+.hi,.mono{width:100%;height:90px;object-fit:cover;border-radius:12px;display:grid;place-items:center;background:#f1e4cf;color:#8a5a1f;font:700 28px var(--serif)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:18px}
+.box h3,.sec{font-size:20px;font-weight:700}.sec{margin:6px 0 14px}
+.box small,.mut{color:var(--mute);font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pct{display:flex;align-items:center;gap:10px;min-width:150px}.pct .meter{flex:1}.pct b{color:var(--o2)}
+.meter{height:7px;background:#2c2620;border-radius:6px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--o),var(--o2))}
+.les{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:14px 0}
+.les b{display:block}.les small{color:var(--mute)}
+.ck{flex:0 0 26px;height:26px;border-radius:50%;border:2px solid #4a4036}.ck.on{background:var(--o);border-color:var(--o)}
+.empty{color:var(--mute);text-align:center;padding:24px}
+.tag{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;border:1px solid #4a4036;color:var(--o2)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}.tag.bad{color:var(--bad);border-color:var(--bad)}
+.day{color:var(--mute);font-size:12px;margin:14px 0 8px}
+.up{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}.up b{display:block}.up .row small{color:var(--mute)}
+.note{background:var(--card);border-left:3px solid var(--o);border-radius:12px;padding:12px;margin-bottom:10px}
+.reel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-bottom:22px}
+.tc{flex:0 0 min(300px,80%);scroll-snap-align:start;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.tc .who{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.ph{width:46px;height:46px;border-radius:50%;object-fit:cover;background:var(--card);border:2px solid var(--o);display:grid;place-items:center;font-weight:700}
+.vt{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--b1),#2a1b35);margin-bottom:10px}
+.vt img{width:100%;height:100%;object-fit:cover;display:block}
+.vp{position:absolute;inset:0;margin:auto;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.88);color:#2a1704;display:grid;place-items:center}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute)}
+.vid{aspect-ratio:16/9;width:100%;border:0;border-radius:12px;background:#000;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 16px;color:var(--mute)}
+.chip.on{background:linear-gradient(135deg,var(--o2),var(--o));color:#2a1704;border-color:transparent;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--card);border-radius:14px;padding:14px}.stat small{display:block}.stat b{font:700 30px var(--serif);background:linear-gradient(90deg,#B388FF,#9EF0C4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sh{display:flex;gap:16px;align-items:center;margin-bottom:6px}.sh img,.sh .mono{width:84px;height:84px;border-radius:18px;flex:none;font-size:30px}
+.sh h2{font:800 28px var(--sans)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,#1d1914,#14110e)}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--o2);font-weight:600;background:#241f19;white-space:nowrap;position:sticky;top:0}
+tr:hover td{background:#201b16}tr.me td{background:rgba(245,154,61,.14)}tr.open td{color:#6f655a}
+.rk{display:inline-grid;place-items:center;min-width:38px;height:30px;border-radius:9px;background:#2a251f;font:700 16px var(--serif);color:var(--gold)}
+.rk.r1{background:linear-gradient(135deg,#ffe29a,#c8921a);color:#2a1704}.rk.r2{background:linear-gradient(135deg,#f1f1f1,#9aa0a8);color:#222}.rk.r3{background:linear-gradient(135deg,#f0b98a,#a8622a);color:#2a1204}
+.rp{width:32px;height:32px;border-radius:50%;object-fit:cover;vertical-align:middle;background:var(--card);border:1px solid var(--line)}
+.msg{margin-top:10px;color:var(--o2);min-height:18px}
+.prof{display:grid;grid-template-columns:260px 1fr;gap:18px}
+.pp{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid var(--o);background:var(--card);margin-bottom:12px}
+.slot.off{opacity:.55}
+.skc{text-align:left;width:100%;margin:0;cursor:pointer;color:inherit}.skc.on{border-color:var(--o)}.skc .hi{height:70px;margin-bottom:10px}.skc .pr{color:var(--o2);font-size:20px}
+.bal{font:700 44px var(--serif);color:var(--o2);margin:6px 0 4px}
+.mth{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0 14px}
+.mth .chip{justify-content:center;padding:12px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:80;display:none;align-items:center;justify-content:center;padding:16px}.modal.on{display:flex}
+.mbox{width:100%;max-width:760px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;max-height:92vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--card);border:1px solid var(--o);padding:10px 18px;border-radius:12px;z-index:90;display:none;max-width:90vw}.toast.on{display:block}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}.hero{grid-template-columns:1fr}}
+@media(max-width:760px){.app{display:block}.side{position:fixed;inset:0 auto 0 0;width:250px;transform:translateX(-100%);transition:transform .25s}.side.open{transform:none}.burger{display:block}.main{padding:16px 14px 40px}.top .f{display:none}.prof{grid-template-columns:1fr}.pills .pill:nth-child(2){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+a.nav{text-decoration:none}
+/* ===== Premium featured video player (gold) + soft purple edge glow ===== */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(560px 440px at 0% 0%,rgba(139,61,255,.34),transparent 70%),radial-gradient(500px 420px at 100% 0%,rgba(139,61,255,.24),transparent 70%),radial-gradient(520px 440px at 0% 100%,rgba(139,61,255,.22),transparent 70%),radial-gradient(580px 470px at 100% 100%,rgba(139,61,255,.32),transparent 70%)}
+.stzp{position:relative;width:100%;margin:0 auto;border-radius:16px;overflow:hidden;background:transparent}.stzp[data-o=p]{width:fit-content;max-width:100%}
+.stzp video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:transparent}.stzp[data-o=l] video{aspect-ratio:auto;max-height:82vh}.stzp[data-o=p] video{aspect-ratio:auto;width:auto;max-width:100%;height:min(78vh,720px);margin:0 auto}.stzp[data-o=p] .vol{width:56px}
+.stzp button{font:inherit;margin:0}
+.stzp button.big{position:absolute;inset:0;margin:auto;width:74px;height:74px;padding:0;border-radius:50%;border:1px solid #FFE680;background:linear-gradient(135deg,#FFF1A8,#FFD84A 42%,#FF9A2E);color:#1b1204;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 34px rgba(255,154,46,.5);transition:opacity .2s,transform .2s}
+.stzp button.big:hover{transform:scale(1.06)}
+.stzp.playing button.big{opacity:0;pointer-events:none}
+.stzp .bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:30px 14px 12px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;font:600 12px/1 system-ui,sans-serif}
+.stzp .bar button{background:none;border:0;padding:0;width:34px;height:34px;color:#FFE680;display:grid;place-items:center;cursor:pointer;flex:none;border-radius:50%}
+.stzp .bar button:hover{background:rgba(255,216,74,.16)}
+.stzp .tm{flex:none;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.stzp input[type=range]{-webkit-appearance:none;appearance:none;height:5px;padding:0;margin:0;border:0;border-radius:6px;cursor:pointer;outline:none;background:linear-gradient(90deg,#FFD84A var(--v,0%),rgba(255,255,255,.28) var(--v,0%))}
+.stzp input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:linear-gradient(135deg,#FFF1A8,#FF9A2E);border:1px solid #fff3;box-shadow:0 0 10px rgba(255,216,74,.7)}
+.stzp input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#FFD84A;border:0}
+.stzp .seek{flex:1;min-width:0}.stzp .vol{width:84px;flex:none}
+.stzp:fullscreen,.stzp:-webkit-full-screen{width:100%;height:100%;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center}.stzp:fullscreen video,.stzp:-webkit-full-screen video{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
+@media(max-width:560px){.stzp{border-radius:16px}.stzp .bar{gap:6px;padding:26px 8px 8px}.stzp .vol{width:58px}.stzp button.big{width:60px;height:60px}.stzp .bar button{width:30px;height:30px}}
+@media(max-width:380px){.stzp .vol{display:none}}
+.hero.solo{grid-template-columns:1fr}
+#hello{display:block;font-size:clamp(24px,3.2vw,36px);font-weight:800;color:#fff;margin-bottom:20px;opacity:1}
+</style>
+<meta name="stz-page" content="user">
+<style id="gate">html::before{content:"STEZEO \00B7  Loading your dashboard\2026";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(1200px 600px at 80% -10%,rgba(16,179,106,.32),transparent 60%),#04120c;color:#E6B93C;font:800 1.15rem Inter,system-ui,sans-serif;letter-spacing:.04em;animation:stzpulse 1.2s ease-in-out infinite alternate}@keyframes stzpulse{from{opacity:.55}to{opacity:1}}</style>
+<noscript><meta http-equiv="refresh" content="0;url=login.html"></noscript>
+
+<script>
+window.stzGo=function(rel,replace){var u=String(rel||"index.html");location[replace?"replace":"assign"](u);};
+</script>
+</head>
+<body>
+<div class="app">
+<aside class="side" id="side">
+ <div class="logo">Ste<b>zeo</b></div>
+ <nav>
+  <button class="nav on" data-p="home">Dashboard</button>
+  <a class="nav" href="training.html">My training</a>
+  <a class="nav" href="stezeo-latario.html">Stezeo Latario</a>
+  <button class="nav" data-p="payments">Payments</button>
+  
+  <a class="nav" href="trainer.html">Trainer Dashboard</a>
+  <button class="nav" id="out">Log out</button>
+ </nav>
+ <div class="promo"><svg viewBox="0 0 64 64" fill="none" stroke="#2a1704" stroke-width="3" aria-hidden="true"><circle cx="32" cy="26" r="14"/><path d="M20 52c2-9 8-12 12-12s10 3 12 12"/><path d="M18 14l6 6M46 14l-6 6"/></svg><b>Join the next Stezeo Latario</b><a class="btn" style="background:#2a1704;color:#fff;width:100%;display:block;text-align:center;text-decoration:none" href="stezeo-latario.html">Open Stezeo Latario</a></div>
+</aside>
+
+<div class="main">
+<header class="top">
+ <button class="burger" id="burger" aria-label="Menu">Menu</button>
+ <input class="f" id="q" type="search" placeholder="Search a training, skill or video" aria-label="Search">
+ <div class="pills"><span class="pill"><b id="pPts">0</b> points</span><span class="pill"><b id="pStr">0</b> days</span><button class="avb" id="tav" aria-label="Profile" data-go="profile"></button></div>
+</header>
+
+<!-- 1. DASHBOARD: intro, other, news -->
+<section class="page on" id="home">
+ <div class="hero solo" id="heroBox">
+  <div><small id="hello">Hello!</small><button class="btn" data-go="profile">View profile</button></div>
+  <div id="featVid"></div>
+ </div>
+ <div class="grid2">
+  <div>
+   <h2 class="sec">Intro · Meet your trainers</h2>
+   <div class="reel" id="intro"><div class="box empty">Loading…</div></div>
+   <h2 class="sec">Other · Continue learning</h2>
+   <div class="box" id="mod"><div class="empty">Loading…</div></div>
+  </div>
+  <aside>
+   <div class="box"><div class="row"><h3>News</h3><small id="nc"></small></div><div id="notes" style="margin-top:10px"><p class="empty">No news yet.</p></div></div>
+   <div class="box"><h3>Upcoming deadlines</h3><div id="ups"><p class="empty">No open deadlines.</p></div></div>
+  </aside>
+ </div>
+</section>
+
+<!-- 2. MY TRAINING: purchased training videos -->
+<section class="page" id="training">
+ <h2 class="sec">My training</h2><div class="grid" id="myc"></div><div class="msg" id="cMsg"></div>
+ <h2 class="sec">Browse trainings</h2>
+ <div id="cat"></div>
+</section>
+
+<!-- 4. PAYMENTS -->
+<section class="page" id="payments">
+ <div class="grid2">
+  <div>
+   <div class="box"><small>Balance</small><div class="bal" id="bal">$0.00</div><p class="mut">Use your balance for trainings and competition entries.</p></div>
+   <div class="box">
+    <h3>Add funds</h3>
+    <label class="mut">Amount (USD)</label><input class="f" id="amt" type="number" min="1" step="1" placeholder="10">
+    <label class="mut">Payment method</label>
+    <div class="mth" id="mth"><button class="chip on" data-m="visa">Visa</button><button class="chip" data-m="mastercard">Mastercard</button><button class="chip" data-m="paypal">PayPal</button></div>
+    <button class="btn" id="payBtn">Continue to secure payment</button><div class="msg" id="payMsg"></div>
+    <p class="mut" style="margin-top:8px">Card details are entered on the payment provider's page. Stezeo never stores your card number.</p>
+   </div>
+  </div>
+  <aside><div class="box"><h3>Recent payments</h3><div id="pays" style="margin-top:10px"><p class="empty">No payments yet.</p></div></div></aside>
+ </div>
+</section>
+
+<!-- Profile (opens from avatar) -->
+<section class="page" id="profile">
+ <div class="prof">
+  <div class="box" style="text-align:center"><img class="pp" id="pPhoto" alt=""><h3 id="pName">User</h3><input class="f" type="file" id="avFile" accept="image/*" style="margin-top:12px"><button class="btn" style="width:100%" id="avBtn">Save photo</button></div>
+  <div>
+   <div class="box"><h3 style="margin-bottom:10px">Personal information</h3><label class="mut">Full name</label><input class="f" id="pFull"><label class="mut">Email</label><input class="f" id="pEmail" disabled><label class="mut">Country</label><input class="f" id="pCountry"><label class="mut">About me</label><textarea class="f" id="pBio" rows="3"></textarea><button class="btn" id="saveP">Save changes</button><div class="msg" id="pMsg"></div></div>
+   <div class="box"><h3>My skills</h3><div id="skl"></div></div>
+   <div class="box"><h3 style="margin-bottom:10px">Password</h3><input class="f" id="np" type="password" placeholder="New password (8+ characters)" autocomplete="new-password"><button class="btn" id="chg">Change password</button><div class="msg" id="wMsg"></div></div>
+  </div>
+ </div>
+</section>
+</div>
+</div>
+<div class="modal" id="modal"><div class="mbox"><div style="text-align:right;margin-bottom:10px"><button class="btn alt sm" id="mx">Close</button></div><div id="mb"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b");
+const $=id=>document.getElementById(id);
+const LOGIN="login.html?next="+encodeURIComponent((location.pathname.split("/").pop()||"user.html")+location.search+location.hash),MAX=900000;
+const B={avatar:"avatars",teacher:"trainer-intro-videos",lesson:"lesson-videos",cycle:"competition-videos"};
+const ACCESS_OK=["active"];
+let user=null,me={},sp={},comps=[],compId=null,page=0,term="",catQ="",entries=[],scores=[],enr=[],cacc=[],notes=[],myRanks={},courseMap={},skillMap={},levelMap={},tName={},lessonsCache={},progMap={},curCourse=null,cy=null,tProf={},tInfo={},introList=[],lpRows=[],payM="visa",cur="home",adList=[];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const say=(id,t)=>{const e=$(id);if(e)e.textContent=t};
+const norm=s=>String(s||"").trim().toLowerCase();
+const day=v=>v?new Date(v).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"—";
+const tag=(v,c="")=>`<span class="tag ${c}">${esc(v)}</span>`;
+const fname=f=>f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const url=(v,b)=>!v?"":/^https?:/.test(v)?v:db.storage.from(b).getPublicUrl(v).data.publicUrl;
+const signed=async(v,b)=>{if(!v||/^https?:/.test(v))return v||"";const r=await db.storage.from(b).createSignedUrl(v,900);return r.error?"":r.data.signedUrl};
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4500)};
+const sel=async p=>{const{data,error}=await p;if(error){toast("Some data could not load: "+error.message);return[]}return data||[]};
+const cards=(id,l,fn,none)=>{$(id).innerHTML=l.length?l.map(fn).join(""):`<div class="box empty" style="grid-column:1/-1">${none}</div>`};
+function embed(u){try{const x=new URL(u);
+ if(x.hostname.includes("youtube.com")&&x.pathname==="/watch")return"https://www.youtube.com/embed/"+x.searchParams.get("v");
+ if(x.hostname==="youtu.be")return"https://www.youtube.com/embed"+x.pathname;
+ if(x.hostname.includes("vimeo.com"))return"https://player.vimeo.com/video"+x.pathname;return""}catch{return""}}
+const player=u=>{const e=embed(u);return e?`<iframe class="vid" src="${esc(e)}" allowfullscreen></iframe>`:`<video class="vid" controls playsinline src="${esc(u)}"></video>`};
+const openM=h=>{$("mb").innerHTML=h;$("modal").classList.add("on")};
+const closeM=()=>{$("modal").classList.remove("on");$("mb").innerHTML=""};
+const skImg=n=>{const k=norm(n),all=Object.values(skillMap),s=all.find(x=>norm(x.name)===k)||all.find(x=>norm(x.name).includes(k)||k.includes(norm(x.name)));return s&&s.image_url?url(s.image_url,"skills"):""};
+const ZI={play:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',vol:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>',mute:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>',fs:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'};
+const stzpH=a=>`<div class="stzp"><video autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture src="${String(a.video_url||'').replace(/"/g,'%22')}"></video><div class="bar"><span class="tm cur">0:00</span><input class="seek" type="range" min="0" max="1000" value="0" aria-label="Progress"><span class="tm dur">0:00</span><button data-a="mute" class="mt" aria-label="Mute or unmute">${ZI.vol}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume"><button data-a="fs" aria-label="Fullscreen">${ZI.fs}</button></div></div>`;
+function stzpInit(root){(root||document).querySelectorAll('.stzp:not([data-i])').forEach(p=>{p.dataset.i=1;
+ const v=p.querySelector('video'),sk=p.querySelector('.seek'),vl=p.querySelector('.vol'),cur=p.querySelector('.cur'),du=p.querySelector('.dur'),mt=p.querySelector('.mt');
+ const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},fill=e=>e.style.setProperty('--v',(e.value/e.max*100)+'%');
+ const upV=()=>{const m=v.muted||v.volume===0;mt.innerHTML=m?ZI.mute:ZI.vol;vl.value=m?0:Math.round(v.volume*100);fill(vl)};
+ v.addEventListener('volumechange',upV);
+ v.addEventListener('loadedmetadata',()=>{du.textContent=fmt(v.duration);p.dataset.o=v.videoHeight>v.videoWidth?'p':'l'});
+ v.addEventListener('timeupdate',()=>{if(v.duration){sk.value=v.currentTime/v.duration*1000;fill(sk)}cur.textContent=fmt(v.currentTime)});
+ sk.addEventListener('input',()=>{if(v.duration)v.currentTime=sk.value/1000*v.duration;fill(sk)});
+ vl.addEventListener('input',()=>{v.volume=vl.value/100;v.muted=v.volume===0;fill(vl)});
+ const fs=()=>{const d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}const r=p.requestFullscreen||p.webkitRequestFullscreen;if(r)r.call(p);else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+ p.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='mute'){v.muted=!v.muted;if(!v.muted&&v.volume===0)v.volume=.8;v.play().catch(()=>{})}else if(k==='fs')fs()});
+ v.muted=true;const go=()=>{if(v.paused)v.play().catch(()=>{})};go();v.addEventListener('canplay',go);v.addEventListener('pause',()=>{if(!document.hidden&&!document.fullscreenElement&&!document.webkitFullscreenElement)setTimeout(go,150)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});['pointerdown','touchstart'].forEach(k=>document.addEventListener(k,go,{once:true,passive:true}));
+ upV();fill(sk)})}
+const thumb=(n,c="hi")=>{const u=skImg(n);return u?`<img class="${c}" src="${esc(u)}" alt="">`:`<span class="mono ${c}">${esc(String(n||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase())}</span>`};
+
+/* session: sign-in lives on index.html */
+async function stzAs(){const id=new URLSearchParams(location.search).get("as");if(!id)return null;const a=await db.rpc("is_admin");if(!a.data)return null;const l=await db.rpc("admin_list_users");const t=(l.data||[]).find(x=>x.id===id)||{};const d=document.createElement("div");d.style.cssText="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;background:#1b1530;border:1px solid #a78bfa;color:#fff;padding:9px 14px;border-radius:12px;font:600 13px system-ui;max-width:92%";d.textContent="Admin view: "+(t.full_name||t.email||id)+" · ";const k=document.createElement("a");k.href="admin.html";k.textContent="Back to admin";k.style.color="#facc15";d.appendChild(k);document.body.appendChild(d);return {id,email:t.email||"",user_metadata:{}}}
+db.auth.getSession().then(async({data,error})=>{if(error||!data.session){try{localStorage.removeItem("sb-uxrltzlxdttbjstomhkb-auth-token")}catch(e){}stzGo(LOGIN,true);return}user=(await stzAs())||data.session.user;document.getElementById("gate")&&document.getElementById("gate").remove();start()}).catch(()=>stzGo(LOGIN,true));
+setTimeout(()=>{if(document.getElementById("gate"))stzGo(LOGIN,true)},10000);
+window.addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
+
+db.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")stzGo(LOGIN,true)});
+const logout=async()=>{try{localStorage.removeItem("stz")}catch(e){}await db.auth.signOut();stzGo("index.html",true)};
+
+async function start(){
+ await Promise.all([loadProfile(),loadComps(),loadSkillsAndCourses(),loadAds()]);
+ await Promise.all([loadEntries(),loadIntro(),loadNotes(),loadLp(),loadPay()]);
+ drawHero();drawModule();listen();openHash()}
+function openHash(){if(new URLSearchParams(location.search).has("enroll"))return go("training");const h=location.hash.slice(1);if(["home","training","payments","profile"].includes(h))go(h)}
+function go(p){if(p==="training"){stzGo("training.html");return}cur=p;
+ document.querySelectorAll(".page").forEach(x=>x.classList.toggle("on",x.id===p));
+ document.querySelectorAll(".nav[data-p]").forEach(x=>x.classList.toggle("on",x.dataset.p===p));
+ $("side").classList.remove("open");window.scrollTo(0,0);
+ if(user&&p==="payments")loadPay()}
+
+/* profile */
+async function loadProfile(){
+ const r=await sel(db.from("profiles").select("*").eq("id",user.id));me=r[0]||{};
+ const s=await sel(db.from("student_profiles").select("*").eq("user_id",user.id));sp=s[0]||{};
+ const n=me.full_name||"User",ph=url(me.profile_photo,B.avatar);
+ say("pName",n);$("pFull").value=me.full_name||"";$("pCountry").value=me.country||"";$("pBio").value=me.bio||"";$("pEmail").value=user.email;
+ $("tav").innerHTML=ph?`<img src="${esc(ph)}" alt="">`:esc(n[0].toUpperCase());if(ph)$("pPhoto").src=ph}
+const saveProfile=async patch=>{patch.updated_at=new Date().toISOString();let r=await db.from("profiles").update(patch).eq("id",user.id).select("id");if(!r.error&&(!r.data||!r.data.length))r=await db.from("profiles").upsert({id:user.id,...patch},{onConflict:"id"}).select("id");if(r.error)return r.error;if(!r.data||!r.data.length)return{message:"Not saved. Please log out and log in again."};return null};
+$("saveP").onclick=async()=>{const full_name=$("pFull").value.trim();if(!full_name)return say("pMsg","Enter your full name.");
+ const error=await saveProfile({full_name,country:$("pCountry").value.trim(),bio:$("pBio").value.trim()});
+ say("pMsg",error?error.message:"Saved.");if(!error){await loadProfile();drawHero()}};
+$("avBtn").onclick=async()=>{const f=$("avFile").files[0];
+ if(!f||!f.type.startsWith("image/"))return say("pMsg","Choose an image file.");if(f.size>5*1024*1024)return say("pMsg","The image must be under 5 MB.");
+ const path=user.id+"/profile-"+Date.now()+"-"+fname(f),up=await db.storage.from(B.avatar).upload(path,f,{upsert:true});
+ if(up.error)return say("pMsg",up.error.message);
+ const error=await saveProfile({profile_photo:db.storage.from(B.avatar).getPublicUrl(path).data.publicUrl});
+ say("pMsg",error?error.message:"Photo saved.");loadProfile()};
+$("chg").onclick=async()=>{const p=$("np").value;if(p.length<8)return say("wMsg","Use at least 8 characters.");
+ const{error}=await db.auth.updateUser({password:p});say("wMsg",error?error.message:"Password changed.");if(!error)$("np").value=""};
+function renderSkills(){const n=new Set();
+ enr.forEach(e=>{const c=courseMap[e.course_id]||{},s=skillMap[c.skill_id||e.skill_id];if(s)n.add(s.name)});
+ entries.forEach(e=>{const c=comps.find(x=>x.id===e.competition_id);if(c)n.add(c.skill_name)});
+ $("skl").innerHTML=n.size?[...n].map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(x)}</b></div>`).join(""):'<p class="empty">Your skills appear after your first training or competition.</p>'}
+
+/* dashboard */
+async function loadAds(){const r=await db.from("ad_videos").select("*").order("created_at",{ascending:false});if(r.error)return;adList=r.data||[];renderFeat()}
+let featK="";
+function renderFeat(){const a=adList[0],b=$("featVid"),h=$("heroBox");if(!b)return;if(!a){b.innerHTML="";featK="";h.classList.add("solo");return}h.classList.remove("solo");if(featK!==a.video_url){featK=a.video_url;b.innerHTML=stzpH(a);stzpInit(b)}}
+async function loadLp(){lpRows=await sel(db.from("lesson_progress").select("*").eq("student_id",user.id))}
+function streak(){const d=new Set(lpRows.map(p=>(p.last_watched_at||"").slice(0,10)));let n=0;for(let i=0;i<400;i++){const k=new Date(Date.now()-i*864e5).toISOString().slice(0,10);if(d.has(k))n++;else if(i>0)break}return sp.learning_streak!=null?Math.max(Number(sp.learning_streak),n):n}
+function drawHero(){
+ const pts=scores.reduce((s,x)=>s+Number(x.total||0),0);
+ say("hello","Hello, "+(me.full_name||"User")+"!");
+ say("pPts",pts.toLocaleString());say("pStr",streak())}
+async function drawModule(){
+ const e=cacc.find(x=>ACCESS_OK.includes(x.access_status));
+ if(!e){$("mod").innerHTML='<div class="empty">No training unlocked yet.<br><br><button class="btn" data-go="training">Browse trainings</button></div>';return}
+ const c=courseMap[e.course_id]||{},ls=await sel(db.from("lessons").select("*").eq("course_id",e.course_id).eq("status","published").order("lesson_order"));
+ const ids=ls.map(l=>l.id),pg=ids.length?await sel(db.from("lesson_progress").select("*").eq("student_id",user.id).in("lesson_id",ids)):[];
+ const pm=Object.fromEntries(pg.map(p=>[p.lesson_id,p])),dn=ls.filter(l=>pm[l.id]&&pm[l.id].completed).length,pc=ls.length?Math.round(dn/ls.length*100):0;
+ lessonsCache={...lessonsCache,...Object.fromEntries(ls.map(l=>[l.id,l]))};progMap={...progMap,...pm};curCourse=e.course_id;
+ $("mod").innerHTML=`<div class="row"><div><small>Current training</small><h3>${esc(c.title||"Training")}</h3></div><div class="pct"><div class="meter"><i style="width:${pc}%"></i></div><b>${pc}%</b></div></div>`+
+ (ls.slice(0,6).map(l=>`<button class="les" data-l="${esc(l.id)}"><span class="ck ${pm[l.id]&&pm[l.id].completed?"on":""}"></span><span><b>${esc(l.title)}</b><small>${esc(l.description||"")}</small></span></button>`).join("")||'<p class="empty">No lessons published yet.</p>')}
+const introCourse=t=>{const sn=String((t.skills||[])[0]||"").trim().toLowerCase(),cs=Object.values(courseMap).filter(c=>String(c.teacher_id)===String(t.teacher_user_id)&&lvN(c.skill_level_id)===+(t.level||1));return cs.find(c=>!sn||String((skillMap[c.skill_id]||{}).name||"").trim().toLowerCase()===sn)||cs[0]};
+async function loadIntro(){
+ const v=await sel(db.from("teacher_intro_videos").select("*").eq("review_status","approved").eq("is_published",true).order("published_at",{ascending:false}).limit(12));
+ const ids=[...new Set(v.map(x=>x.teacher_user_id))],pr=ids.length?await sel(db.from("profiles").select("id,full_name,profile_photo").in("id",ids)):[],tp=ids.length?await sel(db.from("teacher_profiles").select("*").in("user_id",ids)):[];
+ tProf=Object.fromEntries(pr.map(p=>[p.id,p]));tInfo=Object.fromEntries(tp.map(p=>[p.user_id,p]));introList=v;
+ $("intro").innerHTML=v.length?v.map(t=>{const p=tProf[t.teacher_user_id]||{},th=url(t.thumbnail_url,B.teacher),ph=url(p.profile_photo,B.avatar),nm=p.full_name||"Stezeo trainer";
+  return`<article class="tc"><div class="who">${ph?`<img class="ph" src="${esc(ph)}" alt="">`:`<span class="ph">${esc(nm[0])}</span>`}<div><b>${esc(nm)}</b><div class="mut">${esc((tInfo[t.teacher_user_id]||{}).specialization||"")}</div></div></div><div class="vt">${th?`<img src="${esc(th)}" alt="" loading="lazy">`:""}<span class="vp"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span></div><b>${esc(t.title)}</b><div class="tags">${(t.skills||[]).map(s=>tag(s)).join("")}</div><p class="clamp">${esc(t.description||"")}</p>${(c=>c?`<div class="mut" style="margin:6px 0">Training: <b>${esc(c.title||"")}</b> · Level ${lvN(c.skill_level_id)}</div>`:"")(introCourse(t))}<button class="btn sm" data-w="${esc(t.id)}">Watch introduction</button> <button class="btn sm alt" data-un="${esc(t.teacher_user_id)}">View Training Videos</button></article>`}).join(""):'<div class="box empty">Trainer introductions will appear here after admin approval.</div>'}
+async function loadNotes(){notes=await sel(db.from("notifications").select("*").eq("user_id",user.id).order("created_at",{ascending:false}).limit(20));drawNotes()}
+function drawNotes(){const un=notes.filter(n=>!n.is_read).length;say("nc",un?un+" unread":"");
+ $("notes").innerHTML=notes.length?notes.slice(0,4).map(n=>`<div class="note"><b>${esc(n.title)}</b><div class="mut">${esc(n.message)}</div>${n.is_read?"":`<button class="btn sm" style="margin-top:8px" data-n="${esc(n.id)}">Mark read</button>`}</div>`).join(""):'<p class="empty">No news yet.</p>'}
+async function loadNext(){
+ const sb=await sel(db.from("competition_submissions").select("skill_competition_id,video_no").eq("student_id",user.id)),done=new Set(sb.map(x=>x.skill_competition_id+"-"+x.video_no));let ups=[];
+ entries.forEach(e=>{const sc=e.skill_competitions||{},cy=sc.competition_cycles||{};if(cy.status!=="open")return;
+  for(let n=1;n<=sc.video_target;n++){const d=dl(cy,n,sc.video_target);if(d>new Date()&&!done.has(e.skill_competition_id+"-"+n))ups.push({deadline_at:d,video_no:n,skill:(sc.skills||{}).name||"Competition"})}});
+ ups.sort((a,b)=>a.deadline_at-b.deadline_at);ups=ups.slice(0,30);
+ const t0=new Date().toDateString(),t1=new Date(Date.now()+864e5).toDateString(),g={Today:[],Tomorrow:[],Later:[]};
+ ups.forEach(u=>{const d=new Date(u.deadline_at).toDateString();g[d===t0?"Today":d===t1?"Tomorrow":"Later"].push(u)});
+ $("ups").innerHTML=ups.length?Object.entries(g).filter(([,l])=>l.length).map(([k,l])=>`<div class="day">${k}</div>`+l.slice(0,3).map(u=>`<div class="up"><b>${esc(u.skill)}, video ${Number(u.video_no)}</b><div class="row"><small>${new Date(u.deadline_at).toLocaleString(undefined,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small>${tag("Cycle")}</div></div>`).join("")).join(""):'<p class="empty">No open deadlines.</p>'}
+
+/* competition v2: skill_competitions, one independent table per skill */
+const TIERS={lower:"Lower",medium:"Medium",high:"High"};
+let cyc=null,tier="all";
+const dl=(c,n,t)=>new Date(+new Date(c.starts_at)+(new Date(c.ends_at)-new Date(c.starts_at))*n/t);
+async function loadComps(){
+ const c=await sel(db.from("competition_cycles").select("*").eq("status","open").order("starts_at",{ascending:false}).limit(1));cyc=c[0]||null;
+ const r=cyc?await sel(db.from("skill_competitions").select("*,skills(name,image_url)").eq("cycle_id",cyc.id)):[],ord={lower:1,medium:2,high:3};
+ comps=r.map(x=>({id:x.id,skill_name:(x.skills||{}).name||"Skill",skill_group:x.tier,entry_price:x.entry_price,video_target:x.video_target})).sort((a,b)=>ord[a.skill_group]-ord[b.skill_group]||a.skill_name.localeCompare(b.skill_name));
+ if(!comps.some(x=>x.id===compId))compId=comps[0]?comps[0].id:null}
+async function loadEntries(){
+ const r=await sel(db.from("competition_registrations").select("*,skill_competitions(id,entry_price,video_target,competition_cycles(cycle_number,starts_at,ends_at,status),skills(name))").eq("student_id",user.id).order("registered_at",{ascending:false}));
+ entries=r.map(e=>({...e,competition_id:e.skill_competition_id,entered_at:e.registered_at}));
+ scores=await sel(db.from("competition_rankings").select("*").eq("student_id",user.id));myRanks=Object.fromEntries(scores.map(x=>[x.skill_competition_id,x.rank]));
+ renderSkills();drawHero();loadNext()}
+/* my training */
+const hasAccess=id=>cacc.some(a=>String(a.course_id)===String(id)&&ACCESS_OK.includes(a.access_status));
+const lvN=id=>(levelMap[id]||{}).level_number||0;
+async function loadSkillsAndCourses(){
+ const[allC,sk,lv]=await Promise.all([sel(db.from("courses").select("*").eq("status","published")),sel(db.from("skills").select("*").order("display_order")),sel(db.from("skill_levels").select("*").order("level_number"))]);
+ enr=await sel(db.from("enrollments").select("*").eq("student_id",user.id));cacc=await sel(db.from("course_access").select("*").eq("student_id",user.id));
+ courseMap=Object.fromEntries(allC.map(c=>[c.id,c]));skillMap=Object.fromEntries(sk.map(s=>[s.id,s]));levelMap=Object.fromEntries(lv.map(l=>[l.id,l]));
+ const tid=[...new Set(allC.map(c=>c.teacher_id).filter(Boolean))],tp=tid.length?await sel(db.from("profiles").select("id,full_name").in("id",tid)):[];tName=Object.fromEntries(tp.map(p=>[p.id,p.full_name]));
+ drawCourses()}
+function drawCourses(){
+ const activeAccess=cacc.filter(a=>ACCESS_OK.includes(a.access_status));
+ cards("myc",activeAccess,e=>{const c=courseMap[e.course_id]||{},sk=skillMap[c.skill_id]||{},l=levelMap[c.skill_level_id]||{};
+  return`<div class="box"><small>${esc(sk.name||"Training")} · Level ${esc(l.level_number||"")}</small><h3 style="margin:6px 0">${esc(c.title||"Training")}</h3><p class="mut">${esc(tName[c.teacher_id]||"Stezeo trainer")}</p><button class="btn sm" style="margin-top:10px" data-oc="${esc(e.course_id)}">Watch videos</button></div>`},"You have not purchased a training yet.");
+ const own=new Set(activeAccess.map(e=>String(e.course_id)));
+ $("cat").innerHTML=Object.values(skillMap).map(s=>{const cs=Object.values(courseMap).filter(c=>c.skill_id===s.id&&(!catQ||(c.title||"").toLowerCase().includes(catQ)||norm(s.name).includes(catQ))).sort((a,b)=>lvN(a.skill_level_id)-lvN(b.skill_level_id));
+  if(!cs.length)return"";
+  const grp=s.level_group||s.tier||"";
+  return`<h3 class="sec" style="font-size:18px">${esc(s.name)} ${grp?tag(TIERS[String(grp).toLowerCase()]||grp):""}</h3><div class="grid">`+cs.map(c=>{const l=levelMap[c.skill_level_id]||{};return`<div class="box"><small>Level ${esc(l.level_number||"")} ${esc(l.level_name||"")}</small><h3 style="margin:6px 0">${esc(c.title)}</h3><p class="mut">${esc(tName[c.teacher_id]||"Stezeo trainer")}</p><div class="stat" style="background:none;padding:6px 0"><b>${esc(c.currency||"USD")} ${Number(s["price_"+(l.level_number||1)]??l.price??c.price??0)}</b></div>${own.has(String(c.id))?tag("Owned","ok"):`<button class="btn sm" data-buy="${esc(c.id)}">Buy</button>`}</div>`}).join("")+"</div>"}).join("")||'<p class="empty">No published trainings found.</p>'}
+async function buy(id){say("cMsg","Opening checkout…");const{data,error}=await db.functions.invoke("create-checkout",{body:{course_id:id}});
+ if(error||!(data&&data.url))return say("cMsg","Online payment is not connected yet. Please contact support to buy this training.");location.href=data.url}
+async function openCourse(cid){
+ if(!hasAccess(cid)){toast("Payment is not confirmed yet. Purchase this training to unlock lessons.");return}
+ curCourse=cid;const ls=await sel(db.from("lessons").select("*").eq("course_id",cid).eq("status","published").order("lesson_order"));
+ const ids=ls.map(l=>l.id),pg=ids.length?await sel(db.from("lesson_progress").select("*").eq("student_id",user.id).in("lesson_id",ids)):[];
+ progMap={...progMap,...Object.fromEntries(pg.map(p=>[p.lesson_id,p]))};lessonsCache={...lessonsCache,...Object.fromEntries(ls.map(l=>[l.id,l]))};
+ openM(`<h3 style="font-size:22px;margin-bottom:10px">${esc((courseMap[cid]||{}).title||"Lessons")}</h3>`+(ls.map(l=>`<button class="les" data-l="${esc(l.id)}"><span class="ck ${progMap[l.id]&&progMap[l.id].completed?"on":""}"></span><span><b>${esc(l.title)}</b><small>${esc(l.description||"")}</small></span></button>`).join("")||'<p class="empty">No lessons published yet.</p>'))}
+async function playLesson(id){const l=lessonsCache[id];if(!l)return;if(!hasAccess(l.course_id)){toast("This lesson is locked until payment is confirmed.");return;}const src=await signed(l.video_url,B.lesson);
+ openM(player(src)+`<h3 style="margin:12px 0 4px">${esc(l.title)}</h3><p class="mut">${esc(l.description||"")}</p><div style="margin-top:12px"><button class="btn" data-done="${esc(id)}">Mark as complete</button></div>`);saveProg(id,false)}
+async function saveProg(id,done){
+ const ex=progMap[id],now=new Date().toISOString(),pl={progress_percent:done?100:Math.max((ex&&ex.progress_percent)||0,5),completed:done||!!(ex&&ex.completed),last_watched_at:now,completed_at:done?now:(ex&&ex.completed_at)||null};
+ if(ex){const{error}=await db.from("lesson_progress").update(pl).eq("id",ex.id).eq("student_id",user.id);if(!error)progMap[id]={...ex,...pl}}
+ else{const r=await db.from("lesson_progress").insert({student_id:user.id,lesson_id:id,...pl}).select().single();if(r.data)progMap[id]=r.data}
+ if(done){toast("Lesson completed.");closeM();await loadLp();drawHero();drawModule()}}
+
+/* payments */
+async function loadPay(){
+ const w=await sel(db.from("wallets").select("*").eq("user_id",user.id)),p=await sel(db.from("payments").select("*").eq("student_id",user.id).order("created_at",{ascending:false}).limit(20));
+ const b=Number((w[0]||{}).balance||0);say("bal","$"+b.toFixed(2));
+ $("pays").innerHTML=p.length?p.map(x=>`<div class="up"><div class="row"><b>$${Number(x.amount||0).toFixed(2)}</b>${tag(x.status||"pending",x.status==="paid"?"ok":x.status==="failed"?"bad":"")}</div><div class="row"><small>${esc(x.provider||"")} · ${esc(x.transaction_reference||"payment")}</small><small>${day(x.created_at)}</small></div></div>`).join(""):'<p class="empty">No payments yet.</p>'}
+$("mth").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;payM=b.dataset.m;document.querySelectorAll("#mth .chip").forEach(x=>x.classList.toggle("on",x===b))};
+$("payBtn").onclick=async()=>{const amount=Number($("amt").value);if(!(amount>=1))return say("payMsg","Enter an amount of $1 or more.");
+ say("payMsg","Opening secure payment…");const{data,error}=await db.functions.invoke("create-topup",{body:{amount,method:payM}});
+ if(error||!(data&&data.url))return say("payMsg","Online payment is not connected yet. Please contact support.");location.href=data.url};
+
+/* events */
+document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
+ if(x=E(".nav[data-p]"))return go(x.dataset.p);
+ if(x=E("[data-go]"))return go(x.dataset.go);
+
+ if(x=E("[data-sk]")){const c=comps.find(y=>norm(y.skill_name)===norm(x.dataset.sk));if(c)stzGo("stezeo-latario.html?skill="+encodeURIComponent(x.dataset.sk));else go("training");return}
+ if(x=E("[data-l]"))return playLesson(x.dataset.l);
+ if(x=E("[data-done]"))return saveProg(x.dataset.done,true);
+ if(x=E("[data-oc]"))return stzGo("training.html?c="+encodeURIComponent(x.dataset.oc));
+ if(x=E("[data-buy]"))return buy(x.dataset.buy);
+ if(x=E("[data-n]")){const id=x.dataset.n;db.from("notifications").update({is_read:true}).eq("id",id).eq("user_id",user.id).then(()=>{const n=notes.find(y=>String(y.id)===id);if(n)n.is_read=true;drawNotes()});return}
+ if(x=E("[data-w]")){const t=introList.find(y=>String(y.id)===x.dataset.w);if(t)openM(player(url(t.video_url,B.teacher))+`<h3 style="margin:12px 0 4px">${esc(t.title)}</h3><p class="mut">${esc(t.description||"")}</p><div style="margin-top:12px"><button class="btn" data-un="${esc(t.teacher_user_id)}">View Training Videos</button></div>`);return}
+ if(x=E("[data-un]"))return stzGo("training.html?teacher="+encodeURIComponent(x.dataset.un));
+ if(e.target===$("modal"))closeM()});
+$("mx").onclick=closeM;$("out").onclick=logout;$("burger").onclick=()=>$("side").classList.toggle("open");
+$("q").oninput=e=>{catQ=norm(e.target.value);if(catQ&&cur!=="training")go("training");drawCourses()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeM()});
+function listen(){db.channel("me-"+user.id)
+ .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+user.id},p=>{notes.unshift(p.new);drawNotes();toast(p.new.title||"New notification")})
+ .on("postgres_changes",{event:"*",schema:"public",table:"competition_rankings",filter:"student_id=eq."+user.id},()=>{loadEntries()})
+ .on("postgres_changes",{event:"*",schema:"public",table:"wallets",filter:"user_id=eq."+user.id},()=>loadPay())
+ .on("postgres_changes",{event:"*",schema:"public",table:"ad_videos"},()=>loadAds())
+ .subscribe()}
+window.addEventListener("focus",()=>{if(user)loadAds()});
+</script>
+</body>
+</html>
