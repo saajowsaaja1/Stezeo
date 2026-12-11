@@ -134,6 +134,15 @@ a{color:inherit;text-decoration:none}
 .mbox h2{font-size:1.4rem;line-height:1.2;margin:8px 0}
 .mx{float:right;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);margin:0 0 8px 8px;display:grid;place-items:center}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:300;background:var(--ink);color:#fff;padding:11px 18px;border-radius:13px;display:none;max-width:92%;text-align:center}.toast.on{display:block}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.steps .box b.n1{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;margin-bottom:10px}
+.steps h3{font-size:1rem;margin-bottom:4px}.steps p{color:var(--mut);font-size:.82rem}
+.fm label{display:block;font-size:.8rem;font-weight:700;margin:12px 0 5px}
+.fm input,.fm select,.fm textarea{width:100%;background:#fff;border:1px solid rgba(0,0,0,.14);border-radius:12px;padding:11px 12px;font:inherit;color:var(--ink)}
+.fm textarea{min-height:100px;resize:vertical}
+.fm input:focus,.fm select:focus,.fm textarea:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.08)}
+.fm .msg{min-height:1.3em;margin-top:10px;font-size:.85rem;color:#b3261e}.fm .msg.ok{color:#0f5f48}
 .stzp{position:relative;width:100%;margin:0 auto;border-radius:16px;overflow:hidden;background:transparent}.stzp[data-o=p]{width:fit-content;max-width:100%}
 .stzp video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:transparent}.stzp[data-o=l] video{aspect-ratio:auto;max-height:82vh}.stzp[data-o=p] video{aspect-ratio:auto;width:auto;max-width:100%;height:min(78vh,720px);margin:0 auto}.stzp[data-o=p] .vol{width:56px}
 .stzp button{font:inherit;margin:0}
@@ -151,7 +160,6 @@ a{color:inherit;text-decoration:none}
 .stzp:fullscreen,.stzp:-webkit-full-screen{width:100%;height:100%;border-radius:0;background:#000;display:flex;align-items:center;justify-content:center}.stzp:fullscreen video,.stzp:-webkit-full-screen video{width:100%!important;height:100%!important;max-height:none!important;aspect-ratio:auto!important}
 @media(max-width:560px){.stzp{border-radius:16px}.stzp .bar{gap:6px;padding:26px 8px 8px}.stzp .vol{width:58px}.stzp button.big{width:60px;height:60px}.stzp .bar button{width:30px;height:30px}}
 @media(max-width:380px){.stzp .vol{display:none}}
-#featVid:empty{display:none}#featVid{margin-bottom:18px}#featVid .stzp[data-o=l] video{max-height:46vh}#featVid .stzp[data-o=p] video{height:min(46vh,420px)}
 /* responsive */
 @media(max-width:1180px){.layout{grid-template-columns:minmax(0,1fr)}.rail{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.rail .span2{grid-column:1/-1}}
 @media(max-width:900px){
@@ -197,7 +205,6 @@ a{color:inherit;text-decoration:none}
    <label class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" type="search" placeholder="Search Latario" aria-label="Search"></label>
    <button class="btn" data-v="featured" id="topBtn">+ Browse projects</button>
   </header>
-  <div id="featVid"></div>
   <div class="layout" id="layout"><div id="view" class="stack"></div><aside id="rail" class="rail"></aside></div>
  </div>
 </div>
@@ -224,9 +231,10 @@ const I={
  favorites:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.800-8 11-8 11z"/>',
  purchases:'<path d="M6 7h12l-1 13H7zM9 7a3 3 0 016 0"/>',
  creators:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.5"/><path d="M5.500 17c.6-2 2-3 3.500-3s2.900 1 3.500 3M15 9h3M15 13h3"/>',
+ advertising:'<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 9a4 4 0 010 6M18 6a8 8 0 010 12"/>',
  check:'<path d="M20 6L9 17l-5-5"/>'
 };
-const VIEWS=[['discover','Discover'],['featured','Featured Projects'],['categories','Categories'],['talent','Top Talent'],['favorites','My Favorites'],['purchases','My Purchases'],['creators','Creator Profiles']];
+const VIEWS=[['discover','Discover'],['featured','Featured Projects'],['categories','Categories'],['talent','Top Talent'],['favorites','My Favorites'],['purchases','My Purchases'],['creators','Creator Profiles'],['advertising','Advertising']];
 const CATS=[
  {n:'Video Editing',c:['#ff8a1f','#6b2a00'],i:'<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2z"/>'},
  {n:'Mobile Applications',c:['#10b36a','#06432a'],i:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>'},
@@ -302,7 +310,7 @@ async function boot(){
  projects.forEach(p=>{if(p.creator&&!creators.some(c=>norm(c.name)===norm(p.creator)||(p.creatorId&&String(c.id)===String(p.creatorId))))creators.push({key:'c'+norm(p.creator),id:p.creatorId,name:p.creator,spec:'Latario creator',pts:0,photo:'',sample:p.sample})});
  await loadPurchases();
  $('gate').remove();
- buildNav();route();loadAds();
+ buildNav();route();
 }
 async function loadPurchases(){
  purchErr='';purchases=[];
@@ -330,11 +338,12 @@ function render(){
  const lab=(VIEWS.find(x=>x[0]===view)||[])[1]||'Discover';
  $('ttl').innerHTML=`<svg viewBox="0 0 24 24">${I[view]}</svg>${esc(lab)}`;document.title='Stezeo Latario – '+lab;
  document.querySelectorAll('#nav .nav').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
- const R={discover:vDiscover,featured:vFeatured,categories:vCategories,talent:vTalent,favorites:vFavs,purchases:vPurchases,creators:vCreators}[view];
+ const R={discover:vDiscover,featured:vFeatured,categories:vCategories,talent:vTalent,favorites:vFavs,purchases:vPurchases,creators:vCreators,advertising:vAds}[view];
  $('view').innerHTML=R();
  const rail=view==='discover'?rRail():'';
  $('rail').innerHTML=rail;$('rail').style.display=rail?'':'none';$('layout').classList.toggle('one',!rail);
  updateCounts();
+ if(view==='advertising'){featK='';loadAds()}
 }
 
 /* ---------- views ---------- */
@@ -398,6 +407,30 @@ function vCreators(){
   (l.length?`<div class="grid">${l.map(c=>`<button class="box cr" data-c="${esc(c.key)}">${av(c.name,c.photo,'lg')}<b>${esc(c.name)}</b><small>${esc(c.spec||'Creator')}</small><span class="tag g">★ ${esc(c.pts)} pts</span><small>${projOf(c).length} project${projOf(c).length===1?'':'s'}</small></button>`).join('')}</div>`:empty('No creators found'));
 }
 
+function vAds(){
+ const promo=projects.filter(p=>p.featured).slice(0,4);const list=promo.length?promo:projects.slice(0,4);
+ return `<div id="featVid"></div><section class="box hero" style="min-height:0"><div class="tx" style="padding:30px 28px"><span class="eyebrow">Advertising · Marketing</span>
+  <h1>Promote your project on Latario</h1><p>Put your approved project in front of every Stezeo member. Promoted projects are shown on Discover and Featured Projects.</p>
+  <div class="acts"><a class="btn" href="#adform" data-go="adform">Request an ad</a></div></div><div></div></section>
+ <div><h2 class="sec">Promoted now</h2>${grid(list.filter(hit))||empty('No promoted projects yet','Approved projects chosen by Stezeo are promoted here.')}</div>
+ <div><h2 class="sec">How advertising works</h2><div class="steps">
+  <div class="box"><b class="n1">1</b><h3>Send a request</h3><p>Tell us which project you want to promote and why.</p></div>
+  <div class="box"><b class="n1">2</b><h3>Stezeo reviews</h3><p>Only projects selected and approved by Stezeo can be advertised.</p></div>
+  <div class="box"><b class="n1">3</b><h3>Get featured</h3><p>Your project appears in Discover and Featured Projects.</p></div></div></div>
+ <div class="box fm" id="adform"><h2 class="sec">Request an ad</h2>
+  <label for="adT">Project title</label><input id="adT" maxlength="90" list="adL" placeholder="Name of the project to promote"><datalist id="adL">${projects.filter(p=>!p.sample).map(p=>`<option value="${esc(p.title)}">`).join('')}</datalist>
+  <label for="adC">Category</label><select id="adC">${CATS.map(c=>`<option>${esc(c.n)}</option>`).join('')}</select>
+  <label for="adM">Message</label><textarea id="adM" maxlength="600" placeholder="What should members know about this project?"></textarea>
+  <button class="btn" style="margin-top:14px" data-adgo>Send request</button><p class="msg" id="adMsg"></p></div>`;
+}
+async function sendAd(){
+ const t=$('adT').value.trim(),m=$('adM').value.trim(),c=$('adC').value,e=$('adMsg');
+ const say=(x,ok)=>{e.textContent=x;e.className='msg'+(ok?' ok':'')};
+ if(t.length<3)return say('Write the project title.');if(m.length<10)return say('Write a short message (at least 10 characters).');
+ const r=await db.from('latario_ad_requests').insert({user_id:user.id,project_title:t,category:c,message:m,status:'pending'});
+ if(r.error)return say(/does not exist|schema cache|relation/i.test(r.error.message)?'Advertising is not set up yet. Admin: run latario_setup.sql in Supabase.':'Could not send: '+r.error.message);
+ $('adT').value='';$('adM').value='';say('Request sent. Stezeo will review it.',true);
+}
 /* ---------- modals ---------- */
 const open=h=>{$('mbox').innerHTML=`<button class="mx" data-x aria-label="Close">${ic('<path d="M6 6l12 12M18 6L6 18"/>',16)}</button>`+h;$('modal').classList.add('on')};
 const closeM=()=>{$('modal').classList.remove('on');$('mbox').innerHTML=''};
@@ -419,7 +452,7 @@ async function buy(id){const p=projects.find(x=>String(x.id)===String(id));if(!p
  await loadPurchases();updateCounts();toast('Request sent. Stezeo will confirm your purchase.');openProject(id);
 }
 
-/* ---------- ads: featured video added by admin (Supabase ad_videos) ---------- */
+/* ---------- ad video (admin adds it, read from Supabase ad_videos) - same as trainer/user/index ---------- */
 const ZI={play:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',vol:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>',mute:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>',fs:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'};
 const stzpH=a=>`<div class="stzp"><video autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture src="${String(a.video_url||'').replace(/"/g,'%22')}"></video><div class="bar"><span class="tm cur">0:00</span><input class="seek" type="range" min="0" max="1000" value="0" aria-label="Progress"><span class="tm dur">0:00</span><button data-a="mute" class="mt" aria-label="Mute or unmute">${ZI.vol}</button><input class="vol" type="range" min="0" max="100" value="100" aria-label="Volume"><button data-a="fs" aria-label="Fullscreen">${ZI.fs}</button></div></div>`;
 function stzpInit(root){(root||document).querySelectorAll('.stzp:not([data-i])').forEach(p=>{p.dataset.i=1;
@@ -443,6 +476,8 @@ window.addEventListener('focus',loadAds);
 /* ---------- events ---------- */
 function closeSide(){$('side').classList.remove('open');$('scrim').classList.remove('on')}
 document.addEventListener('click',e=>{const E=s=>e.target.closest(s);let x;
+ if(E('[data-adgo]'))return sendAd();
+ if(x=E('[data-go]')){e.preventDefault();const t=$(x.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'});return}
  if(x=E('[data-fav]')){e.stopPropagation();const id=String(x.dataset.fav);favs.has(id)?favs.delete(id):favs.add(id);saveFavs();
   const m=$('modal').classList.contains('on');render();if(m)openProject(id);return}
  if(x=E('[data-buy]'))return buy(x.dataset.buy);
