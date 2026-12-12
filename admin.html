@@ -13,6 +13,39 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 @media(max-width:720px){.app{display:block}.side{position:fixed;left:-280px;width:260px;transition:.25s}.side.open{left:0}.mobilecover.show{display:block;position:fixed;inset:0;background:#0009;z-index:4}.hamb{display:block}.main{padding:18px 14px}.top{align-items:flex-start}.grid{gap:10px}.stat{padding:14px}.stat strong{font-size:24px}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.topright .pill{display:none}}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.hero{padding:20px}.hero h2{font-size:22px}.panel{padding:15px}}
 </style>
+<style id="lm-style">
+#lmarket .lmstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+#lmarket .lms{padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}#lmarket .lms b{display:block;font-size:1.5rem}#lmarket .lms small{color:var(--muted)}
+#lmarket .lmtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+#lmarket .lmtabs button{padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-weight:600}
+#lmarket .lmtabs button.on{background:linear-gradient(135deg,#a78bfa,#7c3aed);border-color:#c4b5fd}
+#lmarket .lmc{padding:16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid var(--line);margin-bottom:14px}
+#lmarket .lmpj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.lmstage{aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#000;display:grid;place-items:center;color:var(--muted)}
+.lmstage video,.lmstage img{width:100%;height:100%;object-fit:contain}
+.lmgth{display:flex;gap:8px;margin-top:8px;overflow-x:auto}.lmgth button{flex:none;width:78px;height:52px;border-radius:9px;overflow:hidden;border:2px solid transparent;background:#222;color:#fff;padding:0}
+.lmgth button.on{border-color:var(--purple)}.lmgth img{width:100%;height:100%;object-fit:cover}
+#lmarket h4,#lmModal h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--purple);margin:12px 0 5px}
+#lmarket h2{font-size:1.15rem;margin:6px 0}
+.lmtag{display:inline-block;font-size:.72rem;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.12);margin-right:4px;font-weight:700}
+.lmtag.y{background:rgba(250,204,21,.2);color:#fde68a}.lmtag.g{background:rgba(52,211,153,.2);color:#6ee7b7}.lmtag.r{background:rgba(251,113,133,.2);color:#fecdd3}
+.lmmut{color:var(--muted)}
+#lmarket .lmwho{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.05);flex-wrap:wrap}
+.lmav{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,#a78bfa,#fb7185);overflow:hidden}.lmav img{width:100%;height:100%;object-fit:cover}
+#lmarket ul{margin:0 0 0 18px}
+#lmarket .lmacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.lmb{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;font-weight:700;font-size:.85rem;text-decoration:none}
+.lmb.g{background:linear-gradient(135deg,#34d399,#059669);border:0}.lmb.r{background:rgba(251,113,133,.18);border-color:rgba(251,113,133,.5);color:#fecdd3}.lmb.y{background:linear-gradient(135deg,#facc15,#fb923c);color:#1b1204;border:0}
+.lmb:disabled{opacity:.5}
+#lmarket .lmtw{overflow-x:auto}#lmarket table{width:100%;border-collapse:collapse}#lmarket th,#lmarket td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}#lmarket th{color:var(--muted);font-size:.72rem;text-transform:uppercase}
+.lmempty{text-align:center;padding:36px;color:var(--muted)}
+#lmarket select,#lmModal select,#lmModal input:not([type=checkbox]),#lmModal textarea{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;border-radius:11px;padding:10px}
+#lmModal select option,#lmarket select option{background:#14102a}
+#lmModal textarea{min-height:86px;resize:vertical}#lmModal label{display:block;font-size:.8rem;font-weight:700;margin:10px 0 4px}
+#lmModal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}#lmModal.on{display:flex}
+#lmBox{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:#17122e;border:1px solid var(--line);border-radius:22px;padding:20px}
+@media(max-width:820px){#lmarket .lmpj{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -27,6 +60,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  <button class="nav" data-page="addvideo"><span class="ic">▶</span>Add Video</button>
  <button class="nav" data-page="courses"><span class="ic">▤</span>Trainings</button>
  <button class="nav" data-page="competition"><span class="ic">♛</span>Stezeo Latario</button>
+ <button class="nav" data-page="lmarket"><span class="ic">▣</span>Latario Market</button>
  <button class="nav" data-page="payments"><span class="ic">＄</span>Payments & access</button>
  <button class="nav" data-page="notifications"><span class="ic">♧</span>Notifications</button>
  <div class="navlabel">Website pages</div>
@@ -60,6 +94,10 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   <section class="page" id="addvideo"><div class="panel"><div class="panelhead"><div><h3>Add Video</h3><div class="muted">Upload once. It plays automatically in index.html, user.html and trainer.html.</div></div></div><div class="formgrid"><div class="wide"><label>Video file (MP4, WebM or MOV, max 50 MB)</label><input class="field" type="file" id="adFile" accept="video/mp4,video/webm,video/quicktime"></div><div class="wide actions"><button class="btn gold" id="adUp">Upload video</button><span class="muted" id="adMsg"></span></div></div></div><div class="panel"><div class="panelhead"><h3>Uploaded videos</h3><button class="btn ghost sm" id="reloadAds">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Video</th><th>File</th><th>Added</th><th>Action</th></tr></thead><tbody id="adsBody"></tbody></table></div></div></section>
   <section class="page" id="courses"><div class="panel"><div class="panelhead"><div><h3>Trainings</h3><div class="muted">Manage training publishing</div></div><input class="field search" id="courseSearch" placeholder="Search training…"></div><div class="tablewrap"><table><thead><tr><th>Training</th><th>Skill</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody id="coursesBody"></tbody></table></div></div><div class="panel"><div class="panelhead"><h3>Videos overview</h3><button class="btn ghost sm" id="reloadLessons">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Video</th><th>Training ID</th><th>Status</th></tr></thead><tbody id="lessonsBody"></tbody></table></div></div></section>
   <section class="page" id="competition"><div class="panel"><div class="panelhead"><div><h3>Competition cycles</h3><div class="muted">Open or close cycles and control whether users can request entry</div></div><div class="actions"><button class="btn ghost sm" id="reloadCycles">Refresh</button><a class="btn ghost sm" href="stezeo-latario.html">Open stezeo-latario.html ↗</a></div></div><div class="notice">OPEN makes this cycle visible on the homepage and competition page, and opens entry requests for its skill competitions. CLOSED hides it from the active competition view and closes new entry requests.</div><div class="tablewrap"><table><thead><tr><th>Cycle</th><th>Status</th><th>Dates</th><th>Action</th></tr></thead><tbody id="competitionBody"></tbody></table></div></div></section>
+  <section class="page" id="lmarket"><div class="panel"><div class="panelhead"><div><h3>Latario Market</h3><div class="muted">Approve, edit, add, unpublish and remove every project in the Latario marketplace</div></div><div class="actions"><button class="btn gold sm" id="lmAdd">+ Add project</button><button class="btn ghost sm" id="lmRf">Refresh</button><a class="btn ghost sm" href="latario-market-talent.html">Open market ↗</a></div></div>
+   <div class="notice">New submissions stay in <b>Pending Review</b> and are hidden from the market until you approve them.</div>
+   <div class="lmstats" id="lmStats"></div><div class="lmtabs" id="lmTabs"></div><div id="lmList"></div></div></section>
+  <div id="lmModal"><div id="lmBox"></div></div>
   <section class="page" id="payments"><div class="panel"><div class="panelhead"><div><h3>Payments</h3><div class="muted">Recent payment records</div></div></div><div class="tablewrap"><table><thead><tr><th>Payment</th><th>User</th><th>Amount</th><th>Status</th></tr></thead><tbody id="paymentsBody"></tbody></table></div></div><div class="panel"><div class="panelhead"><div><h3>Test access (no payment)</h3><div class="muted">Test unlocks only. No payment is created. Give, remove or restore a user's access to a training.</div></div><button class="btn ghost sm" id="reloadAccess">Refresh</button></div>
 <div class="actions" style="margin-bottom:14px"><select class="field" id="gUser" style="max-width:240px"></select><select class="field" id="gCourse" style="max-width:260px"></select><select class="field" id="gScope" style="max-width:200px"><option value="course">Individual course</option><option value="level:1">Full Level 1</option><option value="level:2">Full Level 2</option><option value="level:3">Full Level 3</option><option value="all">All levels</option></select><button class="btn sm gold" id="gGo">Give test access</button></div>
 <div class="muted" style="margin-bottom:10px">Full Level and All levels apply to the trainer of the selected training.</div>
@@ -216,5 +254,161 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  init();
 })();
 </script>
+<script>
+(()=>{
+ const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b",{auth:{persistSession:true,autoRefreshToken:true}});
+ const BUCKET="latario-media",$=id=>document.getElementById(id);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4000)};
+ const isUrl=v=>/^https?:/.test(v||"");
+ const pub=p=>!p?"":isUrl(p)?p:db.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+ const CATS=["Video Editing","Mobile Applications","Websites","Software","Graphic Design","AI Projects","Python & Java"];
+ const ST={pending:["Pending Review","y"],approved:["Approved","g"],rejected:["Rejected","r"],unpublished:["Unpublished",""]};
+ let me=null,all=[],cards={},emails={},purchases=[],adreqs=[],tab="pending",busy=false,editing=null,loaded=false;
+ const stag=s=>{const x=ST[s]||[s,""];return `<span class="lmtag ${x[1]}">${esc(x[0])}</span>`};
+ const lines=t=>String(t||"").split("\n").map(x=>x.trim()).filter(Boolean);
+ const av=(n,p)=>`<div class="lmav">${isUrl(p)?`<img src="${esc(p)}" alt="">`:esc(String(n||"?")[0].toUpperCase())}</div>`;
+ async function load(){
+  if(!me){const {data:{session}}=await db.auth.getSession();if(!session)return;me=session.user}
+  const r=await db.from("latario_projects").select("*").order("created_at",{ascending:false});
+  if(r.error){$("lmList").innerHTML=`<div class="lmc lmempty">Latario database is not set up yet. Run <b>latario_setup.sql</b> in Supabase (SQL Editor).<br><small>${esc(r.error.message)}</small></div>`;$("lmStats").innerHTML="";$("lmTabs").innerHTML="";return}
+  all=r.data||[];loaded=true;
+  const ids=[...new Set(all.map(p=>p.creator_id).filter(Boolean))];
+  const [c,u,pu,ad]=await Promise.all([ids.length?db.rpc("latario_creator_cards",{p_ids:ids}):{data:[]},db.rpc("admin_list_users"),
+   db.from("latario_purchases").select("*").order("created_at",{ascending:false}),db.from("latario_ad_requests").select("*").order("created_at",{ascending:false})]);
+  cards={};(c.data||[]).forEach(x=>cards[x.user_id]=x);emails={};(u.data||[]).forEach(x=>emails[x.id]=x);
+  purchases=pu.data||[];adreqs=ad.data||[];
+  const more=[...new Set(purchases.flatMap(x=>[x.buyer_id,x.seller_id]).filter(Boolean).filter(i=>!cards[i]))];
+  if(more.length){const n=await db.rpc("latario_creator_cards",{p_ids:more});(n.data||[]).forEach(x=>cards[x.user_id]=x)}
+  draw();badge();
+ }
+ const cnt=s=>all.filter(p=>p.status===s).length;
+ function badge(){const b=document.querySelector('.nav[data-page="lmarket"]');if(b)b.lastChild.textContent="Latario Market"+(cnt("pending")?" ("+cnt("pending")+" new)":"")}
+ function draw(){
+  $("lmStats").innerHTML=[["Pending Review",cnt("pending")],["Approved",cnt("approved")],["Rejected",cnt("rejected")],["Unpublished",cnt("unpublished")],["All projects",all.length],["Purchase requests",purchases.length]].map(([l,n])=>`<div class="lms"><b>${n}</b><small>${l}</small></div>`).join("");
+  const T=[["pending","Pending Review ("+cnt("pending")+")"],["approved","Approved"],["rejected","Rejected"],["unpublished","Unpublished"],["all","All"],["purchases","Purchases"],["ads","Ad requests"]];
+  $("lmTabs").innerHTML=T.map(([k,l])=>`<button data-lt="${k}" class="${tab===k?"on":""}">${l}</button>`).join("");
+  if(tab==="purchases")return $("lmList").innerHTML=vPurch();
+  if(tab==="ads")return $("lmList").innerHTML=vAds();
+  const l=all.filter(p=>tab==="all"||p.status===tab);
+  $("lmList").innerHTML=l.map(proj).join("")||'<div class="lmc lmempty">No projects here.</div>';
+  l.forEach(p=>stage(p.id,0));
+ }
+ function items(p){const g=[];if(p.video_path)g.push({t:"v",src:pub(p.video_path),poster:pub(p.thumbnail_path||(p.image_paths||[])[0])});(p.image_paths||[]).forEach(i=>g.push({t:"i",src:pub(i)}));if(!g.length&&p.thumbnail_path)g.push({t:"i",src:pub(p.thumbnail_path)});return g}
+ function stage(id,i){const p=all.find(x=>x.id===id),g=items(p),s=document.querySelector(`[data-lstage="${id}"]`);if(!s)return;const x=g[i];
+  s.innerHTML=!x?"No media uploaded":x.t==="v"?`<video controls playsinline preload="metadata" ${x.poster?`poster="${esc(x.poster)}"`:""} src="${esc(x.src)}"></video>`:`<img src="${esc(x.src)}" alt="">`;
+  document.querySelectorAll(`[data-lth="${id}"] button`).forEach((b,k)=>b.classList.toggle("on",k===i))}
+ function proj(p){
+  const c=cards[p.creator_id]||{},em=(emails[p.creator_id]||{}).email||"—",g=items(p);
+  return `<div class="lmc"><div class="lmpj"><div><div class="lmstage" data-lstage="${esc(p.id)}"></div>${g.length>1?`<div class="lmgth" data-lth="${esc(p.id)}">${g.map((x,i)=>`<button data-lg="${esc(p.id)}|${i}">${x.t==="v"?(x.poster?`<img src="${esc(x.poster)}" alt="">`:"▶"):`<img src="${esc(x.src)}" alt="">`}</button>`).join("")}</div>`:""}</div>
+  <div><div>${stag(p.status)}<span class="lmtag">${esc(p.category)}</span>${p.is_featured?'<span class="lmtag y">★ Featured</span>':""}</div>
+  <h2>${esc(p.title)}</h2><b style="font-size:1.3rem;color:#fde68a">$${esc(p.price??"—")}</b>
+  <div class="lmmut" style="font-size:.8rem">Submitted ${esc(new Date(p.created_at).toLocaleString())}${p.reviewed_at?" · Reviewed "+esc(new Date(p.reviewed_at).toLocaleString()):""}</div>
+  ${p.status==="rejected"&&p.reject_reason?`<p style="color:#fecdd3">Reason: ${esc(p.reject_reason)}</p>`:""}
+  <h4>Creator</h4><div class="lmwho">${av(c.full_name,c.profile_photo)}<div style="flex:1;min-width:0"><b>${esc(c.full_name||"Unknown creator")}</b> ${c.verified?'<span class="lmtag g">Verified</span>':'<span class="lmtag">Not verified</span>'}<br><span class="lmmut">${esc(em)}</span><br><span class="lmmut">${c.rank?"Competition rank #"+esc(c.rank)+" · "+esc(c.points)+" pts":"Unranked"}${c.specialization?" · "+esc(c.specialization):""}</span></div>
+  ${p.creator_id?`<button class="lmb ${c.verified?"":"g"}" data-lver="${esc(p.creator_id)}|${c.verified?0:1}">${c.verified?"Remove verified":"Mark verified"}</button>`:""}</div>
+  ${c.bio?`<div class="lmmut" style="margin-top:6px">${esc(c.bio)}</div>`:""}
+  <h4>Description</h4><div style="white-space:pre-wrap">${esc(p.description||"—")}</div>
+  <h4>Features</h4>${(p.features||[]).length?`<ul>${p.features.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:'<span class="lmmut">None</span>'}
+  <h4>Included files</h4>${(p.included_files||[]).length?`<ul>${p.included_files.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:'<span class="lmmut">None</span>'}</div></div>
+  <div class="lmacts">${p.status!=="approved"?`<button class="lmb g" data-lact="approve" data-id="${esc(p.id)}">Approve &amp; publish</button>`:""}
+  ${p.status!=="rejected"?`<button class="lmb r" data-lact="reject" data-id="${esc(p.id)}">Reject</button>`:""}
+  ${p.status==="approved"?`<button class="lmb" data-lact="unpublish" data-id="${esc(p.id)}">Unpublish</button><button class="lmb y" data-lact="feature" data-id="${esc(p.id)}">${p.is_featured?"Remove featured":"★ Feature"}</button>`:""}
+  <button class="lmb" data-lact="edit" data-id="${esc(p.id)}">Edit details</button><button class="lmb r" data-lact="delete" data-id="${esc(p.id)}">Delete</button></div></div>`;
+ }
+ function vPurch(){
+  if(!purchases.length)return '<div class="lmc lmempty">No purchase requests yet.</div>';
+  return `<div class="lmc lmtw"><table><thead><tr><th>Project</th><th>Buyer</th><th>Seller</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead><tbody>${purchases.map(x=>{const p=all.find(y=>y.id===x.project_id)||{},b=cards[x.buyer_id]||{},s=cards[x.seller_id]||{};
+   return `<tr><td>${esc(p.title||"Project")}</td><td>${esc(b.full_name||(emails[x.buyer_id]||{}).email||"—")}</td><td>${esc(s.full_name||"—")}</td><td>$${esc(x.amount??"—")}</td><td>${esc(new Date(x.created_at).toLocaleDateString())}</td>
+   <td><select data-lpst="${esc(x.id)}">${["pending","approved","completed","cancelled"].map(s=>`<option ${s===x.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`}).join("")}</tbody></table></div>`;
+ }
+ function vAds(){
+  if(!adreqs.length)return '<div class="lmc lmempty">No advertising requests yet.</div>';
+  return adreqs.map(x=>`<div class="lmc"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(x.project_title)}</b> <span class="lmtag">${esc(x.category||"")}</span><br><span class="lmmut">${esc((emails[x.user_id]||{}).email||x.user_id)} · ${esc(new Date(x.created_at).toLocaleDateString())}</span></div>
+   <select style="max-width:170px" data-last="${esc(x.id)}">${["pending","approved","rejected"].map(s=>`<option ${s===x.status?"selected":""}>${s}</option>`).join("")}</select></div><p style="margin-top:8px;white-space:pre-wrap">${esc(x.message||"")}</p></div>`).join("");
+ }
+ async function upd(id,patch,msg){const r=await db.from("latario_projects").update({...patch,updated_at:new Date().toISOString()}).eq("id",id);if(r.error)return toast("Error: "+r.error.message);toast(msg);await load()}
+ async function act(a,id){const p=all.find(x=>x.id===id);if(!p)return;const now=new Date().toISOString();
+  if(a==="approve")return upd(id,{status:"approved",reject_reason:null,reviewed_by:me.id,reviewed_at:now},"Approved. It is now visible in Latario Market.");
+  if(a==="reject"){const why=prompt("Reason for rejection (the creator will see it):","");if(why===null)return;return upd(id,{status:"rejected",reject_reason:why.trim()||"Not approved by Stezeo.",is_featured:false,reviewed_by:me.id,reviewed_at:now},"Rejected.")}
+  if(a==="unpublish")return upd(id,{status:"unpublished",is_featured:false,reviewed_by:me.id,reviewed_at:now},"Unpublished. Hidden from Latario Market.");
+  if(a==="feature")return upd(id,{is_featured:!p.is_featured},p.is_featured?"Removed from featured.":"Featured.");
+  if(a==="edit")return edit(p);
+  if(a==="delete"){if(!confirm("Delete this project and its files permanently?"))return;
+   const r=await db.from("latario_projects").delete().eq("id",id);if(r.error)return toast("Error: "+r.error.message);
+   const f=[p.video_path,p.thumbnail_path,...(p.image_paths||[])].filter(x=>x&&!isUrl(x));if(f.length)db.storage.from(BUCKET).remove(f);toast("Deleted.");await load()}
+ }
+ function edit(p){
+  editing=p||null;const imgs=(p&&p.image_paths)||[];
+  const users=Object.values(emails).sort((x,y)=>String(x.full_name||x.email).localeCompare(String(y.full_name||y.email)));
+  $("lmBox").innerHTML=`<h2 style="margin-bottom:6px">${p?"Edit project":"Add a project"}</h2>
+  <label>Title</label><input id="lmT" maxlength="90" value="${esc(p?p.title:"")}">
+  <label>Category</label><select id="lmC">${CATS.map(c=>`<option ${p&&c===p.category?"selected":""}>${esc(c)}</option>`).join("")}</select>
+  <label>Price (USD)</label><input id="lmP" type="number" min="0" value="${esc(p&&p.price!=null?p.price:"")}">
+  <label>Creator (owner of the project)</label><select id="lmO">${users.map(u=>`<option value="${esc(u.id)}" ${(p?p.creator_id:me.id)===u.id?"selected":""}>${esc(u.full_name||"User")} — ${esc(u.email||"")}</option>`).join("")}</select>
+  <label>Description</label><textarea id="lmD">${esc(p?p.description||"":"")}</textarea>
+  <label>Features (one per line)</label><textarea id="lmF">${esc(p?(p.features||[]).join("\n"):"")}</textarea>
+  <label>Included files (one per line)</label><textarea id="lmI">${esc(p?(p.included_files||[]).join("\n"):"")}</textarea>
+  <label>Status</label><select id="lmS">${["pending","approved","rejected","unpublished"].map(s=>`<option value="${s}" ${(p?p.status:"approved")===s?"selected":""}>${ST[s][0]}</option>`).join("")}</select>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lmFt" ${p&&p.is_featured?"checked":""}> Featured project</label>
+  <label>Demo video ${p&&p.video_path?"(current one is kept unless you choose a new file)":""} — MP4, WebM or MOV, max 50 MB</label><input id="lmV" type="file" accept="video/mp4,video/webm,video/quicktime">
+  ${p&&p.video_path?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lmVr"> Remove current video</label>':""}
+  ${imgs.length?`<label>Current images (tick to remove)</label><div class="lmgth">${imgs.map((i,k)=>`<label style="margin:0;position:relative"><img src="${esc(pub(i))}" style="width:78px;height:52px;object-fit:cover;border-radius:8px;display:block"><input type="checkbox" class="lmrm" value="${k}" style="position:absolute;top:4px;left:4px"></label>`).join("")}</div>`:""}
+  <label>Add images (PNG, JPG, WEBP, max 5 MB each)</label><input id="lmIm" type="file" multiple accept="image/png,image/jpeg,image/webp">
+  <label>Cover image (optional)</label><input id="lmTh" type="file" accept="image/png,image/jpeg,image/webp">
+  <p class="lmmut" id="lmMsg" style="margin-top:10px;min-height:1.3em"></p>
+  <div style="display:flex;gap:10px;margin-top:10px"><button class="lmb g" data-lesave="1">${p?"Save":"Add project"}</button><button class="lmb" data-lx="1">Cancel</button></div>`;
+  $("lmModal").classList.add("on");
+ }
+ async function saveForm(){
+  if(busy)return;const say=t=>$("lmMsg").textContent=t;const p=editing;
+  const title=$("lmT").value.trim(),price=Number($("lmP").value),v=$("lmV").files[0],th=$("lmTh").files[0],ims=[...$("lmIm").files];
+  if(title.length<3)return say("Write the title.");if($("lmP").value===""||!(price>=0))return say("Enter the price.");
+  if(v&&(!/^video\/(mp4|webm|quicktime)$/.test(v.type)||v.size>50*1048576))return say("Video must be MP4, WebM or MOV, max 50 MB.");
+  for(const f of ims.concat(th?[th]:[]))if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>5*1048576)return say("Images must be PNG, JPG or WEBP, max 5 MB each.");
+  busy=true;say("Saving… please wait.");const up=[],rm=[];
+  const put=async f=>{const path=me.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,7)+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const r=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type,upsert:false});if(r.error)throw new Error(r.error.message);up.push(path);return path};
+  try{
+   const st=$("lmS").value;
+   const row={title,category:$("lmC").value,price,description:$("lmD").value.trim(),features:lines($("lmF").value),included_files:lines($("lmI").value),status:st,is_featured:$("lmFt").checked&&st==="approved",creator_id:$("lmO").value,updated_at:new Date().toISOString()};
+   if(st==="approved"&&(!p||p.status!=="approved")){row.reviewed_by=me.id;row.reviewed_at=new Date().toISOString();row.reject_reason=null}
+   let vp=p?p.video_path:null,keep=p?(p.image_paths||[]).slice():[],tp=p?p.thumbnail_path:null;
+   if(p&&$("lmVr")&&$("lmVr").checked){if(vp)rm.push(vp);vp=null}
+   if(v){if(vp)rm.push(vp);vp=await put(v)}
+   const del=new Set([...document.querySelectorAll(".lmrm:checked")].map(x=>+x.value));
+   keep=keep.filter((x,k)=>{if(del.has(k)){rm.push(x);return false}return true});
+   for(const f of ims)keep.push(await put(f));
+   if(th){if(tp)rm.push(tp);tp=await put(th)}
+   if(!vp&&!keep.length&&!tp)throw new Error("Add a demo video or at least one image.");
+   Object.assign(row,{video_path:vp,image_paths:keep,thumbnail_path:tp});
+   const r=p?await db.from("latario_projects").update(row).eq("id",p.id):await db.from("latario_projects").insert(row);
+   if(r.error)throw new Error(r.error.message);
+   const rr=rm.filter(x=>x&&!isUrl(x));if(rr.length)db.storage.from(BUCKET).remove(rr);
+   $("lmModal").classList.remove("on");toast(p?"Saved.":"Project added.");await load();
+  }catch(err){if(up.length)await db.storage.from(BUCKET).remove(up);say(err.message)}
+  finally{busy=false}
+ }
+ document.addEventListener("click",async e=>{const E=s=>e.target.closest(s);let x;
+  if(E('.nav[data-page="lmarket"]')){const t=$("pageTitle");if(t)t.textContent="Latario Market";return load()}
+  if(!E("#lmarket,#lmModal"))return;
+  if(x=E("[data-lt]")){tab=x.dataset.lt;return draw()}
+  if(x=E("[data-lg]")){const [id,i]=x.dataset.lg.split("|");return stage(id,+i)}
+  if(x=E("[data-lact]"))return act(x.dataset.lact,x.dataset.id);
+  if(x=E("[data-lver]")){const [id,v]=x.dataset.lver.split("|");const r=await db.from("latario_creators").upsert({user_id:id,verified:v==="1",updated_at:new Date().toISOString()});if(r.error)return toast("Error: "+r.error.message);toast(v==="1"?"Creator verified.":"Verified removed.");return load()}
+  if(E("[data-lesave]"))return saveForm();
+  if(E("[data-lx]")||e.target===$("lmModal"))$("lmModal").classList.remove("on");
+  if(E("#lmAdd"))return edit(null);
+  if(E("#lmRf"))return load();
+ });
+ document.addEventListener("change",async e=>{const t=e.target;
+  if(t.dataset&&t.dataset.lpst){const r=await db.from("latario_purchases").update({status:t.value}).eq("id",t.dataset.lpst);toast(r.error?"Error: "+r.error.message:"Purchase status updated.");load()}
+  if(t.dataset&&t.dataset.last){const r=await db.from("latario_ad_requests").update({status:t.value}).eq("id",t.dataset.last);toast(r.error?"Error: "+r.error.message:"Ad request updated.");load()}
+ });
+ /* show the "new" badge on the menu as soon as the admin dashboard is ready */
+ const t0=setInterval(async()=>{const d=$("dashboard");if(d&&d.style.display==="block"){clearInterval(t0);await load()}},800);
+})();
+</script>
+
 </body>
 </html>o
