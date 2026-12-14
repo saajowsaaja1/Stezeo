@@ -32,7 +32,7 @@ button.g{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line
  <div class="lock"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
  <form id="f1" autocomplete="on">
   <h1>Private access</h1><p class="s">Authorized administrators only.</p>
-  <label for="ph">Phone number</label><input id="ph" type="tel" inputmode="tel" autocomplete="username" placeholder="With country code" required>
+  <label for="em">Admin email</label><input id="em" type="email" inputmode="email" autocomplete="username" required>
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
   <button id="b1">Continue</button>
  </form>
@@ -54,22 +54,22 @@ async function reset(){try{await db.auth.signOut()}catch(e){}factorId=null;$("f2
 $("back").onclick=()=>{say("");reset()};
 $("f1").onsubmit=async e=>{e.preventDefault();say("");const b=$("b1");b.disabled=true;
  try{
-  const r=await db.functions.invoke("admin-login",{body:{phone:$("ph").value,password:$("pw").value}});
-  let d=r.data;
-  if(r.error){try{d=await r.error.context.json()}catch(_){}throw new Error((d&&d.error)||"Login failed. Try again.")}
-  if(!d||d.error)throw new Error((d&&d.error)||"Invalid login details.");
-  const s=await db.auth.setSession({access_token:d.access_token,refresh_token:d.refresh_token});
-  if(s.error)throw new Error("Login failed. Try again.");
-  $("ph").value="";$("pw").value="";
-  if(d.has_mfa){
-   const fl=await db.auth.mfa.listFactors();const f=(fl.data&&fl.data.totp||[]).find(x=>x.status==="verified");
-   if(!f)throw new Error("Two-step verification could not be loaded.");
-   factorId=f.id;$("enr").classList.add("hide");
-  }else if(d.enroll_allowed){
+  const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  if(r.error)throw new Error("Invalid login details.");
+  /* only accounts on the private admin list may continue */
+  const ok=await db.rpc("is_admin_account");
+  if(ok.error||!ok.data)throw new Error("Invalid login details.");
+  $("em").value="";$("pw").value="";
+  const fl=await db.auth.mfa.listFactors();
+  if(fl.error)throw new Error("Two-step verification could not be loaded.");
+  const f=(fl.data.totp||[]).find(x=>x.status==="verified");
+  if(f){factorId=f.id;$("enr").classList.add("hide")}
+  else{
+   for(const u of (fl.data.all||[]).filter(x=>x.status!=="verified"))await db.auth.mfa.unenroll({factorId:u.id});
    const en=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Stezeo admin "+Date.now()});
    if(en.error)throw new Error("Could not start two-step setup.");
    factorId=en.data.id;$("qr").src=en.data.totp.qr_code;$("sec").textContent=en.data.totp.secret;$("enr").classList.remove("hide");
-  }else throw new Error("Two-step verification is not ready. Contact the site owner.");
+  }
   $("f1").classList.add("hide");$("f2").classList.remove("hide");$("code").focus();
  }catch(err){say(err.message);await reset();$("f1").classList.remove("hide")}
  finally{b.disabled=false}
