@@ -159,6 +159,29 @@ const T=x=>x?new Date(x).getTime():null;
 const fmt=x=>x?new Date(x).toLocaleString(undefined,{year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):null;
 const fee=x=>Number(x&&x.entry_price)||(TIERS[x&&x.tier]||{}).p||0;
 const label=x=>x&&x.name?x.name+" Latario":"";
+/* AI review: capture ~6 frames in the browser, upload them, then ask the AI to review. Never blocks or breaks the upload. */
+async function stzAiReview(file,uid,compId,vn){
+ try{
+  const url=URL.createObjectURL(file),v=document.createElement("video");v.muted=true;v.preload="auto";v.playsInline=true;v.src=url;
+  await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error("video"));setTimeout(()=>no(new Error("timeout")),20000)});
+  const d=v.duration&&isFinite(v.duration)?v.duration:0;if(!d){URL.revokeObjectURL(url);return}
+  const w=640,h=Math.max(2,Math.round(w*(v.videoHeight||360)/(v.videoWidth||640))),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");
+  const N=6,times=[],base=uid+"/"+compId+"/"+vn+"/";
+  for(let i=0;i<N;i++){
+   const t=Math.min(d-.05,Math.max(.05,d*(i+.5)/N));
+   await new Promise(ok=>{v.onseeked=ok;v.currentTime=t;setTimeout(ok,6000)});
+   x.drawImage(v,0,0,w,h);
+   const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.72));if(!b)continue;
+   const up=await db.storage.from("ai-review-frames").upload(base+"f"+(i+1)+".jpg",b,{contentType:"image/jpeg",upsert:true});
+   if(!up.error)times.push(Math.round(t*10)/10);
+  }
+  URL.revokeObjectURL(url);
+  if(!times.length)return;
+  await db.storage.from("ai-review-frames").upload(base+"meta.json",new Blob([JSON.stringify({duration:Math.round(d),times,width:w,height:h})],{type:"application/json"}),{contentType:"application/json",upsert:true});
+  await db.functions.invoke("ai-review",{body:{skill_competition_id:String(compId),video_no:vn}});
+ }catch(e){console.warn("AI review skipped",e)}
+}
+
 const cap=x=>Number(x&&x.max_participants)||RANKS;
 const av=(ph,n,sz)=>`<div class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz/2.4)}px">${esc((n||"?")[0]).toUpperCase()}${url(ph)?`<img src="${esc(ph)}" alt="" onerror="this.remove()">`:""}</div>`;
 const cmp=id=>items.find(x=>String(x.id)===String(id))||{};
@@ -339,6 +362,7 @@ $("uGo").onclick=async()=>{
   await xhrUpload(path,f,s.data.session.access_token,p=>{m.textContent="Uploading video… "+Math.round(p*100)+"%"});uploaded=true;
   const r=await db.from("competition_submissions").upsert({skill_competition_id:it.id,student_id:user.id,video_no:vn,video_path:path,status:"submitted",submitted_at:new Date().toISOString()},{onConflict:"skill_competition_id,student_id,video_no"});
   if(r.error)throw r.error;
+  stzAiReview(f,user.id,it.id,vn);
   $("upM").classList.add("hide");skill=it.id;page=0;term="";$("q").value="";
   $("gMsg").textContent="Registered! Your name and profile now appear in "+label(it)+" · Pending Scoring.";
   const ct=await db.rpc("get_competition_participant_count",{p_skill_competition_id:it.id});if(!ct.error)it.count=Number(ct.data||0);
