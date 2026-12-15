@@ -32,7 +32,7 @@ $("f").onsubmit=async e=>{e.preventDefault();say("");$("b").disabled=true;
   }
   const c=await db.rpc("claim_admin",{p_code:$("cd").value});
   await db.auth.signOut();
-  if(c.error||!c.data)throw new Error("Setup code is wrong or expired.");
+  if(c.error)throw new Error("Setup error: "+c.error.message);if(!c.data)throw new Error("Setup code is wrong or expired.");
   $("cd").value="";$("pw").value="";
   say("Admin created. Now open admin-login.html and sign in.",true);
  }catch(err){say(err.message)}finally{$("b").disabled=false}
