@@ -33,6 +33,7 @@ button:disabled{opacity:.5;cursor:default}
   <button id="b">Open dashboard</button>
  </form>
  <div class="msg" id="msg" role="alert"></div>
+<p style="text-align:center;opacity:.45;font-size:.7rem;margin-top:10px">page v4</p>
 </main>
 <script>
 const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b",{auth:{persistSession:true,autoRefreshToken:true}});
@@ -41,10 +42,10 @@ const say=(t,ok)=>{$("msg").textContent=t||"";$("msg").className="msg"+(ok?" ok"
 $("f").onsubmit=async e=>{e.preventDefault();say("");const b=$("b");b.disabled=true;
  try{
   const r=await db.auth.signInWithPassword({email:$("em").value.trim().toLowerCase(),password:$("pw").value});
-  if(r.error)throw new Error("Invalid login details.");
+  if(r.error)throw new Error("Wrong email or password. ["+r.error.message+"]");
   const ok=await db.rpc("verify_admin_code",{p_code:$("cd").value.trim()});
   if(ok.error){await db.auth.signOut();throw new Error("Server setup missing: "+ok.error.message+" (run admin_code.sql)")}
-  if(!ok.data){await db.auth.signOut();throw new Error("Invalid login details.")}
+  if(!ok.data){await db.auth.signOut();throw new Error("Wrong access code, or the account is locked for 15 minutes.")}
   const a=await db.rpc("is_admin");
   if(a.error||!a.data){await db.auth.signOut();throw new Error("This account is not authorized.")}
   $("pw").value="";$("cd").value="";
