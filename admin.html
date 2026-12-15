@@ -77,6 +77,28 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 #aiBox video{width:100%;max-height:340px;border-radius:12px;background:#000}
 #aiBox .x{float:right;padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:700}
 </style>
+<style id="chat-style">
+#aichat .cw{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:620px;background:#131626}
+#aichat .cm{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line)}
+#aichat .chd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+#aichat .cav{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;background:linear-gradient(135deg,#ff5f6d,#7c3aed)}
+#aichat .cst{font-size:.75rem;color:#34d399}
+#aichat .cmsgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 290px);min-height:380px}
+#aichat .mr{display:flex;flex-direction:column;max-width:82%}#aichat .mr.me{align-self:flex-end;align-items:flex-end}
+#aichat .bb{padding:12px 16px;border-radius:16px;white-space:pre-wrap;word-break:break-word;color:#fff;font-size:.92rem;line-height:1.5}
+#aichat .ai .bb{background:linear-gradient(135deg,#ff6a4d,#ff4f81);border-top-left-radius:4px}
+#aichat .me .bb{background:linear-gradient(135deg,#ec4899,#7c3aed);border-top-right-radius:4px}
+#aichat .tm{font-size:.68rem;color:var(--muted);margin-top:4px}
+#aichat .cin{display:flex;gap:10px;align-items:flex-end;padding:12px 16px;border-top:1px solid var(--line);background:#0f1220}
+#aichat .cin textarea{flex:1;resize:none;max-height:120px;background:transparent;border:0;color:#fff;outline:none;padding:10px 4px}
+#aichat .cin button{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#7c3aed);color:#fff;font-size:1.1rem}#aichat .cin button:disabled{opacity:.5}
+#aichat .cside{padding:18px;overflow-y:auto;max-height:calc(100vh - 220px)}#aichat .cside h4{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:#a78bfa}
+#aichat .act{padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:10px;font-size:.84rem}
+#aichat .act .row{display:flex;gap:8px;margin-top:10px}
+#aichat .cq button{display:block;width:100%;text-align:left;margin-bottom:8px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);color:#e9e3ff;border:1px solid var(--line);font-size:.82rem}
+#aichat .dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#fff;animation:cdot 1s infinite}#aichat .dots i:nth-child(2){animation-delay:.2s}#aichat .dots i:nth-child(3){animation-delay:.4s}@keyframes cdot{50%{opacity:.2}}
+@media(max-width:900px){#aichat .cw{grid-template-columns:1fr}#aichat .cm{border-right:0}#aichat .cside{border-top:1px solid var(--line);max-height:none}#aichat .cmsgs{max-height:60vh}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -92,7 +114,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  <button class="nav" data-page="courses"><span class="ic">▤</span>Trainings</button>
  <button class="nav" data-page="competition"><span class="ic">♛</span>Stezeo Latario</button>
  <button class="nav" data-page="lmarket"><span class="ic">▣</span>Latario Market</button>
- <button class="nav" data-page="aimon"><span class="ic">✦</span>AI Monitoring</button>
+ <button class="nav" data-page="aimon"><span class="ic">✦</span>Video Ratings (AI)</button>
+ <button class="nav" data-page="aichat"><span class="ic">✉</span>AI Assistant</button>
  <button class="nav" data-page="payments"><span class="ic">＄</span>Payments & access</button>
  <button class="nav" data-page="notifications"><span class="ic">♧</span>Notifications</button>
  <div class="navlabel">Website pages</div>
@@ -137,6 +160,12 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
    <div class="aitools"><div class="aitabs" id="aiTabs"></div><select id="aiSkill" class="field"></select><input id="aiQ" class="field" placeholder="Search contestant or skill"></div>
    <div id="aiGrid" class="aigrid"></div></div></section>
   <div id="aiModal"><div id="aiBox"></div></div>
+  <section class="page" id="aichat"><div class="panel" style="padding:0;overflow:hidden"><div class="cw">
+   <div class="cm"><div class="chd"><div class="cav">✦</div><div><b>Stezeo AI Assistant</b><div class="cst">● Online · private to the administrator</div></div><button class="btn ghost sm" id="cRf" style="margin-left:auto">Refresh</button></div>
+    <div class="cmsgs" id="cMsgs"></div>
+    <div class="cin"><textarea id="cText" rows="1" placeholder="Ask the AI… e.g. “Show the 5 lowest scores in Web Design”"></textarea><button id="cSend" aria-label="Send">➤</button></div></div>
+   <aside class="cside"><h4>Proposed changes</h4><div class="muted" style="font-size:.8rem;margin-bottom:10px">The AI only proposes. Nothing changes until you press Confirm.</div><div id="cActs"></div><h4 style="margin-top:18px">Try asking</h4><div class="cq" id="cQs"></div></aside>
+  </div></div></section>
   <section class="page" id="payments"><div class="panel"><div class="panelhead"><div><h3>Payments</h3><div class="muted">Recent payment records</div></div></div><div class="tablewrap"><table><thead><tr><th>Payment</th><th>User</th><th>Amount</th><th>Status</th></tr></thead><tbody id="paymentsBody"></tbody></table></div></div><div class="panel"><div class="panelhead"><div><h3>Test access (no payment)</h3><div class="muted">Test unlocks only. No payment is created. Give, remove or restore a user's access to a training.</div></div><button class="btn ghost sm" id="reloadAccess">Refresh</button></div>
 <div class="actions" style="margin-bottom:14px"><select class="field" id="gUser" style="max-width:240px"></select><select class="field" id="gCourse" style="max-width:260px"></select><select class="field" id="gScope" style="max-width:200px"><option value="course">Individual course</option><option value="level:1">Full Level 1</option><option value="level:2">Full Level 2</option><option value="level:3">Full Level 3</option><option value="all">All levels</option></select><button class="btn sm gold" id="gGo">Give test access</button></div>
 <div class="muted" style="margin-bottom:10px">Full Level and All levels apply to the trainer of the selected training.</div>
@@ -472,7 +501,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   draw();badge();
  }
  const cnt=s=>rows.filter(x=>x.status===s).length;
- function badge(){const b=document.querySelector('.nav[data-page="aimon"]');if(b)b.lastChild.textContent="AI Monitoring"+(cnt("failed")?" ("+cnt("failed")+" failed)":"")}
+ function badge(){const b=document.querySelector('.nav[data-page="aimon"]');if(b)b.lastChild.textContent="Video Ratings (AI)"+(cnt("failed")?" ("+cnt("failed")+" failed)":"")}
  function draw(){
   const done=rows.filter(x=>x.status==="completed"),avg=done.length?Math.round(done.reduce((a,x)=>a+x.points,0)/done.length):0;
   $("aiStats").innerHTML=[["Reviews",rows.length],["Completed",done.length],["Average points",avg],["Reviewing",cnt("reviewing")],["Failed",cnt("failed")],["Sent to contestants",rows.filter(x=>x.notified).length]].map(([l,n])=>`<div class="ais"><b>${n}</b><small>${l}</small></div>`).join("");
@@ -519,6 +548,60 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  document.addEventListener("input",e=>{if(e.target.id==="aiQ"){q=e.target.value.trim().toLowerCase();draw()}});
  document.addEventListener("change",e=>{if(e.target.id==="aiSkill"){skill=e.target.value;draw()}});
  const t0=setInterval(()=>{const d=$("dashboard");if(d&&d.style.display==="block"){clearInterval(t0);load()}},900);
+})();
+</script>
+
+<script>
+(()=>{
+ const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b",{auth:{persistSession:true,autoRefreshToken:true}});
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const toast=t=>{const e=$("toast");if(e){e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4000)}};
+ const tm=d=>new Date(d||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ let busy=false,loaded=false;
+ const Q=["Give me an overview of the platform","Show the 5 lowest scores","Show failed AI reviews","Find a contestant by name"];
+ $("cQs").innerHTML=Q.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join("");
+ const bub=(role,text,t)=>`<div class="mr ${role==="admin"?"me":"ai"}"><div class="bb">${esc(text)}</div><div class="tm">${role==="admin"?"You":"Stezeo AI"} · ${tm(t)}</div></div>`;
+ const box=()=>$("cMsgs"),down=()=>{box().scrollTop=box().scrollHeight};
+ async function load(){
+  const m=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:false}).limit(40);
+  if(m.error){box().innerHTML=`<div class="notice">The AI assistant is not set up yet. Run <b>admin_chat.sql</b> in Supabase and deploy the <b>admin-chat</b> function.<br><small>${esc(m.error.message)}</small></div>`;return}
+  const rows=(m.data||[]).reverse();
+  box().innerHTML=rows.length?rows.map(r=>bub(r.role,r.content,r.created_at)).join(""):bub("assistant","Hello! I can show platform numbers, find contestants, read AI video reviews, and prepare score changes or messages for you to confirm. What would you like to do?");
+  loaded=true;down();await acts();
+ }
+ async function acts(){
+  const a=await db.from("admin_actions").select("id,kind,summary,created_at").eq("status","pending").order("created_at",{ascending:false}).limit(20);
+  const l=a.data||[];
+  $("cActs").innerHTML=l.length?l.map(x=>`<div class="act"><b>${x.kind==="adjust_score"?"Score change":"Message"}</b><div style="margin-top:4px">${esc(x.summary)}</div><div class="row"><button class="btn gold sm" data-ok="${esc(x.id)}">Confirm</button><button class="btn ghost sm" data-no="${esc(x.id)}">Cancel</button></div></div>`).join(""):'<div class="muted" style="font-size:.82rem">Nothing waiting.</div>';
+ }
+ async function send(text){
+  text=(text||"").trim();if(!text||busy)return;busy=true;$("cSend").disabled=true;$("cText").value="";
+  if(!loaded)box().innerHTML="";
+  box().insertAdjacentHTML("beforeend",bub("admin",text));
+  box().insertAdjacentHTML("beforeend",'<div class="mr ai" id="cTyp"><div class="bb"><span class="dots"><i></i><i></i><i></i></span></div></div>');down();
+  const r=await db.functions.invoke("admin-chat",{body:{message:text}});
+  const t=$("cTyp");if(t)t.remove();
+  let reply=r.data&&r.data.reply;
+  if(r.error||!reply){let m="Could not reach the AI.";try{m=(await r.error.context.json()).error||m}catch(e){}reply="⚠ "+m}
+  box().insertAdjacentHTML("beforeend",bub("assistant",reply));down();loaded=true;await acts();
+  busy=false;$("cSend").disabled=false;$("cText").focus();
+ }
+ async function decide(id,ok){
+  const r=ok?await db.rpc("admin_apply_action",{p_action:id}):await db.rpc("admin_cancel_action",{p_action:id});
+  if(r.error)toast("Could not "+(ok?"apply":"cancel")+": "+r.error.message);else toast(ok?"Done. The contestant was notified.":"Cancelled.");
+  await acts();
+  if(ok&&window.dispatchEvent)window.dispatchEvent(new Event("stezeo-ai-changed"));
+ }
+ document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
+  if(E('.nav[data-page="aichat"]')){const t=$("pageTitle");if(t)t.textContent="AI Assistant";load();return}
+  if(E("#cSend"))return send($("cText").value);
+  if(E("#cRf"))return load();
+  if(x=E("[data-q]"))return send(x.dataset.q);
+  if(x=E("[data-ok]"))return decide(x.dataset.ok,true);
+  if(x=E("[data-no]"))return decide(x.dataset.no,false);
+ });
+ document.addEventListener("keydown",e=>{if(e.target.id==="cText"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("cText").value)}});
 })();
 </script>
 
