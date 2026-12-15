@@ -1,40 +1,119 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive"><title>Stezeo — Admin setup</title>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Stezeo — Private access</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;margin:0}body{min-height:100vh;display:grid;place-items:center;padding:20px;font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:#090817}
-.box{width:100%;max-width:410px;padding:28px;border-radius:24px;background:#19142e;border:1px solid #ffffff24}
-h1{font-size:1.4rem;margin-bottom:4px}p.s{color:#aaa3c4;font-size:.88rem;margin-bottom:10px}
+:root{--bg:#090817;--panel:rgba(25,20,48,.82);--purple:#a78bfa;--gold:#facc15;--red:#fb7185;--green:#34d399;--muted:#aaa3c4;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-items:center;padding:20px;font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:radial-gradient(ellipse at 15% 5%,#592b80 0,transparent 35%),radial-gradient(ellipse at 90% 85%,#7d293f66 0,transparent 32%),var(--bg)}
+.box{width:100%;max-width:410px;padding:28px;border-radius:24px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(22px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.lock{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,#a78bfa,#fb7185);margin-bottom:16px}
+.lock svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:1.45rem;margin-bottom:4px}p.s{color:var(--muted);font-size:.88rem;margin-bottom:18px}
 label{display:block;font-size:.8rem;font-weight:700;margin:14px 0 5px}
-input{width:100%;background:#ffffff14;border:1px solid #ffffff24;color:#fff;border-radius:13px;padding:13px;font:inherit;outline:0}
-button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:13px;font:inherit;font-weight:800;color:#1b1204;background:linear-gradient(135deg,#facc15,#fb923c)}
-button:disabled{opacity:.5}.msg{min-height:1.4em;margin-top:14px;font-size:.88rem;color:#fb7185}.msg.ok{color:#34d399}
-</style></head><body>
-<form class="box" id="f" autocomplete="off">
- <h1>Create private admin</h1><p class="s">One-time setup. Needs your secret setup code.</p>
- <label for="em">New admin email</label><input id="em" type="email" required>
- <label for="pw">Password (at least 10 characters)</label><input id="pw" type="password" minlength="10" required autocomplete="new-password">
- <label for="cd">Setup code</label><input id="cd" type="password" required>
- <button id="b">Create admin</button><div class="msg" id="msg" role="alert"></div>
-</form>
+input{width:100%;background:rgba(255,255,255,.08);border:1px solid var(--line);color:#fff;border-radius:13px;padding:13px;font:inherit;outline:0}
+input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(167,139,250,.25)}
+#code{letter-spacing:.4em;text-align:center;font-size:1.4rem;font-weight:700}
+button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:13px;font:inherit;font-weight:800;color:#1b1204;background:linear-gradient(135deg,#facc15,#fb923c);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button.g{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line);font-weight:600;margin-top:10px}
+.msg{min-height:1.4em;margin-top:14px;font-size:.88rem;color:var(--red)}.msg.ok{color:var(--green)}
+.qr{background:#fff;border-radius:14px;padding:10px;width:200px;height:200px;margin:12px auto;display:block}
+.secret{font:600 .85rem ui-monospace,monospace;word-break:break-all;text-align:center;color:var(--gold);user-select:all}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main class="box">
+ <div class="lock"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
+ <form id="f1" autocomplete="on">
+  <h1>Private access</h1><p class="s">Authorized administrators only.</p>
+  <label for="em">Admin email</label><input id="em" type="email" inputmode="email" autocomplete="username" required>
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+  <button id="b1">Continue</button>
+ </form>
+ <form id="f2" class="hide" autocomplete="off">
+  <h1>Verification</h1><p class="s" id="s2">Enter the 6-digit code from your authenticator app.</p>
+  <div id="enr" class="hide"><img id="qr" class="qr" alt="Scan with your authenticator app"><div class="secret" id="sec"></div><p class="s" style="margin-top:8px;text-align:center">First time only: scan the code, then enter the 6 digits it shows.</p></div>
+  <label for="code">Authenticator code</label><input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+  <button id="b2">Verify and open dashboard</button>
+  <button type="button" class="g" id="back">Cancel</button>
+ </form>
+ <form id="f3" class="hide" autocomplete="off">
+  <h1>Create admin</h1><p class="s">One-time setup. Needs your secret setup code.</p>
+  <label for="em3">Admin email</label><input id="em3" type="email" inputmode="email" required>
+  <label for="pw3">Password (at least 10 characters)</label><input id="pw3" type="password" minlength="10" autocomplete="new-password" required>
+  <label for="cd3">Setup code</label><input id="cd3" type="password" autocomplete="off" required>
+  <button id="b3">Create admin</button>
+  <button type="button" class="g" id="back3">Back to login</button>
+ </form>
+ <div class="msg" id="msg" role="alert"></div>
+ <p class="s" id="first" style="margin-top:12px;text-align:center">First time? <a href="#" id="go3" style="color:#facc15">Create admin</a></p>
+</main>
 <script>
-const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b",{auth:{persistSession:false}});
-const $=id=>document.getElementById(id),say=(t,ok)=>{$("msg").textContent=t||"";$("msg").className="msg"+(ok?" ok":"")};
-$("f").onsubmit=async e=>{e.preventDefault();say("");$("b").disabled=true;
+const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b",{auth:{persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id);
+const say=(t,ok)=>{$("msg").textContent=t||"";$("msg").className="msg"+(ok?" ok":"")};
+let factorId=null;
+async function reset(){try{await db.auth.signOut()}catch(e){}factorId=null;$("f2").classList.add("hide");$("f1").classList.remove("hide");$("pw").value="";$("code").value=""}
+$("back").onclick=()=>{say("");reset()};
+$("f1").onsubmit=async e=>{e.preventDefault();say("");const b=$("b1");b.disabled=true;
  try{
-  const email=$("em").value.trim(),password=$("pw").value;
+  const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  if(r.error)throw new Error("Invalid login details.");
+  /* only accounts on the private admin list may continue */
+  const ok=await db.rpc("is_admin_account");
+  if(ok.error||!ok.data)throw new Error("Invalid login details.");
+  $("em").value="";$("pw").value="";
+  const fl=await db.auth.mfa.listFactors();
+  if(fl.error)throw new Error("Two-step verification could not be loaded.");
+  const f=(fl.data.totp||[]).find(x=>x.status==="verified");
+  if(f){factorId=f.id;$("enr").classList.add("hide")}
+  else{
+   for(const u of (fl.data.all||[]).filter(x=>x.status!=="verified"))await db.auth.mfa.unenroll({factorId:u.id});
+   const en=await db.auth.mfa.enroll({factorType:"totp",friendlyName:"Stezeo admin "+Date.now()});
+   if(en.error)throw new Error("Could not start two-step setup.");
+   factorId=en.data.id;$("qr").src=en.data.totp.qr_code;$("sec").textContent=en.data.totp.secret;$("enr").classList.remove("hide");
+  }
+  $("f1").classList.add("hide");$("f2").classList.remove("hide");$("code").focus();
+ }catch(err){say(err.message);await reset();$("f1").classList.remove("hide")}
+ finally{b.disabled=false}
+};
+$("f2").onsubmit=async e=>{e.preventDefault();say("");const b=$("b2");b.disabled=true;
+ try{
+  const ch=await db.auth.mfa.challenge({factorId});if(ch.error)throw new Error("Could not start verification.");
+  const v=await db.auth.mfa.verify({factorId,challengeId:ch.data.id,code:$("code").value.trim()});
+  if(v.error)throw new Error("That code is not correct. Try again.");
+  const a=await db.rpc("is_admin");
+  if(a.error||!a.data){await reset();throw new Error("This account is not authorized.")}
+  say("Verified. Opening dashboard…",true);location.replace("admin.html");
+ }catch(err){say(err.message);$("code").value="";$("code").focus()}
+ finally{b.disabled=false}
+};
+
+const show=v=>{["f1","f2","f3"].forEach(i=>$(i).classList.toggle("hide",i!==v));$("first").classList.toggle("hide",v!=="f1")};
+$("go3").onclick=e=>{e.preventDefault();say("");show("f3")};
+$("back3").onclick=()=>{say("");show("f1")};
+$("f3").onsubmit=async e=>{e.preventDefault();say("");const b=$("b3");b.disabled=true;
+ try{
+  const email=$("em3").value.trim(),password=$("pw3").value;
   let r=await db.auth.signInWithPassword({email,password});
   if(r.error){
-   const s=await db.auth.signUp({email,password});
-   if(s.error)throw new Error(s.error.message);
-   if(!s.data.session){say("Check your email and confirm it, then come back and press the button again.",true);return}
+   const su=await db.auth.signUp({email,password});
+   if(su.error)throw new Error(su.error.message);
+   if(!su.data.session){say("Check your email and confirm it, then come back and press the button again.",true);return}
   }
-  const c=await db.rpc("claim_admin",{p_code:$("cd").value});
-  await db.auth.signOut();
-  if(c.error)throw new Error("Setup error: "+c.error.message);if(!c.data)throw new Error("Setup code is wrong or expired.");
-  $("cd").value="";$("pw").value="";
-  say("Admin created. Now open admin-login.html and sign in.",true);
- }catch(err){say(err.message)}finally{$("b").disabled=false}
+  const c=await db.rpc("claim_admin",{p_code:$("cd3").value});
+  try{await db.auth.signOut()}catch(_){}
+  if(c.error)throw new Error("Setup error: "+c.error.message);
+  if(!c.data)throw new Error("Setup code is wrong or expired.");
+  $("cd3").value="";$("pw3").value="";$("em").value=email;show("f1");say("Admin created. Now sign in below.",true);
+ }catch(err){say(err.message)}finally{b.disabled=false}
 };
-</script></body></html>
+</script>
+</body>
+</html>
