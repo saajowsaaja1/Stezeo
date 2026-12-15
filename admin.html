@@ -101,6 +101,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  <a class="nav" href="trainer.html"><span class="ic">♟</span>Trainer page</a>
  <a class="nav" href="training.html"><span class="ic">▤</span>Training page</a>
  <a class="nav" href="stezeo-latario.html"><span class="ic">♛</span>Competition page</a>
+ <a class="nav" href="admin-latario.html"><span class="ic">▣</span>Latario Market review</a>
  <div class="sidefoot">✦ Stezeo Admin<br><span id="sideEmail">Checking admin session…</span></div>
 </aside>
 <div class="mobilecover" id="cover"></div>
@@ -161,13 +162,14 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   const {data:{session},error}=await db.auth.getSession();
   if(error||!session){$("gate").innerHTML='<h3>Admin session required</h3><p class="muted">Use the private admin login to open this page.</p><a class="btn" href="admin-login.html">Open admin login</a>';return}
   me=session.user;
-  const al=await db.auth.mfa.getAuthenticatorAssuranceLevel();
-  if(!al.data||al.data.currentLevel!=="aal2"){location.replace("admin-login.html");return}
-  const p=await db.from("profiles").select("id,full_name,role,created_at").eq("id",me.id).maybeSingle();
-  if(p.error||!p.data||String(p.data.role).toLowerCase()!=="admin"){
-   $("gate").innerHTML='<h3>Administrator access denied</h3><p class="muted">This signed-in account does not have the admin role in profiles.role.</p><button class="btn ghost" id="signout">Sign out</button>';
-   $("signout").onclick=async()=>{await db.auth.signOut();location.href="login.html"};return;
+  /* Admin = a row in admin_accounts (is_admin() in the database). Email + password only, no MFA loop. */
+  const ia=await db.rpc("is_admin");
+  if(ia.error||ia.data!==true){
+   $("gate").innerHTML='<h3>Administrator access denied</h3><p class="muted">This account is not the Stezeo administrator, so access is refused.</p><button class="btn ghost" id="signout">Sign out</button>';
+   $("signout").onclick=async()=>{await db.auth.signOut();location.href="admin-login.html"};return;
   }
+  const p={data:{full_name:""}};
+  try{const a=await db.from("admin_accounts").select("full_name").eq("user_id",me.id).maybeSingle();p.data.full_name=(a.data&&a.data.full_name)||""}catch(e){}
   $("sideEmail").textContent=me.email||p.data.full_name||"Administrator";$("avatar").textContent=(p.data.full_name||me.email||"S").charAt(0).toUpperCase();
   $("gate").style.display="none";$("dashboard").style.display="block";
   await loadAll();
