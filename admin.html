@@ -582,6 +582,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   const li=a=>(a||[]).length?`<ul>${a.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:"<span class='muted'>—</span>";
   $("aiBox").innerHTML=`<button class="x" data-ax>Close</button><h2>${esc(x.skill_name||"Video")} · Video #${esc(x.video_no)}</h2><div class="muted">${esc(nm(x.student_id))} · ${esc((users[x.student_id]||{}).email||"")} · ${esc(new Date(x.created_at).toLocaleString())}</div>
   <p style="margin-top:8px"><span class="aitag ${x.status==="completed"?"g":x.status==="failed"?"r":"y"}">${esc(x.status)}</span> ${x.status==="completed"?(x.notified?'<span class="aitag g">Sent to the contestant\'s Stezeo account</span>':'<span class="aitag y">Not sent yet</span>'):""} ${x.adjusted?'<span class="aitag y">Adjusted by admin</span>':""} ${x.model?`<span class="aitag">${esc(x.model)}</span>`:""}</p>
+  ${x.video_path?`<p><button class="btn red sm" data-adel="${esc(x.id)}">Delete this video</button></p>`:""}
   ${vid?`<h5>Submitted video</h5><video controls playsinline preload="metadata" src="${esc(vid)}"></video>`:""}
   ${urls.length?`<h5>Frames the AI looked at</h5><div class="frames">${urls.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`:""}
   ${x.status==="waiting"?`<h5>Status</h5><p>The AI has not reviewed this video yet.</p><button class="btn gold sm" data-aretry="${esc(x.id)}">Review now</button>`:""}
@@ -590,6 +591,19 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   <h5>Strengths</h5>${li(x.strengths)}<h5>Weaknesses</h5>${li(x.weaknesses)}<h5>Feedback sent to the contestant</h5><p style="white-space:pre-wrap">${esc(x.feedback)}</p><h5>Basis</h5><p class="muted">${esc(x.basis_note||"")}</p>`:""}`;
   $("aiModal").classList.add("on");
  }
+
+ async function del(id){
+  const x=rows.find(r=>r.id===id);if(!x)return;
+  const reason=prompt("Why are you deleting this video? The contestant will see this reason.");
+  if(!reason||reason.trim().length<5){toast("A reason (5+ characters) is required.");return}
+  if(!confirm("Delete "+(x.skill_name||"video")+" #"+x.video_no+" by "+nm(x.student_id)+"? This cannot be undone."))return;
+  const r=await db.rpc("admin_delete_submission",{p_comp:x.skill_competition_id,p_student:x.student_id,p_video_no:x.video_no,p_reason:reason.trim()});
+  if(r.error){toast("Could not delete: "+r.error.message+" (run admin_delete.sql)");return}
+  try{const path=r.data&&r.data.video_path||x.video_path;if(path)await db.storage.from("competition-videos").remove([path]);
+   const pre=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no;const l=await db.storage.from("ai-review-frames").list(pre);
+   if(l.data&&l.data.length)await db.storage.from("ai-review-frames").remove(l.data.map(f=>pre+"/"+f.name))}catch(e){console.warn(e)}
+  $("aiModal").classList.remove("on");toast("Video deleted and the contestant was notified.");await load();
+ }
  async function retry(id){const x=rows.find(r=>r.id===id);if(!x)return;$("aiModal").classList.remove("on");toast("Running AI review… this can take a minute.");
   try{await processOne(x);toast("AI review finished.")}catch(e){toast(e.message)}await load()}
  document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
@@ -597,6 +611,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   if(x=E("[data-at]")){tab=x.dataset.at;return draw()}
   if(x=E("[data-ar]"))return open(x.dataset.ar);
   if(x=E("[data-aretry]"))return retry(x.dataset.aretry);
+  if(x=E("[data-adel]"))return del(x.dataset.adel);
   if(E("#aiAuto")){auto=!auto;draw();if(auto)runQueue();else setBanner("");return}
   if(E("[data-ax]")||e.target===$("aiModal"))$("aiModal").classList.remove("on");
   if(E("#aiRf"))load();
