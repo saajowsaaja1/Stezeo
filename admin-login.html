@@ -32,7 +32,7 @@ button.g{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line
  <div class="lock"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
  <form id="f1" autocomplete="on">
   <h1>Private access</h1><p class="s">Authorized administrators only.</p>
-  <label for="em">Admin email</label><input id="em" type="email" inputmode="email" autocomplete="username" required>
+  <label for="em">Admin email</label><input id="em" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" autocomplete="username" required>
   <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
   <button id="b1">Continue</button>
  </form>
@@ -45,7 +45,7 @@ button.g{background:rgba(255,255,255,.08);color:#fff;border:1px solid var(--line
  </form>
  <form id="f3" class="hide" autocomplete="off">
   <h1>Create admin</h1><p class="s">One-time setup. Needs your secret setup code.</p>
-  <label for="em3">Admin email</label><input id="em3" type="email" inputmode="email" required>
+  <label for="em3">Admin email</label><input id="em3" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" required>
   <label for="pw3">Password (at least 10 characters)</label><input id="pw3" type="password" minlength="10" autocomplete="new-password" required>
   <label for="cd3">Setup code</label><input id="cd3" type="password" autocomplete="off" required>
   <button id="b3">Create admin</button>
@@ -63,11 +63,12 @@ async function reset(){try{await db.auth.signOut()}catch(e){}factorId=null;$("f2
 $("back").onclick=()=>{say("");reset()};
 $("f1").onsubmit=async e=>{e.preventDefault();say("");const b=$("b1");b.disabled=true;
  try{
-  const r=await db.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  const r=await db.auth.signInWithPassword({email:$("em").value.trim().toLowerCase(),password:$("pw").value});
   if(r.error)throw new Error("Invalid login details.");
   /* only accounts on the private admin list may continue */
   const ok=await db.rpc("is_admin_account");
-  if(ok.error||!ok.data)throw new Error("Invalid login details.");
+  if(ok.error)throw new Error("Server setup missing: "+ok.error.message+" (run admin_lock.sql)");
+  if(!ok.data)throw new Error("Password is correct, but this account is not on the admin list.");
   $("em").value="";$("pw").value="";
   const fl=await db.auth.mfa.listFactors();
   if(fl.error)throw new Error("Two-step verification could not be loaded.");
@@ -100,7 +101,7 @@ $("go3").onclick=e=>{e.preventDefault();say("");show("f3")};
 $("back3").onclick=()=>{say("");show("f1")};
 $("f3").onsubmit=async e=>{e.preventDefault();say("");const b=$("b3");b.disabled=true;
  try{
-  const email=$("em3").value.trim(),password=$("pw3").value;
+  const email=$("em3").value.trim().toLowerCase(),password=$("pw3").value;
   let r=await db.auth.signInWithPassword({email,password});
   if(r.error){
    const su=await db.auth.signUp({email,password});
