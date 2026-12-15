@@ -91,6 +91,11 @@ table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;tex
 #lat .scrollx{position:relative}
 #lat .gr{background:#ffffff12;backdrop-filter:blur(10px)}
 #vp .gr{height:68px;margin-bottom:8px;box-sizing:border-box;animation:none}
+.rvb{margin-top:16px;padding:14px 18px;border-radius:16px;border:1px solid #8b5cf666;background:#8b5cf61a;font-weight:600;color:#ddd6fe}.rvb .dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#c4b5fd;animation:cdot 1s infinite}.rvb .dots i:nth-child(2){animation-delay:.2s}.rvb .dots i:nth-child(3){animation-delay:.4s}@keyframes cdot{50%{opacity:.2}}
+#rvM .box{width:min(640px,100%)}#rvM .pts{text-align:center;margin:6px 0 14px}#rvM .pts b{display:block;font-size:56px;line-height:1;background:linear-gradient(135deg,#fde68a,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}#rvM .pts span{color:var(--mute);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+#rvM .sc{padding:12px 14px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line);margin-bottom:10px}#rvM .sc .h{display:flex;justify-content:space-between;font-weight:700}#rvM .sc p{margin:6px 0 0;color:#d9d2ff;white-space:pre-wrap}
+#rvM .bar2{height:6px;border-radius:6px;background:#ffffff1c;margin-top:8px;overflow:hidden}#rvM .bar2 i{display:block;height:100%;background:linear-gradient(90deg,#6d28d9,#60a5fa)}
+#rvM h4{margin:14px 0 6px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#c4b5fd}#rvM ul{margin:0 0 0 18px;padding:0}
 </style>
 <style id="gate">html::before{content:"STEZEO \00B7  Loading\2026  (b10)";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#05030d;color:#a78bfa;font:800 1.1rem system-ui}</style>
 </head>
@@ -128,6 +133,7 @@ table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;tex
 <div class="pager"><span class="muted" id="pg"></span><div class="tools"><input class="field f" id="jump" type="number" min="1" placeholder="Rank #" style="width:110px"><button class="btn" id="go">Go to rank</button></div></div>
 <div class="msg" id="gMsg" role="status"></div></section>
 
+<div class="rvb hide" id="rvBanner"></div>
 <section class="glass"><h2>My submissions</h2><div id="mine" class="muted" style="margin-top:8px">Loading…</div></section>
 </div>
 
@@ -138,6 +144,8 @@ table{width:100%;border-collapse:collapse;min-width:700px}th,td{padding:10px;tex
 <label>Project video</label><input class="field" id="uFile" type="file" accept="video/*">
 <div class="muted" id="uInfo" style="margin-top:8px"></div><div class="msg" id="uMsg"></div>
 <div class="row" style="margin-top:12px"><button class="btn" id="uX">Cancel</button><button class="btn p" id="uGo">Submit</button></div></div></div>
+
+<div class="modal hide" id="rvM"><div class="box"><div class="row"><h2 id="rvTitle">Your AI review</h2><button class="btn sm" id="rvX">Close</button></div><div id="rvBody"></div></div></div>
 
 <script>
 (function(){function bar(t){var b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.style.cssText="position:fixed;left:0;right:0;top:0;z-index:100000;background:#2a0a14;color:#fda4af;padding:12px 14px;font:600 13px system-ui;border-bottom:2px solid #fb7185;word-break:break-word";document.body.appendChild(b)}b.textContent=t}
@@ -182,6 +190,38 @@ async function stzAiReview(file,uid,compId,vn){
  }catch(e){console.warn("AI review skipped",e)}
 }
 
+
+/* AI result: after upload the form closes; when the AI finishes, the result opens by itself */
+const seenKey="stz_seen_reviews_"+"v1";
+const seenSet=()=>{try{return new Set(JSON.parse(localStorage.getItem(seenKey)||"[]"))}catch(e){return new Set}};
+const markSeen=id=>{try{const s=seenSet();s.add(id);localStorage.setItem(seenKey,JSON.stringify([...s].slice(-200)))}catch(e){}};
+function showReview(r){
+ const li=a=>(a||[]).length?"<ul>"+a.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"<span class='muted'>—</span>";
+ const sc=(l,n,e)=>`<div class="sc"><div class="h"><span>${l}</span><span>${n}/100</span></div><div class="bar2"><i style="width:${Math.max(0,Math.min(100,n))}%"></i></div><p>${esc(e)}</p></div>`;
+ $("rvTitle").textContent="Your AI review · "+(r.skill_name||"")+" video #"+r.video_no;
+ $("rvBody").innerHTML=`<div class="pts"><b>${r.points}</b><span>Points out of 100</span></div>`+
+  sc("Creativity",r.creativity_score,r.creativity_explanation)+sc("Storytelling",r.storytelling_score,r.storytelling_explanation)+sc("Quality",r.quality_score,r.quality_explanation)+
+  `<div class="sc"><div class="h"><span>Why this many points</span></div><p>${esc(r.points_explanation)}</p></div>`+
+  `<h4>Strengths</h4>${li(r.strengths)}<h4>What to improve</h4>${li(r.weaknesses)}<h4>Feedback</h4><p style="white-space:pre-wrap;margin:0">${esc(r.feedback)}</p>`+
+  `<p class="muted" style="margin-top:12px;font-size:12px">${esc(r.basis_note||"")}</p>`;
+ $("rvM").classList.remove("hide");markSeen(r.id);$("rvBanner").classList.add("hide");
+}
+$("rvX").onclick=()=>$("rvM").classList.add("hide");
+async function watchReview(compId,vn){
+ const B=$("rvBanner");B.innerHTML='🤖 Video uploaded. The AI is reviewing it <span class="dots"><i></i><i></i><i></i></span> Your result will open here automatically.';B.classList.remove("hide");
+ const t0=Date.now();
+ while(Date.now()-t0<6*60000){
+  await new Promise(r=>setTimeout(r,6000));
+  const r=await db.from("ai_reviews").select("*").eq("skill_competition_id",String(compId)).eq("student_id",user.id).eq("video_no",vn).maybeSingle();
+  if(r.data&&r.data.status==="completed"){showReview(r.data);return}
+  if(r.data&&r.data.status==="failed"){B.textContent="The AI could not review this video yet. Please try again later.";return}
+ }
+ B.textContent="Your AI review is taking longer than usual. It will appear here when you open this page again.";
+}
+async function checkUnseen(){
+ try{const r=await db.from("ai_reviews").select("*").eq("student_id",user.id).eq("status","completed").order("completed_at",{ascending:false}).limit(1);
+  const x=(r.data||[])[0];if(x&&!seenSet().has(x.id))showReview(x)}catch(e){}
+}
 const cap=x=>Number(x&&x.max_participants)||RANKS;
 const av=(ph,n,sz)=>`<div class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz/2.4)}px">${esc((n||"?")[0]).toUpperCase()}${url(ph)?`<img src="${esc(ph)}" alt="" onerror="this.remove()">`:""}</div>`;
 const cmp=id=>items.find(x=>String(x.id)===String(id))||{};
@@ -207,7 +247,7 @@ async function boot(){
  const p=await db.from("profiles").select("full_name").eq("id",user.id).maybeSingle();
  profName=(p.data&&p.data.full_name)||"";
  $("gate")&&$("gate").remove();document.getElementById("errbar")&&document.getElementById("errbar").remove();
- await loadAll();
+ await loadAll();checkUnseen();
 }
 function showErr(m){$("gErr").textContent="Stezeo Latario could not load: "+m;$("gErr").classList.remove("hide")}
 async function loadAll(){
@@ -362,7 +402,7 @@ $("uGo").onclick=async()=>{
   await xhrUpload(path,f,s.data.session.access_token,p=>{m.textContent="Uploading video… "+Math.round(p*100)+"%"});uploaded=true;
   const r=await db.from("competition_submissions").upsert({skill_competition_id:it.id,student_id:user.id,video_no:vn,video_path:path,status:"submitted",submitted_at:new Date().toISOString()},{onConflict:"skill_competition_id,student_id,video_no"});
   if(r.error)throw r.error;
-  stzAiReview(f,user.id,it.id,vn);
+  stzAiReview(f,user.id,it.id,vn);watchReview(it.id,vn);
   $("upM").classList.add("hide");skill=it.id;page=0;term="";$("q").value="";
   $("gMsg").textContent="Registered! Your name and profile now appear in "+label(it)+" · Pending Scoring.";
   const ct=await db.rpc("get_competition_participant_count",{p_skill_competition_id:it.id});if(!ct.error)it.count=Number(ct.data||0);
