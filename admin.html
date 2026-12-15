@@ -580,7 +580,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   if(!loaded)box().innerHTML="";
   box().insertAdjacentHTML("beforeend",bub("admin",text));
   box().insertAdjacentHTML("beforeend",'<div class="mr ai" id="cTyp"><div class="bb"><span class="dots"><i></i><i></i><i></i></span></div></div>');down();
-  const r=await db.functions.invoke("admin-chat",{body:{message:text}});
+  const r=await Promise.race([db.functions.invoke("admin-chat",{body:{message:text}}),new Promise(ok=>setTimeout(()=>ok({data:null,error:{context:{json:async()=>({error:"The AI took too long (over 60 seconds). Check Edge Functions > admin-chat > Logs in Supabase."})}}}),60000))]).catch(e=>({data:null,error:{context:{json:async()=>({error:String(e&&e.message||e)})}}}));
   const t=$("cTyp");if(t)t.remove();
   let reply=r.data&&r.data.reply;
   if(r.error||!reply){let m="Could not reach the AI.";try{m=(await r.error.context.json()).error||m}catch(e){}reply="⚠ "+m}
