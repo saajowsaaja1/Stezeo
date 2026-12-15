@@ -46,6 +46,33 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 #lmBox{width:100%;max-width:640px;max-height:92vh;overflow:auto;background:#17122e;border:1px solid var(--line);border-radius:22px;padding:20px}
 @media(max-width:820px){#lmarket .lmpj{grid-template-columns:1fr}}
 </style>
+<style id="lv-style">
+#latvideos{--lline:#ffffff1c}
+#latvideos .lvhide,.lvhide{display:none!important}
+#latvideos .lvf,#lvM .lvf{background:#ffffff0d;border:1px solid var(--lline,#ffffff1c);border-radius:10px;padding:9px 12px;min-width:0;color:#fff;font:inherit}
+#latvideos select.lvf option{background:#15102a}
+#latvideos .lvbtn,#lvM .lvbtn{border:1px solid #ffffff1c;background:#ffffff12;border-radius:10px;padding:9px 15px;font-weight:600;color:#fff;cursor:pointer;font:inherit}#latvideos .lvbtn:hover:not(:disabled),#lvM .lvbtn:hover:not(:disabled){background:#ffffff22}.lvbtn:disabled{opacity:.4}
+.lvbtn.p{background:linear-gradient(110deg,#6d28d9,#8b5cf6)!important;border:0!important}.lvbtn.g{background:#10b981!important;border:0!important;color:#04130d!important}.lvbtn.sm{padding:5px 10px;font-size:12px}
+.lvbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.lvc{background:#15102a;border:1px solid #ffffff1c;border-radius:16px;overflow:hidden;cursor:pointer;transition:.2s}.lvc:hover{transform:translateY(-3px);border-color:#8b5cf688}
+.lvth{position:relative;aspect-ratio:16/9;background:#241a4a center/cover no-repeat;display:grid;place-items:center;color:#a79fc4;font-size:12px}
+.lvsc{position:absolute;left:8px;top:8px;border-radius:6px;padding:2px 8px;font-weight:800;font-size:13px;color:#fff;background:#10b981}.lvsc.m{background:#f59e0b;color:#1a1100}.lvsc.l{background:#ef4444}.lvsc.n{background:#475569}
+.lvtg{position:absolute;right:8px;bottom:8px;background:#000a;border-radius:6px;padding:2px 7px;font-size:11px;color:#fff}
+.lvbd{padding:12px 14px}.lvbd b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvwho{display:flex;gap:8px;align-items:center;margin-top:4px}.lvav{width:22px;height:22px;border-radius:50%;background:#2a1b5e;overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}.lvav img{width:100%;height:100%;object-fit:cover}
+.lvm{display:flex;justify-content:space-between;font-size:12px;margin-top:9px}.lvm span:last-child{font-weight:700}
+.lvb2{height:4px;border-radius:4px;background:#ffffff1c;margin-top:3px;overflow:hidden}.lvb2 i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#f59e0b)}
+.lvchip{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;background:#ffffff14;margin-top:10px}.lvchip.s{color:#10b981}.lvchip.d{color:#fbbf24}.lvchip.n{color:#a79fc4}
+.lvmodal{position:fixed;inset:0;background:#000c;display:grid;place-items:start center;padding:18px;overflow:auto;z-index:80}
+.lvbox{width:min(900px,100%);background:#120a2e;border:1px solid #8b5cf666;border-radius:20px;padding:20px;color:#f4f1ff}
+.lvtwo{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.lvtwo{grid-template-columns:1fr}}
+#lvM video{width:100%;border-radius:12px;background:#000;max-height:340px}
+#lvM label{display:block;margin:10px 0 3px;font-size:12px;color:#a79fc4}#lvM textarea.lvf,#lvM input.lvf{width:100%}#lvM textarea.lvf{min-height:64px;resize:vertical}
+.lvsr{display:grid;grid-template-columns:1fr 90px;gap:10px;align-items:end}
+.lvmsg{min-height:20px;margin-top:8px;color:#c4b5fd;font-weight:600}
+.lvframes{display:flex;gap:6px;overflow:auto;margin-top:8px}.lvframes img{height:54px;border-radius:6px}
+</style>
 <style id="ai-style">
 #aimon .aistats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
 #aimon .ais{padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line)}#aimon .ais b{display:block;font-size:1.5rem}#aimon .ais small{color:var(--muted)}
@@ -77,28 +104,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 #aiBox video{width:100%;max-height:340px;border-radius:12px;background:#000}
 #aiBox .x{float:right;padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:700}
 </style>
-<style id="chat-style">
-#aichat .cw{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:620px;background:#131626}
-#aichat .cm{display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line)}
-#aichat .chd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-#aichat .cav{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;background:linear-gradient(135deg,#ff5f6d,#7c3aed)}
-#aichat .cst{font-size:.75rem;color:#34d399}
-#aichat .cmsgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 290px);min-height:380px}
-#aichat .mr{display:flex;flex-direction:column;max-width:82%}#aichat .mr.me{align-self:flex-end;align-items:flex-end}
-#aichat .bb{padding:12px 16px;border-radius:16px;white-space:pre-wrap;word-break:break-word;color:#fff;font-size:.92rem;line-height:1.5}
-#aichat .ai .bb{background:linear-gradient(135deg,#ff6a4d,#ff4f81);border-top-left-radius:4px}
-#aichat .me .bb{background:linear-gradient(135deg,#ec4899,#7c3aed);border-top-right-radius:4px}
-#aichat .tm{font-size:.68rem;color:var(--muted);margin-top:4px}
-#aichat .cin{display:flex;gap:10px;align-items:flex-end;padding:12px 16px;border-top:1px solid var(--line);background:#0f1220}
-#aichat .cin textarea{flex:1;resize:none;max-height:120px;background:transparent;border:0;color:#fff;outline:none;padding:10px 4px}
-#aichat .cin button{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#7c3aed);color:#fff;font-size:1.1rem}#aichat .cin button:disabled{opacity:.5}
-#aichat .cside{padding:18px;overflow-y:auto;max-height:calc(100vh - 220px)}#aichat .cside h4{margin:0 0 8px;font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:#a78bfa}
-#aichat .act{padding:12px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:10px;font-size:.84rem}
-#aichat .act .row{display:flex;gap:8px;margin-top:10px}
-#aichat .cq button{display:block;width:100%;text-align:left;margin-bottom:8px;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.06);color:#e9e3ff;border:1px solid var(--line);font-size:.82rem}
-#aichat .dots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#fff;animation:cdot 1s infinite}#aichat .dots i:nth-child(2){animation-delay:.2s}#aichat .dots i:nth-child(3){animation-delay:.4s}@keyframes cdot{50%{opacity:.2}}
-@media(max-width:900px){#aichat .cw{grid-template-columns:1fr}#aichat .cm{border-right:0}#aichat .cside{border-top:1px solid var(--line);max-height:none}#aichat .cmsgs{max-height:60vh}}
-</style>
 </head>
 <body>
 <div class="app">
@@ -114,8 +119,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  <button class="nav" data-page="courses"><span class="ic">▤</span>Trainings</button>
  <button class="nav" data-page="competition"><span class="ic">♛</span>Stezeo Latario</button>
  <button class="nav" data-page="lmarket"><span class="ic">▣</span>Latario Market</button>
- <button class="nav" data-page="aimon"><span class="ic">✦</span>Video Ratings (AI)</button>
- <button class="nav" data-page="aichat"><span class="ic">✉</span>AI Assistant</button>
+ <button class="nav" data-page="latvideos"><span class="ic">▶</span>Latario Videos</button>
+ <button class="nav" data-page="aimon"><span class="ic">✦</span>Review Monitoring</button>
  <button class="nav" data-page="payments"><span class="ic">＄</span>Payments & access</button>
  <button class="nav" data-page="notifications"><span class="ic">♧</span>Notifications</button>
  <div class="navlabel">Website pages</div>
@@ -154,19 +159,19 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
    <div class="notice">New submissions stay in <b>Pending Review</b> and are hidden from the market until you approve them.</div>
    <div class="lmstats" id="lmStats"></div><div class="lmtabs" id="lmTabs"></div><div id="lmList"></div></div></section>
   <div id="lmModal"><div id="lmBox"></div></div>
-  <section class="page" id="aimon"><div class="panel"><div class="panelhead"><div><h3>Video Ratings (AI)</h3><div class="muted">Every video submitted in Stezeo Latario (all 15 skills) arrives here. The AI reviews it automatically and sends the result to the contestant.</div></div><div class="actions"><button class="btn gold sm" id="aiAuto">AI auto-review: ON</button><button class="btn ghost sm" id="aiRf">Refresh</button></div></div>
-   <div class="notice" id="aiBanner" style="display:none"></div>
+<section class="page" id="latvideos"><div class="panel"><div class="panelhead"><div><h3>Stezeo Latario · Video Ratings</h3><div class="muted">Watch every competition video, review it, edit the explanation and send it to the participant</div></div></div>
+ <div class="lvbar"><select class="lvf" id="lvcomp"></select><select class="lvf" id="lvst"><option value="">All videos</option><option value="n">Not reviewed</option><option value="d">Draft</option><option value="s">Sent</option></select>
+ <input class="lvf" id="lvq" placeholder="Search participant name"><button class="lvbtn" id="lvgo">Search</button></div>
+ <div class="lvgrid" id="lvgrid"></div>
+ <div class="lvbar" style="margin-top:16px;align-items:center"><button class="lvbtn" id="lvprev">Previous</button><button class="lvbtn" id="lvnext">Next</button><span class="muted" id="lvpg"></span></div>
+</div></section>
+<div class="lvmodal lvhide" id="lvM"><div class="lvbox" id="lvMB"></div></div>
+  <section class="page" id="aimon"><div class="panel"><div class="panelhead"><div><h3>Review Monitoring Center</h3><div class="muted">Every AI review, exactly as the AI wrote it and as the contestant received it</div></div><div class="actions"><button class="btn ghost sm" id="aiRf">Refresh</button></div></div>
    <div class="notice">Read-only. Scores, points and explanations are generated by AI and <b>cannot be edited</b> by anyone, including the admin.</div>
    <div class="aistats" id="aiStats"></div>
    <div class="aitools"><div class="aitabs" id="aiTabs"></div><select id="aiSkill" class="field"></select><input id="aiQ" class="field" placeholder="Search contestant or skill"></div>
    <div id="aiGrid" class="aigrid"></div></div></section>
   <div id="aiModal"><div id="aiBox"></div></div>
-  <section class="page" id="aichat"><div class="panel" style="padding:0;overflow:hidden"><div class="cw">
-   <div class="cm"><div class="chd"><div class="cav">✦</div><div><b>Stezeo AI Assistant</b><div class="cst">● Online · private to the administrator</div></div><button class="btn ghost sm" id="cRf" style="margin-left:auto">Refresh</button></div>
-    <div class="cmsgs" id="cMsgs"></div>
-    <div class="cin"><textarea id="cText" rows="1" placeholder="Ask the AI… e.g. “Show the 5 lowest scores in Web Design”"></textarea><button id="cSend" aria-label="Send">➤</button></div></div>
-   <aside class="cside"><h4>Proposed changes</h4><div class="muted" style="font-size:.8rem;margin-bottom:10px">The AI only proposes. Nothing changes until you press Confirm.</div><div id="cActs"></div><h4 style="margin-top:18px">Try asking</h4><div class="cq" id="cQs"></div></aside>
-  </div></div></section>
   <section class="page" id="payments"><div class="panel"><div class="panelhead"><div><h3>Payments</h3><div class="muted">Recent payment records</div></div></div><div class="tablewrap"><table><thead><tr><th>Payment</th><th>User</th><th>Amount</th><th>Status</th></tr></thead><tbody id="paymentsBody"></tbody></table></div></div><div class="panel"><div class="panelhead"><div><h3>Test access (no payment)</h3><div class="muted">Test unlocks only. No payment is created. Give, remove or restore a user's access to a training.</div></div><button class="btn ghost sm" id="reloadAccess">Refresh</button></div>
 <div class="actions" style="margin-bottom:14px"><select class="field" id="gUser" style="max-width:240px"></select><select class="field" id="gCourse" style="max-width:260px"></select><select class="field" id="gScope" style="max-width:200px"><option value="course">Individual course</option><option value="level:1">Full Level 1</option><option value="level:2">Full Level 2</option><option value="level:3">Full Level 3</option><option value="all">All levels</option></select><button class="btn sm gold" id="gGo">Give test access</button></div>
 <div class="muted" style="margin-bottom:10px">Full Level and All levels apply to the trainer of the selected training.</div>
@@ -487,195 +492,204 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b",{auth:{persistSession:true,autoRefreshToken:true}});
  const $=id=>document.getElementById(id);
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const toast=t=>{const e=$("toast");if(e){e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4500)}};
- let rows=[],users={},thumbs={},vids={},tab="all",skill="",q="",timer=null,working=false,auto=true,tried=new Set(),loading=false;
- const key=x=>x.skill_competition_id+"|"+x.student_id+"|"+x.video_no;
+ const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4000)};
+ let rows=[],users={},thumbs={},tab="all",skill="",q="",loaded=false,timer=null;
  const cls=n=>n==null?"x":n>=80?"":n>=60?"m":"l";
  const dur=s=>{s=Math.round(Number(s)||0);return s?Math.floor(s/60)+":"+String(s%60).padStart(2,"0"):""};
  const nm=id=>(users[id]||{}).full_name||(users[id]||{}).email||"Contestant";
- const cnt=s=>rows.filter(x=>x.status===s).length;
-
  async function load(){
-  if(loading)return;loading=true;
-  const r=await db.from("ai_reviews").select("*").order("created_at",{ascending:false}).limit(500);
-  if(r.error){loading=false;$("aiGrid").innerHTML=`<div class="notice" style="grid-column:1/-1">AI reviewing is not set up yet. Run <b>ai_review_and_admin_security.sql</b> in Supabase (SQL Editor).<br><small>${esc(r.error.message)}</small></div>`;$("aiStats").innerHTML="";$("aiTabs").innerHTML="";return}
-  const revs=r.data||[];
-  const [sb,sc,u]=await Promise.all([
-   db.from("competition_submissions").select("skill_competition_id,student_id,video_no,video_path,submitted_at").order("submitted_at",{ascending:false}).limit(800),
-   db.from("skill_competitions").select("id,tier,skills(name)"),
-   db.rpc("admin_list_users")]);
-  users={};(u.data||[]).forEach(x=>users[x.id]=x);
-  const names={};(sc.data||[]).forEach(x=>names[String(x.id)]={n:(x.skills&&x.skills.name)||"Skill",t:x.tier});
-  const have=new Map(revs.map(x=>[key(x),x]));
-  const waiting=(sb.data||[]).filter(s=>{const k=key({skill_competition_id:String(s.skill_competition_id),student_id:s.student_id,video_no:s.video_no});return !have.has(k)}).map(s=>({
-   id:"w:"+s.skill_competition_id+"|"+s.student_id+"|"+s.video_no,skill_competition_id:String(s.skill_competition_id),student_id:s.student_id,video_no:s.video_no,
-   skill_name:(names[String(s.skill_competition_id)]||{}).n||"Skill",status:"waiting",video_path:s.video_path,created_at:s.submitted_at||new Date().toISOString(),frame_paths:[]}));
-  const vpaths={};(sb.data||[]).forEach(s=>vpaths[key({skill_competition_id:String(s.skill_competition_id),student_id:s.student_id,video_no:s.video_no})]=s.video_path);
-  revs.forEach(x=>{if(!x.skill_name)x.skill_name=(names[String(x.skill_competition_id)]||{}).n||"";if(!x.video_path)x.video_path=vpaths[key(x)]});
-  rows=[...waiting,...revs];
-  const tp=rows.map(x=>(x.frame_paths||[])[0]).filter(Boolean);thumbs={};
-  if(tp.length){const s=await db.storage.from("ai-review-frames").createSignedUrls(tp.slice(0,200),3600);(s.data||[]).forEach(x=>{if(x.signedUrl)thumbs[x.path]=x.signedUrl})}
-  const wp=waiting.map(x=>x.video_path).filter(Boolean).slice(0,60);vids={};
-  if(wp.length){const s=await db.storage.from("competition-videos").createSignedUrls(wp,3600);(s.data||[]).forEach(x=>{if(x.signedUrl)vids[x.path]=x.signedUrl})}
-  loading=false;draw();badge();runQueue();
+  const r=await db.from("ai_reviews").select("*").order("created_at",{ascending:false}).limit(300);
+  if(r.error){$("aiGrid").innerHTML=`<div class="notice" style="grid-column:1/-1">AI reviewing is not set up yet. Run <b>ai_review_and_admin_security.sql</b> in Supabase (SQL Editor), and sign in through the private admin login.<br><small>${esc(r.error.message)}</small></div>`;$("aiStats").innerHTML="";$("aiTabs").innerHTML="";return}
+  rows=r.data||[];loaded=true;
+  const u=await db.rpc("admin_list_users");users={};(u.data||[]).forEach(x=>users[x.id]=x);
+  const paths=rows.map(x=>(x.frame_paths||[])[0]).filter(Boolean);thumbs={};
+  if(paths.length){const s=await db.storage.from("ai-review-frames").createSignedUrls(paths,3600);(s.data||[]).forEach(x=>{if(x.signedUrl)thumbs[x.path]=x.signedUrl})}
+  draw();badge();
  }
- function badge(){const b=document.querySelector('.nav[data-page="aimon"]');if(!b)return;const w=cnt("waiting")+cnt("reviewing");b.lastChild.textContent="Video Ratings (AI)"+(w?" ("+w+" in queue)":"")+(cnt("failed")?" ("+cnt("failed")+" failed)":"")}
+ const cnt=s=>rows.filter(x=>x.status===s).length;
+ function badge(){const b=document.querySelector('.nav[data-page="aimon"]');if(b)b.lastChild.textContent="Review Monitoring"+(cnt("failed")?" ("+cnt("failed")+" failed)":"")}
  function draw(){
   const done=rows.filter(x=>x.status==="completed"),avg=done.length?Math.round(done.reduce((a,x)=>a+x.points,0)/done.length):0;
-  $("aiStats").innerHTML=[["Videos",rows.length],["Reviewed",done.length],["Average points",avg],["Waiting for AI",cnt("waiting")+cnt("reviewing")],["Failed",cnt("failed")],["Sent to contestants",rows.filter(x=>x.notified).length]].map(([l,n])=>`<div class="ais"><b>${n}</b><small>${l}</small></div>`).join("");
-  $("aiTabs").innerHTML=[["all","All"],["completed","Reviewed"],["waiting","Waiting"],["reviewing","Reviewing"],["failed","Failed"]].map(([k,l])=>`<button data-at="${k}" class="${tab===k?"on":""}">${l}</button>`).join("");
+  $("aiStats").innerHTML=[["Reviews",rows.length],["Completed",done.length],["Average points",avg],["Reviewing",cnt("reviewing")],["Failed",cnt("failed")],["Sent to contestants",rows.filter(x=>x.notified).length]].map(([l,n])=>`<div class="ais"><b>${n}</b><small>${l}</small></div>`).join("");
+  $("aiTabs").innerHTML=[["all","All"],["completed","Completed"],["reviewing","Reviewing"],["failed","Failed"]].map(([k,l])=>`<button data-at="${k}" class="${tab===k?"on":""}">${l}</button>`).join("");
   const sk=[...new Set(rows.map(x=>x.skill_name).filter(Boolean))].sort();
-  $("aiSkill").innerHTML='<option value="">All 15 skills</option>'+sk.map(s=>`<option ${s===skill?"selected":""}>${esc(s)}</option>`).join("");
+  $("aiSkill").innerHTML='<option value="">All skills</option>'+sk.map(s=>`<option ${s===skill?"selected":""}>${esc(s)}</option>`).join("");
   const l=rows.filter(x=>(tab==="all"||x.status===tab)&&(!skill||x.skill_name===skill)&&(!q||(nm(x.student_id)+" "+(x.skill_name||"")).toLowerCase().includes(q)));
-  $("aiGrid").innerHTML=l.map(card).join("")||'<div class="notice" style="grid-column:1/-1">No videos here yet. Every video a contestant submits in Stezeo Latario appears here automatically, and the AI reviews it.</div>';
-  $("aiAuto").textContent=auto?"AI auto-review: ON":"AI auto-review: OFF";
+  $("aiGrid").innerHTML=l.map(card).join("")||'<div class="notice" style="grid-column:1/-1">No AI reviews here yet. Reviews appear automatically after a contestant submits a video.</div>';
  }
  const bar=(l,n)=>`<span>${l}</span><div class="aibar"><i style="width:${n==null?0:n}%"></i></div><b>${n==null?"—":n+"/100"}</b>`;
- function card(x){
-  const t=thumbs[(x.frame_paths||[])[0]],v=vids[x.video_path];
-  const th=t?`<img src="${esc(t)}" alt="">`:(v?`<video src="${esc(v)}#t=0.8" preload="metadata" muted playsinline></video>`:"No preview");
-  const st={completed:x.notified?'<span class="aitag g">Sent to contestant</span>':'<span class="aitag y">Not sent yet</span>',failed:'<span class="aitag r">Failed</span>',reviewing:'<span class="aitag y">AI is reviewing…</span>',waiting:'<span class="aitag y">Waiting for AI</span>'}[x.status]||"";
-  return `<button class="aic" data-ar="${esc(x.id)}"><div class="aith">${th}<span class="aibadge ${cls(x.status==="completed"?x.points:null)}">${x.status==="completed"?x.points+"/100":"—"}</span>${x.duration_seconds?`<span class="aidur">${dur(x.duration_seconds)}</span>`:""}</div>
+ function card(x){const t=thumbs[(x.frame_paths||[])[0]];
+  const st=x.status==="completed"?(x.notified?'<span class="aitag g">Sent to contestant</span>':'<span class="aitag y">Not sent yet</span>'):x.status==="failed"?'<span class="aitag r">Failed</span>':'<span class="aitag y">Reviewing…</span>';
+  return `<button class="aic" data-ar="${esc(x.id)}"><div class="aith">${t?`<img src="${esc(t)}" alt="">`:"No preview"}<span class="aibadge ${cls(x.status==="completed"?x.points:null)}">${x.status==="completed"?x.points+"/100":"—"}</span>${x.duration_seconds?`<span class="aidur">${dur(x.duration_seconds)}</span>`:""}</div>
   <div class="aib"><h4>${esc(x.skill_name||"Video")} · Video #${esc(x.video_no)}</h4><small>${esc(nm(x.student_id))} · ${esc(new Date(x.created_at).toLocaleDateString())}</small>
   <div class="aimet">${bar("Creativity",x.creativity_score)}${bar("Storytelling",x.storytelling_score)}${bar("Quality",x.quality_score)}</div><div>${st}</div></div></button>`}
-
- /* ---- the AI worker: takes every waiting video, captures frames, sends to ai-review ---- */
- function setBanner(t){const b=$("aiBanner");b.textContent=t;b.style.display=t?"block":"none"}
- async function frames(url){
-  const v=document.createElement("video");v.crossOrigin="anonymous";v.muted=true;v.preload="auto";v.playsInline=true;v.src=url;
-  await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error("Could not open the video"));setTimeout(()=>no(new Error("Video load timeout")),30000)});
-  const d=v.duration&&isFinite(v.duration)?v.duration:0;if(!d)throw new Error("Video has no duration");
-  const w=640,h=Math.max(2,Math.round(w*(v.videoHeight||360)/(v.videoWidth||640))),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),out=[],times=[];
-  for(let i=0;i<6;i++){const t=Math.min(d-.05,Math.max(.05,d*(i+.5)/6));
-   await new Promise(ok=>{v.onseeked=ok;v.currentTime=t;setTimeout(ok,8000)});x.drawImage(v,0,0,w,h);
-   const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.72));if(b){out.push(b);times.push(Math.round(t*10)/10)}}
-  return{out,times,d,w,h}}
- async function processOne(x){
-  const s=await db.storage.from("competition-videos").createSignedUrl(x.video_path,1800);
-  if(!s.data||!s.data.signedUrl)throw new Error("Cannot open the video file (storage permission). Run admin_queue.sql.");
-  const f=await frames(s.data.signedUrl);if(!f.out.length)throw new Error("No frames captured");
-  const base=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/";
-  for(let i=0;i<f.out.length;i++){const u=await db.storage.from("ai-review-frames").upload(base+"f"+(i+1)+".jpg",f.out[i],{contentType:"image/jpeg",upsert:true});if(u.error)throw new Error("Upload of frames failed: "+u.error.message)}
-  await db.storage.from("ai-review-frames").upload(base+"meta.json",new Blob([JSON.stringify({duration:Math.round(f.d),times:f.times,width:f.w,height:f.h})],{type:"application/json"}),{contentType:"application/json",upsert:true});
-  const r=await db.functions.invoke("ai-review",{body:{skill_competition_id:x.skill_competition_id,video_no:x.video_no,student_id:x.student_id}});
-  if(r.error){let m="AI review failed";try{m=(await r.error.context.json()).error||m}catch(e){}throw new Error(m)}
- }
- async function runQueue(){
-  if(working||!auto||!$("aimon").classList.contains("show"))return;
-  const todo=rows.filter(x=>(x.status==="waiting"||(x.status==="failed"&&!tried.has(x.id)))&&x.video_path&&!tried.has(x.id));
-  if(!todo.length){setBanner("");return}
-  working=true;let n=0,bad=0;
-  for(const x of todo){
-   if(!auto)break;n++;tried.add(x.id);setBanner("🤖 AI is reviewing videos… "+n+" of "+todo.length+" ("+(x.skill_name||"")+" video #"+x.video_no+")");
-   try{await processOne(x)}catch(e){bad++;console.warn(e);toast("AI could not review one video: "+e.message)}
-  }
-  working=false;setBanner(bad?"Finished. "+bad+" video(s) failed. Open them to see why.":"");loadSoon();
- }
- let lt=null;const loadSoon=()=>{clearTimeout(lt);lt=setTimeout(load,800)};
-
  async function open(id){
   const x=rows.find(r=>r.id===id);if(!x)return;
   const fr=(x.frame_paths||[]);let urls=[];
   if(fr.length){const s=await db.storage.from("ai-review-frames").createSignedUrls(fr,3600);urls=(s.data||[]).map(a=>a.signedUrl).filter(Boolean)}
-  let vid=vids[x.video_path]||"";if(!vid&&x.video_path){const s=await db.storage.from("competition-videos").createSignedUrl(x.video_path,3600);if(s.data&&s.data.signedUrl)vid=s.data.signedUrl}
+  let vid="";if(x.video_path){const s=await db.storage.from("competition-videos").createSignedUrl(x.video_path,3600);if(s.data&&s.data.signedUrl)vid=s.data.signedUrl}
   const sc=(l,n,e)=>`<div class="sc"><div style="display:flex;justify-content:space-between;align-items:center"><span>${l}</span><b>${n}/100</b></div><p>${esc(e)}</p></div>`;
   const li=a=>(a||[]).length?`<ul>${a.map(i=>`<li>${esc(i)}</li>`).join("")}</ul>`:"<span class='muted'>—</span>";
   $("aiBox").innerHTML=`<button class="x" data-ax>Close</button><h2>${esc(x.skill_name||"Video")} · Video #${esc(x.video_no)}</h2><div class="muted">${esc(nm(x.student_id))} · ${esc((users[x.student_id]||{}).email||"")} · ${esc(new Date(x.created_at).toLocaleString())}</div>
-  <p style="margin-top:8px"><span class="aitag ${x.status==="completed"?"g":x.status==="failed"?"r":"y"}">${esc(x.status)}</span> ${x.status==="completed"?(x.notified?'<span class="aitag g">Sent to the contestant\'s Stezeo account</span>':'<span class="aitag y">Not sent yet</span>'):""} ${x.adjusted?'<span class="aitag y">Adjusted by admin</span>':""} ${x.model?`<span class="aitag">${esc(x.model)}</span>`:""}</p>
-  ${x.video_path?`<p><button class="btn red sm" data-adel="${esc(x.id)}">Delete this video</button></p>`:""}
+  <p style="margin-top:8px"><span class="aitag ${x.status==="completed"?"g":x.status==="failed"?"r":"y"}">${esc(x.status)}</span> ${x.status==="completed"?(x.notified?'<span class="aitag g">Sent to the contestant\'s Stezeo account</span>':'<span class="aitag y">Not sent yet</span>'):""} ${x.model?`<span class="aitag">${esc(x.model)}</span>`:""}</p>
   ${vid?`<h5>Submitted video</h5><video controls playsinline preload="metadata" src="${esc(vid)}"></video>`:""}
   ${urls.length?`<h5>Frames the AI looked at</h5><div class="frames">${urls.map(u=>`<img src="${esc(u)}" alt="">`).join("")}</div>`:""}
-  ${x.status==="waiting"?`<h5>Status</h5><p>The AI has not reviewed this video yet.</p><button class="btn gold sm" data-aretry="${esc(x.id)}">Review now</button>`:""}
   ${x.status==="failed"?`<h5>Why it failed</h5><p>${esc(x.error||"Unknown error")}</p><button class="btn gold sm" data-aretry="${esc(x.id)}">Retry AI review</button>`:""}
   ${x.status==="completed"?`<h5>Scores and explanations</h5>${sc("Creativity",x.creativity_score,x.creativity_explanation)}${sc("Storytelling",x.storytelling_score,x.storytelling_explanation)}${sc("Quality",x.quality_score,x.quality_explanation)}${sc("Points",x.points,x.points_explanation)}
   <h5>Strengths</h5>${li(x.strengths)}<h5>Weaknesses</h5>${li(x.weaknesses)}<h5>Feedback sent to the contestant</h5><p style="white-space:pre-wrap">${esc(x.feedback)}</p><h5>Basis</h5><p class="muted">${esc(x.basis_note||"")}</p>`:""}`;
   $("aiModal").classList.add("on");
  }
-
- async function del(id){
-  const x=rows.find(r=>r.id===id);if(!x)return;
-  const reason=prompt("Why are you deleting this video? The contestant will see this reason.");
-  if(!reason||reason.trim().length<5){toast("A reason (5+ characters) is required.");return}
-  if(!confirm("Delete "+(x.skill_name||"video")+" #"+x.video_no+" by "+nm(x.student_id)+"? This cannot be undone."))return;
-  const r=await db.rpc("admin_delete_submission",{p_comp:x.skill_competition_id,p_student:x.student_id,p_video_no:x.video_no,p_reason:reason.trim()});
-  if(r.error){toast("Could not delete: "+r.error.message+" (run admin_delete.sql)");return}
-  try{const path=r.data&&r.data.video_path||x.video_path;if(path)await db.storage.from("competition-videos").remove([path]);
-   const pre=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no;const l=await db.storage.from("ai-review-frames").list(pre);
-   if(l.data&&l.data.length)await db.storage.from("ai-review-frames").remove(l.data.map(f=>pre+"/"+f.name))}catch(e){console.warn(e)}
-  $("aiModal").classList.remove("on");toast("Video deleted and the contestant was notified.");await load();
- }
- async function retry(id){const x=rows.find(r=>r.id===id);if(!x)return;$("aiModal").classList.remove("on");toast("Running AI review… this can take a minute.");
-  try{await processOne(x);toast("AI review finished.")}catch(e){toast(e.message)}await load()}
+ async function retry(id){const x=rows.find(r=>r.id===id);if(!x)return;toast("Running AI review… this can take a minute.");
+  const r=await db.functions.invoke("ai-review",{body:{skill_competition_id:x.skill_competition_id,video_no:x.video_no,student_id:x.student_id}});
+  if(r.error){let m="AI review failed";try{m=(await r.error.context.json()).error||m}catch(e){}toast(m)}else toast("AI review finished.");
+  $("aiModal").classList.remove("on");await load()}
  document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
-  if(E('.nav[data-page="aimon"]')){const t=$("pageTitle");if(t)t.textContent="Video Ratings (AI)";load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&$("aimon").classList.contains("show"))load()},30000);return}
+  if(E('.nav[data-page="aimon"]')){const t=$("pageTitle");if(t)t.textContent="Review Monitoring Center";load();clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&$("aimon").classList.contains("show"))load()},25000);return}
   if(x=E("[data-at]")){tab=x.dataset.at;return draw()}
   if(x=E("[data-ar]"))return open(x.dataset.ar);
   if(x=E("[data-aretry]"))return retry(x.dataset.aretry);
-  if(x=E("[data-adel]"))return del(x.dataset.adel);
-  if(E("#aiAuto")){auto=!auto;draw();if(auto)runQueue();else setBanner("");return}
   if(E("[data-ax]")||e.target===$("aiModal"))$("aiModal").classList.remove("on");
   if(E("#aiRf"))load();
  });
  document.addEventListener("input",e=>{if(e.target.id==="aiQ"){q=e.target.value.trim().toLowerCase();draw()}});
  document.addEventListener("change",e=>{if(e.target.id==="aiSkill"){skill=e.target.value;draw()}});
- window.addEventListener("stezeo-ai-changed",()=>load());
  const t0=setInterval(()=>{const d=$("dashboard");if(d&&d.style.display==="block"){clearInterval(t0);load()}},900);
 })();
 </script>
 
 <script>
 (()=>{
- const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b",{auth:{persistSession:true,autoRefreshToken:true}});
- const $=id=>document.getElementById(id);
- const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const toast=t=>{const e=$("toast");if(e){e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4000)}};
- const tm=d=>new Date(d||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
- let busy=false,loaded=false;
- const Q=["Give me an overview of the platform","Show the 5 lowest scores","Show failed AI reviews","Find a contestant by name"];
- $("cQs").innerHTML=Q.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join("");
- const bub=(role,text,t)=>`<div class="mr ${role==="admin"?"me":"ai"}"><div class="bb">${esc(text)}</div><div class="tm">${role==="admin"?"You":"Stezeo AI"} · ${tm(t)}</div></div>`;
- const box=()=>$("cMsgs"),down=()=>{box().scrollTop=box().scrollHeight};
- async function load(){
-  const m=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:false}).limit(40);
-  if(m.error){box().innerHTML=`<div class="notice">The AI assistant is not set up yet. Run <b>admin_chat.sql</b> in Supabase and deploy the <b>admin-chat</b> function.<br><small>${esc(m.error.message)}</small></div>`;return}
-  const rows=(m.data||[]).reverse();
-  box().innerHTML=rows.length?rows.map(r=>bub(r.role,r.content,r.created_at)).join(""):bub("assistant","Hello! I can show platform numbers, find contestants, read AI video reviews, and prepare score changes or messages for you to confirm. What would you like to do?");
-  loaded=true;down();await acts();
+const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b",{auth:{persistSession:true,autoRefreshToken:true}});
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SIZE=24;let me=null,comps=[],page=0,total=0,rows=[],cur=null;
+const num=v=>v==null||v===""?null:Number(v);
+const cls=p=>p==null?"n":p>=75?"":p>=50?"m":"l";
+let ready=false;
+async function init(){
+ if(ready)return;ready=true;
+ const s=await db.auth.getSession();me=s.data.session.user;
+ const r=await db.from("skill_competitions").select("id,tier,skills(name)");
+ comps=(r.data||[]).map(x=>({id:String(x.id),name:((x.skills&&x.skills.name)||"Skill")+" Latario",tier:x.tier})).sort((a,b)=>a.name.localeCompare(b.name));
+ $("lvcomp").innerHTML=comps.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.tier||"")}</option>`).join("")||"<option>No Latario</option>";
+ load();
+}
+document.addEventListener("click",e=>{if(e.target.closest('.nav[data-page="latvideos"]')){const t=document.getElementById("pageTitle");if(t)t.textContent="Latario Videos";init()}});
+
+$("lvcomp").onchange=()=>{page=0;load()};$("lvst").onchange=draw;$("lvgo").onclick=()=>{page=0;load()};$("lvq").onkeydown=e=>{if(e.key==="Enter"){page=0;load()}};
+$("lvprev").onclick=()=>{if(page>0){page--;load()}};$("lvnext").onclick=()=>{if((page+1)*SIZE<total){page++;load()}};
+const compName=id=>(comps.find(c=>c.id===String(id))||{}).name||"Latario";
+async function load(){
+ const id=$("lvcomp").value;if(!id)return;$("lvgrid").innerHTML='<div class="muted">Loading…</div>';
+ let ids=null;const t=$("lvq").value.trim().replace(/[%_\\,()*]/g," ");
+ if(t){const p=await db.from("profiles").select("id").ilike("full_name","%"+t+"%").limit(300);ids=(p.data||[]).map(x=>x.id);if(!ids.length){rows=[];total=0;draw();return}}
+ let q=db.from("competition_submissions").select("skill_competition_id,student_id,video_no,video_path,status,submitted_at",{count:"exact"}).eq("skill_competition_id",id);
+ if(ids)q=q.in("student_id",ids);
+ const r=await q.order("submitted_at",{ascending:false}).range(page*SIZE,page*SIZE+SIZE-1);
+ if(r.error){$("lvgrid").innerHTML='<div class="muted">'+esc(r.error.message)+' — run latario-review.sql first.</div>';return}
+ total=r.count||0;const list=r.data||[],st=[...new Set(list.map(x=>x.student_id))];
+ let pm={},rv={},fb={};
+ if(st.length){
+  const [p,a,f]=await Promise.all([db.from("profiles").select("id,full_name,profile_photo").in("id",st),
+   db.from("ai_reviews").select("*").eq("skill_competition_id",String(id)).in("student_id",st),
+   db.from("latario_feedback").select("*").eq("skill_competition_id",String(id)).in("student_id",st)]);
+  (p.data||[]).forEach(x=>pm[x.id]=x);(a.data||[]).forEach(x=>rv[x.student_id+"|"+x.video_no]=x);(f.data||[]).forEach(x=>fb[x.student_id+"|"+x.video_no]=x);
  }
- async function acts(){
-  const a=await db.from("admin_actions").select("id,kind,summary,created_at").eq("status","pending").order("created_at",{ascending:false}).limit(20);
-  const l=a.data||[];
-  $("cActs").innerHTML=l.length?l.map(x=>`<div class="act"><b>${x.kind==="adjust_score"?"Score change":"Message"}</b><div style="margin-top:4px">${esc(x.summary)}</div><div class="row"><button class="btn gold sm" data-ok="${esc(x.id)}">Confirm</button><button class="btn ghost sm" data-no="${esc(x.id)}">Cancel</button></div></div>`).join(""):'<div class="muted" style="font-size:.82rem">Nothing waiting.</div>';
+ rows=list.map(x=>{const k=x.student_id+"|"+x.video_no;return{...x,prof:pm[x.student_id]||{},rev:rv[k]||null,fb:fb[k]||null}});
+ draw();thumbs();
+}
+const stat=x=>x.fb&&x.fb.sent_at?"s":(x.fb||(x.rev&&x.rev.status==="completed"))?"d":"n";
+const pts=x=>num(x.fb?x.fb.points:x.rev&&x.rev.status==="completed"?x.rev.points:null);
+function draw(){
+ const f=$("lvst").value,l=rows.filter(x=>!f||stat(x)===f);
+ $("lvgrid").innerHTML=l.map(x=>{const i=rows.indexOf(x),p=pts(x),r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:null),n=x.prof.full_name||"Participant";
+  const bar=(l,v)=>`<div class="lvm"><span>${l}</span><span>${v==null?"—":Math.round(v)+"/100"}</span></div><div class="lvb2"><i style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></i></div>`;
+  return `<div class="lvc" data-i="${i}"><div class="lvth" id="lvt${i}">No preview<span class="lvsc ${cls(p)}">${p==null?"—":Math.round(p)+"/100"}</span><span class="lvtg">Video #${x.video_no}</span></div>
+  <div class="lvbd"><b>${esc(n)} · Video #${x.video_no}</b><div class="lvwho"><div class="lvav">${esc(n[0]||"?").toUpperCase()}${x.prof.profile_photo?`<img src="${esc(x.prof.profile_photo)}" onerror="this.remove()">`:""}</div><span class="muted">${esc(compName(x.skill_competition_id))} · ${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():""}</span></div>
+  ${bar("Creativity",r&&num(r.creativity_score))}${bar("Quality",r&&num(r.quality_score))}${bar("Storytelling",r&&num(r.storytelling_score))}
+  <span class="lvchip ${stat(x)}">${{s:"Sent to participant",d:"Review ready · not sent",n:"Not reviewed yet"}[stat(x)]}</span></div></div>`}).join("")||'<div class="muted">No videos here.</div>';
+ $("lvpg").textContent=total+" videos · page "+(page+1);
+}
+async function thumbs(){
+ const paths=rows.map(x=>x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/f1.jpg");
+ const s=await db.storage.from("ai-review-frames").createSignedUrls(paths,3600);
+ (s.data||[]).forEach((a,i)=>{const el=$("lvt"+i);if(el&&a.signedUrl)el.style.backgroundImage="url('"+a.signedUrl+"')"});
+}
+$("lvgrid").onclick=e=>{const c=e.target.closest(".lvc");if(c)openM(+c.dataset.i)};
+function field(id,l,v,area){return `<label>${l}</label>`+(area?`<textarea class="lvf" id="lv${id}">${esc(v||"")}</textarea>`:`<input class="lvf" id="lv${id}" value="${esc(v||"")}">`)}
+async function openM(i){
+ cur=rows[i];const x=cur,r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:{}),n=x.prof.full_name||"Participant";
+ const arr=a=>Array.isArray(a)?a.join("\n"):"";
+ $("lvMB").innerHTML=`<div class="lvbar" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">${esc(n)} · ${esc(compName(x.skill_competition_id))} · Video #${x.video_no}</h2><button class="lvbtn sm" id="lvmx">Close</button></div>
+ <div class="lvtwo"><div><video id="lvvid" controls playsinline></video><div class="lvframes" id="lvfrs"></div>
+ <div class="lvbar" style="margin-top:10px"><button class="lvbtn p" id="lvrun">${x.rev||x.fb?"Review again":"Review this video"}</button></div><div class="lvmsg" id="lvmm"></div></div>
+ <div><div class="lvsr"><div>${field("pe","Why this many points",r.points_explanation,1)}</div><div><label>Points /100</label><input class="lvf" id="lvpp" type="number" min="0" max="100" value="${r.points??""}"></div></div>
+ <div class="lvsr"><div>${field("ce","Creativity explanation",r.creativity_explanation,1)}</div><div><label>Creativity</label><input class="lvf" id="lvcs" type="number" min="0" max="100" value="${r.creativity_score??""}"></div></div>
+ <div class="lvsr"><div>${field("qe","Quality explanation",r.quality_explanation,1)}</div><div><label>Quality</label><input class="lvf" id="lvqs" type="number" min="0" max="100" value="${r.quality_score??""}"></div></div>
+ <div class="lvsr"><div>${field("se","Storytelling explanation",r.storytelling_explanation,1)}</div><div><label>Storytelling</label><input class="lvf" id="lvss" type="number" min="0" max="100" value="${r.storytelling_score??""}"></div></div>
+ ${field("st1","Strengths (one per line)",arr(r.strengths),1)}${field("wk","What to improve (one per line)",arr(r.weaknesses),1)}${field("fd","Message to the participant",r.feedback,1)}
+ <label><input type="checkbox" id="lvrk"> Also save these 3 scores in the standings (ranking)</label>
+ <div class="lvbar" style="margin-top:12px"><button class="lvbtn" id="lvsd">Save draft</button><button class="lvbtn g" id="lvsn">Send to participant</button></div><div class="lvmsg" id="lvm2">${x.fb&&x.fb.sent_at?"Already sent on "+new Date(x.fb.sent_at).toLocaleString()+". Sending again updates it.":""}</div></div></div>`;
+ $("lvM").classList.remove("lvhide");$("lvmx").onclick=()=>$("lvM").classList.add("lvhide");
+ $("lvrun").onclick=runReview;$("lvsd").onclick=()=>save(false);$("lvsn").onclick=()=>save(true);
+ const u=await db.storage.from("competition-videos").createSignedUrl(x.video_path,3600);if(u.data)$("lvvid").src=u.data.signedUrl;else $("lvmm").textContent="Could not open the video.";
+ frames();
+}
+async function frames(){const x=cur,b=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/";
+ const s=await db.storage.from("ai-review-frames").createSignedUrls([1,2,3,4,5,6].map(n=>b+"f"+n+".jpg"),3600);
+ $("lvfrs").innerHTML=(s.data||[]).filter(a=>a.signedUrl).map(a=>`<img src="${a.signedUrl}" alt="">`).join("")}
+async function captureFrames(x,url){
+ const v=document.createElement("video");v.crossOrigin="anonymous";v.muted=true;v.preload="auto";v.playsInline=true;v.src=url;
+ await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error("Could not read the video"));setTimeout(()=>no(new Error("Video timeout")),30000)});
+ const d=v.duration&&isFinite(v.duration)?v.duration:0;if(!d)throw new Error("Video has no duration");
+ const w=640,h=Math.max(2,Math.round(w*(v.videoHeight||360)/(v.videoWidth||640))),c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
+ const base=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/",times=[];
+ for(let i=0;i<6;i++){const t=Math.min(d-.05,Math.max(.05,d*(i+.5)/6));
+  await new Promise(ok=>{v.onseeked=ok;v.currentTime=t;setTimeout(ok,8000)});g.drawImage(v,0,0,w,h);
+  const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.72));if(!b)continue;
+  const up=await db.storage.from("ai-review-frames").upload(base+"f"+(i+1)+".jpg",b,{contentType:"image/jpeg",upsert:true});
+  if(up.error)throw up.error;times.push(Math.round(t*10)/10)}
+ if(!times.length)throw new Error("No frames captured");
+ await db.storage.from("ai-review-frames").upload(base+"meta.json",new Blob([JSON.stringify({duration:Math.round(d),times,width:w,height:h})],{type:"application/json"}),{contentType:"application/json",upsert:true});
+}
+async function runReview(){
+ const x=cur,m=$("lvmm");$("lvrun").disabled=true;
+ try{
+  const base=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no;
+  const ls=await db.storage.from("ai-review-frames").list(base);
+  if(!(ls.data||[]).some(f=>f.name==="meta.json")){m.textContent="Preparing the video…";
+   const u=await db.storage.from("competition-videos").createSignedUrl(x.video_path,3600);if(u.error)throw u.error;await captureFrames(x,u.data.signedUrl)}
+  m.textContent="Reviewing… this can take a minute.";
+  const prev=x.rev&&x.rev.completed_at;
+  const r=await db.functions.invoke("ai-review",{body:{skill_competition_id:String(x.skill_competition_id),video_no:x.video_no,student_id:x.student_id}});
+  if(r.error){let e="Review failed";try{e=(await r.error.context.json()).error||e}catch(_){}throw new Error(e)}
+  let row=null;
+  for(let k=0;k<45;k++){const q=await db.from("ai_reviews").select("*").eq("skill_competition_id",String(x.skill_competition_id)).eq("student_id",x.student_id).eq("video_no",x.video_no).maybeSingle();
+   row=q.data;if(row&&row.status==="failed")throw new Error(row.error||"Review failed");
+   if(row&&row.status==="completed"&&row.completed_at!==prev)break;await new Promise(o=>setTimeout(o,2000))}
+  if(!row||row.status!=="completed")throw new Error("Still working. Close and reopen in a minute.");
+  x.rev=row;x.fb=null;m.textContent="Review ready. Check it, edit if you want, then send.";
+  const i=rows.indexOf(x);draw();thumbs();openM(i);
+ }catch(e){m.textContent=(e&&e.message)||"Failed"}finally{const b=$("lvrun");if(b)b.disabled=false}
+}
+const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean),n0=v=>v===""?null:Math.max(0,Math.min(100,Number(v)));
+async function save(send){
+ const x=cur,m=$("lvm2"),o={skill_competition_id:String(x.skill_competition_id),student_id:x.student_id,video_no:x.video_no,skill_name:compName(x.skill_competition_id),
+  points:n0($("lvpp").value),creativity_score:n0($("lvcs").value),quality_score:n0($("lvqs").value),storytelling_score:n0($("lvss").value),
+  points_explanation:$("lvpe").value,creativity_explanation:$("lvce").value,quality_explanation:$("lvqe").value,storytelling_explanation:$("lvse").value,
+  strengths:lines($("lvst1").value),weaknesses:lines($("lvwk").value),feedback:$("lvfd").value,updated_at:new Date().toISOString()};
+ if(send){if(o.points==null){m.textContent="Write the points first.";return}if(!confirm("Send this review to "+(x.prof.full_name||"the participant")+"?"))return;o.sent_at=new Date().toISOString();o.sent_by=me.id}
+ m.textContent="Saving…";
+ const r=await db.from("latario_feedback").upsert(o,{onConflict:"skill_competition_id,student_id,video_no"}).select().maybeSingle();
+ if(r.error){m.textContent=r.error.message;return}
+ x.fb=r.data||{...o};
+ if(send){
+  await db.from("notifications").insert({user_id:x.student_id,title:"Your video review is ready",message:"Your review for "+o.skill_name+" · video #"+x.video_no+" is ready. Open Stezeo Latario → My submissions to see why you got these points."});
+  if($("lvrk").checked){const k=await db.rpc("admin_save_score",{p_sc:x.skill_competition_id,p_student:x.student_id,p_creativity:o.creativity_score,p_story:o.storytelling_score,p_quality:o.quality_score});if(k.error){m.textContent="Sent, but standings not updated: "+k.error.message;draw();return}}
  }
- async function send(text){
-  text=(text||"").trim();if(!text||busy)return;busy=true;$("cSend").disabled=true;$("cText").value="";
-  if(!loaded)box().innerHTML="";
-  box().insertAdjacentHTML("beforeend",bub("admin",text));
-  box().insertAdjacentHTML("beforeend",'<div class="mr ai" id="cTyp"><div class="bb"><span class="dots"><i></i><i></i><i></i></span></div></div>');down();
-  const r=await Promise.race([db.functions.invoke("admin-chat",{body:{message:text}}),new Promise(ok=>setTimeout(()=>ok({data:null,error:{context:{json:async()=>({error:"The AI took too long (over 60 seconds). Check Edge Functions > admin-chat > Logs in Supabase."})}}}),60000))]).catch(e=>({data:null,error:{context:{json:async()=>({error:String(e&&e.message||e)})}}}));
-  const t=$("cTyp");if(t)t.remove();
-  let reply=r.data&&r.data.reply;
-  if(r.error||!reply){let m="Could not reach the AI.";try{m=(await r.error.context.json()).error||m}catch(e){}reply="⚠ "+m}
-  box().insertAdjacentHTML("beforeend",bub("assistant",reply));down();loaded=true;await acts();
-  busy=false;$("cSend").disabled=false;$("cText").focus();
- }
- async function decide(id,ok){
-  const r=ok?await db.rpc("admin_apply_action",{p_action:id}):await db.rpc("admin_cancel_action",{p_action:id});
-  if(r.error)toast("Could not "+(ok?"apply":"cancel")+": "+r.error.message);else toast(ok?"Done. The contestant was notified.":"Cancelled.");
-  await acts();
-  if(ok&&window.dispatchEvent)window.dispatchEvent(new Event("stezeo-ai-changed"));
- }
- document.addEventListener("click",e=>{const E=s=>e.target.closest(s);let x;
-  if(E('.nav[data-page="aichat"]')){const t=$("pageTitle");if(t)t.textContent="AI Assistant";load();return}
-  if(E("#cSend"))return send($("cText").value);
-  if(E("#cRf"))return load();
-  if(x=E("[data-q]"))return send(x.dataset.q);
-  if(x=E("[data-ok]"))return decide(x.dataset.ok,true);
-  if(x=E("[data-no]"))return decide(x.dataset.no,false);
- });
- document.addEventListener("keydown",e=>{if(e.target.id==="cText"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("cText").value)}});
+ m.textContent=send?"Sent ✓ The participant can now see it.":"Draft saved.";draw();
+}
+
 })();
 </script>
-
 </body>
 </html>o
