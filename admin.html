@@ -766,7 +766,7 @@ async function save(send){
   let r;try{r=await Promise.race([db.functions.invoke("admin-chat",{body:{message:text}}),to])}catch(e){r={error:{context:{json:async()=>({error:String(e&&e.message||e)})}}}}
   $("asxTyping")&&$("asxTyping").remove();
   let d=r.data,err=null;
-  if(r.error||!d||!d.reply){err="Could not reach the assistant.";try{err=(await r.error.context.json()).error||err}catch(e){}}
+  if(r.error||!d||!d.reply){err="Could not reach the assistant.";try{const c=r.error&&r.error.context;if(c&&c.text){const st=c.status,tx=await c.text();let j=null;try{j=JSON.parse(tx)}catch(e){}err=(j&&(j.error||j.message))?("["+st+"] "+(j.error||j.message)):("["+st+"] "+tx.slice(0,200))}else if(r.error&&r.error.message){err=r.error.message}}catch(e){}}
   if(err)msgs().insertAdjacentHTML("beforeend",'<div class="asx-row"><div class="asx-b">⚠ '+esc(err)+'</div></div>');
   else msgs().insertAdjacentHTML("beforeend",bubble({role:"assistant",content:d.reply,actions:(d.actions||[]).map(a=>({id:a.id,summary:a.summary,status:"pending"}))}));
   scroll();busy=false;$("asxSend").disabled=false;$("asxIn").focus();
