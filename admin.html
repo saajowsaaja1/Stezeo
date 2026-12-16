@@ -762,8 +762,8 @@ async function save(send){
   if(msgs().querySelector(".asx-row")&&!msgs().querySelector(".me")&&msgs().textContent.indexOf("Salaan!")>-1)msgs().innerHTML="";
   msgs().insertAdjacentHTML("beforeend",bubble({role:"user",content:text}));
   msgs().insertAdjacentHTML("beforeend",'<div class="asx-row" id="asxTyping"><div class="asx-b"><span class="asx-dots"><i></i><i></i><i></i></span></div></div>');scroll();
-  const to=new Promise(ok=>setTimeout(()=>ok({data:null,error:{context:{json:async()=>({error:"The AI took too long (60s). Check Supabase > Edge Functions > admin-chat > Logs."})}}}),60000));
-  let r;try{r=await Promise.race([db.functions.invoke("admin-chat",{body:{message:text}}),to])}catch(e){r={error:{context:{json:async()=>({error:String(e&&e.message||e)})}}}}
+  const to=new Promise(ok=>setTimeout(()=>ok({data:null,error:{context:{json:async()=>({error:"The AI took too long (30s). Check Supabase > Edge Functions > stezeo-ai > Logs."})}}}),30000));
+  let r;try{r=await Promise.race([db.functions.invoke("stezeo-ai",{body:{message:text}}),to])}catch(e){r={error:{context:{json:async()=>({error:String(e&&e.message||e)})}}}}
   $("asxTyping")&&$("asxTyping").remove();
   let d=r.data,err=null;
   if(r.error||!d||!d.reply){err="Could not reach the assistant.";try{err=(await r.error.context.json()).error||err}catch(e){}}
