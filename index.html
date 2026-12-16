@@ -480,8 +480,8 @@ dialog{box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 34px rgba(230,185,60,.18),0 0 6
 <div class="cta" id="member"><h2>Member area</h2><p style="margin:-6px 0 18px;opacity:.9">Log in to your dashboard: training, competitions, rankings and payments.</p><div class="btns" style="justify-content:center"><a class="btn o js-login" href="login.html" style="background:rgba(0,0,0,.25)!important">Log in</a><a class="btn p js-signup" href="login.html#signup">Create free account</a></div></div>
 <footer><div class="wrap">© 2026 Stezeo. All rights reserved.</div></footer>
 <script>
-const SB_URL='https://uxrltzlxdttbjstomhkb.supabase.co/rest/v1';
-const SB_KEY='sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b'; // publishable key: safe when RLS is enabled
+const SB_URL='https://vifqcjkdgchcrmfppmtu.supabase.co/rest/v1';
+const SB_KEY='sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV'; // publishable key: safe when RLS is enabled
 const SKILLS={lower:['Video Editing','Graphic Design','Thumbnail Creator','Photo Editor','Logo Editing','Movie Recap','Digital Marketing','Affiliate Marketing','Dropshipping'],medium:['FX','Crypto','AI Agent','English','UI/UX','Cybersecurity'],high:['AI Web','AI App','Python','Java','Web Development','Machine Learning']};
 const PRICE={lower:5,medium:15,high:35};
 const GN={all:'All',lower:'Lower',medium:'Medium',high:'High'};
@@ -644,7 +644,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});s
  /* index.html is public. Log in / Sign up open a form right here (real Supabase Auth, same as login.html).
     Logged-in visitors: "Log in" becomes "My dashboard". Dashboards open only after login. */
  if(location.hash.indexOf('access_token')>-1){stzGo('login.html'+location.hash,true);return}
- var SB_URL='https://uxrltzlxdttbjstomhkb.supabase.co',SB_KEY='sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b';
+ var SB_URL='https://vifqcjkdgchcrmfppmtu.supabase.co',SB_KEY='sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV';
  var sb;try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){return}
  var $=function(id){return document.getElementById(id)},signup=false,busy=false,target='';
  var say=function(t,c){$('amMsg').style.color=c||'#FFB36B';$('amMsg').textContent=t};
