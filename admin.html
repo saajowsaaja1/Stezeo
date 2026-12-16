@@ -201,8 +201,8 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  <main class="asx-c"><div class="asx-top"><span class="asx-dot"></span><div><b>Admin Assistant</b><div class="muted" style="font-size:12px" id="asxSub">Ask or give a command. Changes need your confirmation.</div></div><button class="asx-new" id="asxNew2" style="margin-left:auto;display:none">New</button></div>
   <div class="asx-m" id="asxMsgs"></div>
   <form id="asxForm"><input id="asxIn" placeholder="Type a message or a command…" autocomplete="off"><button id="asxSend">Send</button></form></main>
- <aside class="asx-r"><h4>I can</h4><ul><li>Find users and show their scores</li><li>Show top rankings of any Latario</li><li>Change Creativity / Storytelling / Quality scores (you confirm)</li><li>Send a notification to a user (you confirm)</li><li>Answer admin questions</li></ul>
-  <h4>Try</h4><button class="asx-ex">Show the top 5 of every Latario</button><button class="asx-ex">Raadi Sagal oo i tus dhibcaheeda</button><button class="asx-ex">Ku beddel dhibcaha Sagal Video Editing: Creativity 90, Storytelling 85, Quality 88</button><button class="asx-ex">How many users and videos do we have?</button></aside>
+ <aside class="asx-r"><h4>I can</h4><ul><li>Find users and show their scores</li><li>Read AI video reviews and statistics</li><li>Change Creativity / Storytelling / Quality scores (you confirm)</li><li>Send a notification to a user (you confirm)</li><li>Answer admin questions</li></ul>
+  <h4>Try</h4><button class="asx-ex">Give me an overview of the platform</button><button class="asx-ex">Raadi Sagal oo i tus dhibcaheeda</button><button class="asx-ex">Ku beddel dhibcaha Sagal Video Editing: Creativity 90, Storytelling 85, Quality 88</button><button class="asx-ex">Show the 5 lowest scores</button></aside>
 </div></section>
 
   <section class="page" id="aimon"><div class="panel"><div class="panelhead"><div><h3>Review Monitoring Center</h3><div class="muted">Every AI review, exactly as the AI wrote it and as the contestant received it</div></div><div class="actions"><button class="btn ghost sm" id="aiRf">Refresh</button></div></div>
@@ -734,58 +734,59 @@ async function save(send){
 (()=>{
  const db=window.supabase.createClient("https://uxrltzlxdttbjstomhkb.supabase.co","sb_publishable_bAbA5_9yIPt5IWQ0WwphMg_gdZ6E8-b",{auth:{persistSession:true,autoRefreshToken:true}});
  const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- let tid=null,ready=false,busy=false,acts={};
+ let ready=false,busy=false,acts={};
  const rich=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
  const hm=x=>new Date(x||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
- async function threads(){
-  const r=await db.from("admin_chat_threads").select("id,title,updated_at").order("updated_at",{ascending:false}).limit(60);
-  if(r.error){$("asxThreads").innerHTML='<div class="muted">'+esc(r.error.message)+' — run admin-assistant.sql first.</div>';return}
-  $("asxThreads").innerHTML=(r.data||[]).map(t=>`<div class="asx-t ${t.id===tid?"on":""}" data-t="${t.id}"><b>${esc(t.title||"Chat")}</b><small>${new Date(t.updated_at).toLocaleString()}</small></div>`).join("")||'<div class="muted">No chats yet.</div>';
- }
- function actHtml(id){const a=acts[id];if(!a)return"";
-  return `<div class="asx-act" data-a="${id}">${esc(a.summary)}${a.status==="pending"?`<div class="bt"><button data-ok="${id}">Confirm</button><button class="x" data-no="${id}">Cancel</button></div>`:`<div class="asx-st ${a.status}">${a.status==="done"?"✓ Done":a.status==="failed"?"✗ Failed: "+esc(a.result||""):"Cancelled"}</div>`}</div>`}
+ const toast=t=>{const e=$("toast");if(e){e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4500)}};
+ function actHtml(a){
+  return `<div class="asx-act" data-a="${esc(a.id)}">${esc(a.summary)}${a.status==="pending"?`<div class="bt"><button data-ok="${esc(a.id)}">Confirm</button><button class="x" data-no="${esc(a.id)}">Cancel</button></div>`:`<div class="asx-st ${a.status}">${a.status==="done"?"✓ Done":a.status==="failed"?"✗ Failed: "+esc(a.result||""):"Cancelled"}</div>`}</div>`}
  function bubble(m){const me=m.role==="user";return `<div class="asx-row ${me?"me":""}"><div class="asx-b">${rich(m.content)}${(m.actions||[]).map(actHtml).join("")}</div><div class="asx-time">${hm(m.created_at)}</div></div>`}
- function welcome(){$("asxMsgs").innerHTML='<div class="asx-row"><div class="asx-b">Salaan! Waxaan ahay Admin Assistant. Ii sheeg waxa aad rabto: raadi user, eeg dhibco, beddel dhibco, ama u dir fariin. Isbeddel kasta waa inaad xaqiijisaa.</div></div>'}
- async function open(id){
-  tid=id;const r=await db.from("admin_chat_messages").select("*").eq("thread_id",id).order("created_at");
-  const ms=r.data||[],ids=[...new Set(ms.flatMap(m=>m.actions||[]))];acts={};
-  if(ids.length){const a=await db.from("admin_pending_actions").select("id,summary,status,result").in("id",ids);(a.data||[]).forEach(x=>acts[x.id]=x)}
-  $("asxMsgs").innerHTML=ms.map(bubble).join("")||"";if(!ms.length)welcome();scroll();threads();
+ const msgs=()=>$("asxMsgs"),scroll=()=>{msgs().scrollTop=msgs().scrollHeight};
+ function welcome(){msgs().innerHTML='<div class="asx-row"><div class="asx-b">Salaan! Waxaan ahay Admin Assistant. Ii sheeg waxa aad rabto: raadi user, eeg dhibco ama dib-u-eegisyada AI, soo jeedi beddel dhibco, ama u dir fariin. Isbeddel kasta waa inaad xaqiijisaa.</div></div>'}
+ async function pendingActs(){
+  const a=await db.from("admin_actions").select("id,kind,summary").eq("status","pending").order("created_at",{ascending:false}).limit(20);
+  return a.data||[]}
+ async function init(){
+  if(ready)return;ready=true;
+  const l=document.querySelector(".asx-l");if(l)l.style.display="none";
+  const h=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:false}).limit(30);
+  if(h.error){msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ Chat is not set up yet. Run <b>admin_chat.sql</b> in Supabase SQL Editor. ('+esc(h.error.message)+')</div></div>';return}
+  const ms=(h.data||[]).reverse().map(m=>({role:m.role==="admin"?"user":"assistant",content:m.content,created_at:m.created_at}));
+  const p=(await pendingActs()).map(x=>({...x,status:"pending"}));
+  msgs().innerHTML=ms.map(bubble).join("")||"";if(!ms.length)welcome();
+  if(p.length){msgs().insertAdjacentHTML("beforeend",bubble({role:"assistant",content:"Changes waiting for your confirmation:",actions:p}))}
+  scroll();
  }
- const scroll=()=>{const m=$("asxMsgs");m.scrollTop=m.scrollHeight};
  async function send(text){
   if(busy||!text.trim())return;busy=true;$("asxSend").disabled=true;$("asxIn").value="";
-  if(!tid&&$("asxMsgs").querySelector(".asx-row")&&!$("asxMsgs").querySelector(".me"))$("asxMsgs").innerHTML="";
-  $("asxMsgs").insertAdjacentHTML("beforeend",bubble({role:"user",content:text}));
-  $("asxMsgs").insertAdjacentHTML("beforeend",'<div class="asx-row" id="asxTyping"><div class="asx-b"><span class="asx-dots"><i></i><i></i><i></i></span></div></div>');scroll();
-  let r;try{r=await db.functions.invoke("admin-assistant",{body:{thread_id:tid,message:text}})}catch(e){r={error:e}}
+  if(msgs().querySelector(".asx-row")&&!msgs().querySelector(".me")&&msgs().textContent.indexOf("Salaan!")>-1)msgs().innerHTML="";
+  msgs().insertAdjacentHTML("beforeend",bubble({role:"user",content:text}));
+  msgs().insertAdjacentHTML("beforeend",'<div class="asx-row" id="asxTyping"><div class="asx-b"><span class="asx-dots"><i></i><i></i><i></i></span></div></div>');scroll();
+  const to=new Promise(ok=>setTimeout(()=>ok({data:null,error:{context:{json:async()=>({error:"The AI took too long (60s). Check Supabase > Edge Functions > admin-chat > Logs."})}}}),60000));
+  let r;try{r=await Promise.race([db.functions.invoke("admin-chat",{body:{message:text}}),to])}catch(e){r={error:{context:{json:async()=>({error:String(e&&e.message||e)})}}}}
   $("asxTyping")&&$("asxTyping").remove();
   let d=r.data,err=null;
-  if(r.error){err="Could not reach the assistant.";try{err=(await r.error.context.json()).error||err}catch(e){}}
-  if(err){$("asxMsgs").insertAdjacentHTML("beforeend",'<div class="asx-row"><div class="asx-b">⚠ '+esc(err)+'</div></div>')}
-  else{tid=d.thread_id;if(d.actions&&d.actions.length){const a=await db.from("admin_pending_actions").select("id,summary,status,result").in("id",d.actions);(a.data||[]).forEach(x=>acts[x.id]=x)}
-   $("asxMsgs").insertAdjacentHTML("beforeend",bubble({role:"assistant",content:d.reply,actions:d.actions}));threads()}
+  if(r.error||!d||!d.reply){err="Could not reach the assistant.";try{err=(await r.error.context.json()).error||err}catch(e){}}
+  if(err)msgs().insertAdjacentHTML("beforeend",'<div class="asx-row"><div class="asx-b">⚠ '+esc(err)+'</div></div>');
+  else msgs().insertAdjacentHTML("beforeend",bubble({role:"assistant",content:d.reply,actions:(d.actions||[]).map(a=>({id:a.id,summary:a.summary,status:"pending"}))}));
   scroll();busy=false;$("asxSend").disabled=false;$("asxIn").focus();
  }
- async function decide(id,op){
-  const btns=document.querySelectorAll('[data-a="'+id+'"] button');btns.forEach(b=>b.disabled=true);
-  let r;try{r=await db.functions.invoke("admin-assistant",{body:{op,action_id:id}})}catch(e){r={error:e}}
-  let d=r.data;if(r.error){d={status:"failed",result:"Request failed"};try{d.result=(await r.error.context.json()).error||d.result}catch(e){}}
-  acts[id]={...acts[id],status:d.status,result:d.result};
-  document.querySelectorAll('[data-a="'+id+'"]').forEach(el=>el.outerHTML=actHtml(id));
+ async function decide(id,ok){
+  document.querySelectorAll('[data-a="'+id+'"] button').forEach(b=>b.disabled=true);
+  const r=ok?await db.rpc("admin_apply_action",{p_action:id}):await db.rpc("admin_cancel_action",{p_action:id});
+  const a={id,summary:(document.querySelector('[data-a="'+id+'"]')||{}).firstChild?.textContent||"",status:r.error?"failed":(ok?"done":"cancelled"),result:r.error?r.error.message:""};
+  document.querySelectorAll('[data-a="'+id+'"]').forEach(el=>el.outerHTML=actHtml(a));
+  if(ok&&!r.error){toast("Done. The contestant was notified.");window.dispatchEvent(new Event("stezeo-ai-changed"))}
  }
- async function init(){if(ready)return;ready=true;await threads();welcome()}
  document.addEventListener("click",e=>{
   if(e.target.closest('.nav[data-page="asst"]')){const t=$("pageTitle");if(t)t.textContent="Admin Assistant";init();return}
-  const n=e.target.closest("#asxNew,#asxNew2");if(n){tid=null;acts={};welcome();threads();return}
-  const t=e.target.closest("[data-t]");if(t&&t.closest("#asxThreads"))return open(t.dataset.t);
-  const ok=e.target.closest("[data-ok]");if(ok)return decide(ok.dataset.ok,"confirm");
-  const no=e.target.closest("[data-no]");if(no)return decide(no.dataset.no,"cancel");
+  const n=e.target.closest("#asxNew,#asxNew2");if(n){welcome();return}
+  const ok=e.target.closest("[data-ok]");if(ok)return decide(ok.dataset.ok,true);
+  const no=e.target.closest("[data-no]");if(no)return decide(no.dataset.no,false);
   const ex=e.target.closest(".asx-ex");if(ex){$("asxIn").value=ex.textContent;$("asxIn").focus()}
  });
  document.addEventListener("submit",e=>{if(e.target.id==="asxForm"){e.preventDefault();send($("asxIn").value)}});
 })();
-
 </script>
 </body>
 </html>o
