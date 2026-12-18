@@ -17,50 +17,22 @@ const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,
 const SIZE=15,ROW=76,RANKS=900000,BUCKET="competition-videos",TIERS={lower:{name:"Lower",fee:7},medium:{name:"Medium",fee:10},high:{name:"High",fee:13}};
 const BOARD="latario_standings";
 
-let user=null,profile="",cycle=null,items=[],skill=null,myReg={},globalRegistrationCount=0,feedback=[],busy=false,globalControl={global_open:false,participant_limit:500},rows=[],total=0,term="",boardPage=0,boardChannel=null;
+let user=null,profile="",profilePhoto=null,cycle=null,items=[],skill=null,myReg={},globalRegistrationCount=0,feedback=[],notifications=[],busy=false,globalControl={global_open:false,participant_limit:500},rows=[],total=0,term="",boardPage=0,boardChannel=null;
 
 const cmp=id=>items.find(x=>String(x.id)===String(id))||{};
 const fmt=x=>x?new Date(x).toLocaleString():"—";
-const isScoredRow=x=>x?.total!==null&&x?.total!==undefined&&!/PENDING/i.test(String(x?.status||""));
+const isScoredRow=x=>x?.total!==null&&x?.total!==undefined&&/^(SCORED|APPROVED)$/i.test(String(x?.status||"").trim());
 const safeUrl=u=>{
   const s=String(u||"").trim();
   if(/^https?:\/\//i.test(s))return s;
   if(/^data:image\/(png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(s))return s;
   return null;
 };
-const profilePhotoValue = p => {
-  if (!p) return null;
-  if (typeof p === "string") return p;
-  if (typeof p === "object") return p.url || p.publicUrl || p.path || p.avatar_url || null;
-  return null;
-};
-const resolveProfilePhoto = photo => {
-  const raw = String(photo || "").trim();
-  if (!raw) return null;
-  const direct = safeUrl(raw);
-  if (direct) return direct;
-
-  // Accept a Supabase Storage path, including "bucket/path/to/photo.jpg".
-  const clean = raw.replace(/^\/+/, "");
-  const knownBuckets = ["avatars", "profile-photos", "profile_photos", "profiles", "user-avatars"];
-  const first = clean.split("/")[0];
-  if (knownBuckets.includes(first) && clean.includes("/")) {
-    const rest = clean.slice(first.length + 1);
-    const result = db.storage.from(first).getPublicUrl(rest);
-    return result?.data?.publicUrl || null;
-  }
-  // If only a storage object path is stored, try the common profile buckets.
-  for (const bucket of knownBuckets) {
-    const result = db.storage.from(bucket).getPublicUrl(clean);
-    if (result?.data?.publicUrl) return result.data.publicUrl;
-  }
-  return null;
-};
 const avatarHtml=(photo,name)=>{
-  const url=resolveProfilePhoto(profilePhotoValue(photo));
+  const url=safeUrl(photo);
   const initial=esc((name||"?").trim()[0]?.toUpperCase()||"?");
-  if(!url)return `<div class="av" aria-label="${esc(name||"Profile")}">${initial}</div>`;
-  return `<div class="av"><img src="${esc(url)}" alt="${esc(name||"Profile")}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">${initial}</div>`;
+  if(!url)return `<div class="av">${initial}</div>`;
+  return `<div class="av"><img src="${esc(url)}" alt="${esc(name||"Profile")}" loading="lazy" onerror="this.remove()">${initial}</div>`;
 };
 
 function normalizeRow(x){
@@ -70,8 +42,8 @@ function normalizeRow(x){
     student_id:x.student_id,
     skill_competition_id:x.skill_competition_id,
     name:x.name||"Participant",
-    profile_photo:x.profile_photo||null,
-    status:scored?"SCORED":"PENDING SCORING",
+    profile_photo:x.profile_photo||x.avatar_url||null,
+    status:scored?"APPROVED":"PENDING SCORING",
     rank:scored&&x.rank!==null&&x.rank!==undefined?Number(x.rank):null,
     total:scored?Number(x.total):null,
     creativity:scored&&x.creativity!==null&&x.creativity!==undefined?Number(x.creativity):null,
@@ -93,8 +65,9 @@ async function boot(){
   const blocked=await db.rpc("is_current_user_blocked");
   if(blocked.error)throw new Error("Could not verify account access. Please refresh or contact support.");
   if(blocked.data===true){document.querySelector("main.wrap").innerHTML='<div class="err">Your STEZEO account has been blocked by an administrator. Contact STEZEO support if you believe this is a mistake.</div>';document.querySelector(".hero").style.display="none";document.querySelector("#logout").style.display="inline-block";return}
-  const p=await db.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  const p=await db.from("profiles").select("full_name,profile_photo").eq("id",user.id).maybeSingle();
   profile=p.data?.full_name||user.email||"Participant";
+  profilePhoto=p.data?.profile_photo||null;
   $("uName").value=profile;
   await loadAll();
   setInterval(tick,1000);
@@ -151,6 +124,9 @@ function subscribeBoardRealtime(skillId){
     .on("postgres_changes",{event:"*",schema:"public",table:"competition_submissions",filter:`skill_competition_id=eq.${skillId}`},async()=>{
       try{await loadBoard();await mine();await checkReviews()}catch(e){console.warn("Realtime refresh failed",e)}
     })
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"latario_notifications",filter:`student_id=eq.${user.id}`},async()=>{
+      try{await mine();await checkReviews()}catch(e){console.warn("Notification refresh failed",e)}
+    })
     .subscribe();
 }
 
@@ -166,45 +142,6 @@ function choose(id){
 }
 $("sk").onclick=e=>{const b=e.target.closest("[data-skill]");if(b)choose(b.dataset.skill)};
 
-async function enrichBoardProfiles(boardRows){
-  const ids = [...new Set((boardRows || []).map(x => x.student_id).filter(Boolean).map(String))];
-  if (!ids.length) return boardRows || [];
-
-  // Match the profile lookup used by user.html:
-  // the participant may be stored under profiles.id or profiles.user_id.
-  // avatar_url is the primary profile-photo field on that page.
-  const [byAuthId, byUserId] = await Promise.all([
-    db.from("profiles").select("*").in("id", ids),
-    db.from("profiles").select("*").in("user_id", ids)
-  ]);
-
-  if (byAuthId.error && byUserId.error) {
-    console.warn("Could not load participant profiles; using any photo already on standings rows.", byAuthId.error, byUserId.error);
-    return boardRows || [];
-  }
-
-  const profileMap = new Map();
-  for (const profileRow of [...(byAuthId.data || []), ...(byUserId.data || [])]) {
-    if (profileRow.id) profileMap.set(String(profileRow.id), profileRow);
-    if (profileRow.user_id) profileMap.set(String(profileRow.user_id), profileRow);
-  }
-
-  return (boardRows || []).map(row => {
-    const profileRow = profileMap.get(String(row.student_id));
-    const photo = profileRow && (
-      profileRow.avatar_url ||
-      profileRow.photo ||
-      profileRow.profile_photo ||
-      profileRow.photo_url ||
-      profileRow.profile_image ||
-      profileRow.image_url ||
-      profileRow.avatar ||
-      profileRow.picture
-    );
-    return { ...row, profile_photo: photo || row.profile_photo || null };
-  });
-}
-
 async function loadBoard(){
   if(!skill)return;
   const q=term.trim(),numeric=q.match(/^#?\s*(\d+)$/),from=boardPage*SIZE,to=from+SIZE-1;
@@ -213,18 +150,22 @@ async function loadBoard(){
   const r=await req.order("rank",{ascending:true,nullsFirst:false}).order("entry_no",{ascending:true}).range(q?0:from,q?SIZE-1:to);
   if(r.error)throw r.error;
 
-  const boardData = await enrichBoardProfiles(r.data || []);
-  rows=boardData.map(normalizeRow).sort((a,b)=>{
+  rows=(r.data||[]).map(normalizeRow).sort((a,b)=>{
     if(a._scored!==b._scored)return a._scored?-1:1;
-    if(a._scored&&b._scored&&(a.rank??999999)!==(b.rank??999999))return (a.rank??999999)-(b.rank??999999);
+    if(a._scored&&b._scored){
+      if((a.total??-1)!==(b.total??-1))return (b.total??-1)-(a.total??-1);
+      if((a.creativity??-1)!==(b.creativity??-1))return (b.creativity??-1)-(a.creativity??-1);
+      if((a.quality??-1)!==(b.quality??-1))return (b.quality??-1)-(a.quality??-1);
+      if((a.storytelling??-1)!==(b.storytelling??-1))return (b.storytelling??-1)-(a.storytelling??-1);
+      if((a.rank??999999)!==(b.rank??999999))return (a.rank??999999)-(b.rank??999999);
+    }
     return (Number(a.entry_no)||999999)-(Number(b.entry_no)||999999);
   });
   total=r.count??rows.length;
 
   const topRes=await db.from(BOARD).select("*").eq("skill_competition_id",skill).not("total","is",null).not("rank","is",null).order("rank",{ascending:true}).range(0,2);
   if(topRes.error)throw topRes.error;
-  const topData = await enrichBoardProfiles(topRes.data || []);
-  const top=topData.map(normalizeRow).sort((a,b)=>(a.rank??999999)-(b.rank??999999));
+  const top=(topRes.data||[]).map(normalizeRow).sort((a,b)=>(a.rank??999999)-(b.rank??999999));
 
   $("pod").innerHTML=[1,0,2].map(idx=>{
     const x=top[idx];
@@ -234,7 +175,7 @@ async function loadBoard(){
   $("podMsg").textContent="Top 3 · ranked by the database after approval.";
 
   $("list").innerHTML=rows.map(x=>{
-    const badge=x._scored?`<span class="scored-tag">SCORED</span>`:`<span class="pending-tag">PENDING SCORING</span>`;
+    const badge=x._scored?`<span class="scored-tag">APPROVED</span>`:`<span class="pending-tag">PENDING SCORING</span>`;
     return `<div class="gt gr">
       <div><span class="rk">${esc(x._scored&&x.rank!==null?x.rank:"—")}</span></div>
       <div>${avatarHtml(x.profile_photo,x.name)}</div>
@@ -282,6 +223,12 @@ async function xhrUpload(path,file,token,onp){return new Promise((resolve,reject
 
 async function aiReview(file,comp,vn){
   try{
+    const existing=await db.from("competition_submissions").select("id,video_code,review_status,review_locked").eq("skill_competition_id",comp).eq("student_id",user.id).eq("video_no",vn).maybeSingle();
+    if(existing.data&&(existing.data.review_locked===true||String(existing.data.review_status||"").toUpperCase()==="APPROVED")){
+      $("rvBanner").textContent=`${existing.data.video_code||"Video"} is already APPROVED and locked.`;
+      $("rvBanner").classList.remove("hide");
+      return;
+    }
     const u=URL.createObjectURL(file),v=document.createElement("video");
     v.muted=true;v.preload="auto";v.src=u;
     await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no;setTimeout(()=>no(Error("Video decode timeout")),20000)});
@@ -349,7 +296,7 @@ $("uGo").onclick=async()=>{
     const sess=await db.auth.getSession();
     const path=`${user.id}/${comp}/video-${vn}-${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
     await xhrUpload(path,f,sess.data.session.access_token,p=>m.textContent="Uploading "+Math.round(p*100)+"%");
-    const saved=await db.from("competition_submissions").upsert({skill_competition_id:comp,student_id:user.id,video_no:vn,video_path:path,status:"submitted"},{onConflict:"skill_competition_id,student_id,video_no"});
+    const saved=await db.from("competition_submissions").upsert({skill_competition_id:comp,student_id:user.id,video_no:vn,video_path:path,status:"submitted",review_status:"PENDING"},{onConflict:"skill_competition_id,student_id,video_no"});
     if(saved.error)throw saved.error;
     $("upM").classList.add("hide");
     $("rvBanner").textContent="Video uploaded. PENDING SCORING — Gemini AI is reviewing it now.";
@@ -368,17 +315,26 @@ async function mine(){
   const r=await db.from("competition_registrations").select("skill_competition_id,status").eq("student_id",user.id);
   if(r.error)throw r.error;
   $("mine").innerHTML=(r.data||[]).map(x=>`<div class="row" style="padding:8px;border-bottom:1px solid #ffffff15"><span>${esc(cmp(x.skill_competition_id).name||"Latario")}</span><b>${esc(x.status)}</b></div>`).join("")||"You have not registered yet.";
-  const s=await db.from("competition_submissions").select("skill_competition_id,video_no,status,points").eq("student_id",user.id).order("video_no",{ascending:false});
+  const s=await db.from("competition_submissions").select("skill_competition_id,video_no,video_code,status,review_status,points").eq("student_id",user.id).order("video_no",{ascending:false});
   if(!s.error)$("mine").innerHTML+=(s.data||[]).map(x=>{
-    const label=String(x.status||"").toLowerCase()==="reviewed"&&x.points!==null?"SCORED":"PENDING SCORING";
-    return `<div class="row" style="padding:8px;border-bottom:1px solid #ffffff15"><span>${esc(cmp(x.skill_competition_id).name||"Latario")} · video #${x.video_no}</span><span>${esc(label)}</span></div>`;
+    const rev=String(x.review_status||x.status||"").toUpperCase();
+    const label=rev==="APPROVED"||rev==="REVIEWED"&&x.points!==null?rev:"PENDING SCORING";
+    const code=x.video_code?` (${esc(x.video_code)})`:"";
+    return `<div class="row" style="padding:8px;border-bottom:1px solid #ffffff15"><span>${esc(cmp(x.skill_competition_id).name||"Latario")} · video #${x.video_no}${code}</span><span>${esc(label)}</span></div>`;
   }).join("");
 }
 
 async function checkReviews(){
   const r=await db.from("latario_feedback").select("*").eq("student_id",user.id).not("sent_at","is",null).order("sent_at",{ascending:false}).limit(10);
-  if(r.error)return;feedback=r.data||[];
-  if(feedback.length){$("mine").innerHTML+='<h3>AI video reviews</h3>'+feedback.map((x,i)=>`<div class="row"><span>${esc(x.skill_name||"Latario")} · video #${x.video_no} · ${x.points} points</span><button class="btn" data-review="${i}">View</button></div>`).join("")}
+  if(!r.error){
+    feedback=r.data||[];
+    if(feedback.length){$("mine").innerHTML+='<h3>AI video reviews</h3>'+feedback.map((x,i)=>`<div class="row"><span>${esc(x.skill_name||"Latario")} · video #${x.video_no} · ${x.points} points</span><button class="btn" data-review="${i}">View</button></div>`).join("")}
+  }
+  const n=await db.from("latario_notifications").select("*").eq("student_id",user.id).order("created_at",{ascending:false}).limit(5);
+  if(!n.error){
+    notifications=n.data||[];
+    if(notifications.length){$("mine").innerHTML+='<h3>Notifications</h3>'+notifications.map(x=>`<div class="row" style="padding:6px 0;border-bottom:1px solid #ffffff12"><span><b>${esc(x.title)}</b> — ${esc(x.body)}</span></div>`).join("")}
+  }
 }
 function showReview(x){$("rvTitle").textContent="AI review · video #"+x.video_no;const score=(name,n,txt,max=6)=>`<div class="sc"><div class="row"><b>${name}</b><b>${n}/${max}</b></div><div class="bar2"><i style="width:${Math.max(0,Math.min(100,n/max*100))}%"></i></div><p>${esc(txt||"")}</p></div>`;$("rvBody").innerHTML=`<div class="pts">${x.points}<small style="display:block;font-size:12px;color:var(--mute)">POINTS / 10</small></div>${score("Creativity",x.creativity_score,x.creativity_explanation)}${score("Storytelling",x.storytelling_score,x.storytelling_explanation)}${score("Quality",x.quality_score,x.quality_explanation)}<div class="sc"><b>Feedback</b><p>${esc(x.feedback||x.points_explanation||"")}</p></div>`;$("rvM").classList.remove("hide")}
 $("mine").onclick=e=>{const b=e.target.closest("[data-review]");if(b)showReview(feedback[Number(b.dataset.review)])};
