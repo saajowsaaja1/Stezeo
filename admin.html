@@ -74,33 +74,57 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 .lvframes{display:flex;gap:6px;overflow:auto;margin-top:8px}.lvframes img{height:54px;border-radius:6px}
 </style>
 <style id="asx-style">
-#asst .asx{display:grid;grid-template-columns:270px 1fr 260px;height:calc(100vh - 150px);min-height:520px;background:#161a2b;border:1px solid #ffffff14;border-radius:18px;overflow:hidden;color:#e8e6f5}
-#asst .asx-l,#asst .asx-r{background:#12162a;padding:14px;overflow:auto}#asst .asx-r{border-left:1px solid #ffffff10}#asst .asx-l{border-right:1px solid #ffffff10}
+#asst .asx{display:grid;grid-template-columns:250px minmax(0,1fr) 250px;grid-template-rows:minmax(0,1fr);height:calc(100vh - 150px);height:calc(100dvh - 150px);min-height:460px;background:#161a2b;border:1px solid #ffffff14;border-radius:18px;overflow:hidden;color:#e8e6f5}
+#asst .asx-l,#asst .asx-r{background:#12162a;padding:14px;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+#asst .asx-r{border-left:1px solid #ffffff10}#asst .asx-l{border-right:1px solid #ffffff10}
 #asst .asx-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-#asst .asx-new{border:0;border-radius:10px;padding:7px 12px;font-weight:700;color:#fff;background:linear-gradient(110deg,#f43f5e,#7c3aed);cursor:pointer}
+#asst .asx-new{border:0;border-radius:10px;padding:8px 12px;font-weight:700;color:#fff;background:linear-gradient(110deg,#f43f5e,#7c3aed);cursor:pointer;touch-action:manipulation;white-space:nowrap}
 #asst .asx-t{padding:11px 12px;border-radius:12px;margin-bottom:8px;cursor:pointer;background:#1a1f35}
 #asst .asx-t.on{background:linear-gradient(110deg,#f43f5e,#7c3aed);color:#fff}
 #asst .asx-t b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#asst .asx-t small{opacity:.7;font-size:11px}
-#asst .asx-c{display:flex;flex-direction:column;min-width:0}
-#asst .asx-top{padding:12px 18px;border-bottom:1px solid #ffffff10;display:flex;align-items:center;gap:10px}
-#asst .asx-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e}
-#asst .asx-m{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
-#asst .asx-row{display:flex;flex-direction:column;max-width:78%}#asst .asx-row.me{align-self:flex-end;align-items:flex-end}
-#asst .asx-b{padding:11px 15px;border-radius:14px;color:#fff;font-size:14px;line-height:1.5;word-break:break-word;background:linear-gradient(120deg,#fb923c,#ef4444)}
+#asst .asx-c{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+#asst .asx-top{flex:none;padding:12px 16px;border-bottom:1px solid #ffffff10;display:flex;align-items:center;gap:10px}
+#asst .asx-ttl{flex:1;min-width:0}
+#asst .asx-dot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;flex:none}
+#asst #asxSel{display:none;width:auto;max-width:150px;padding:8px 10px;font-size:16px}
+#asst #asxNew2{display:none}
+#asst .asx-mw{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#asst .asx-m{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column}
+#asst .asx-row{display:flex;flex-direction:column;max-width:82%;align-self:flex-start;margin-bottom:12px;flex:none}
+#asst .asx-row.me{align-self:flex-end;align-items:flex-end}
+#asst .asx-b{padding:11px 15px;border-radius:14px;color:#fff;font-size:14px;line-height:1.5;word-break:break-word;overflow-wrap:anywhere;background:linear-gradient(120deg,#fb923c,#ef4444);-webkit-user-select:text;user-select:text}
+#asst .asx-b[draggable="true"]{cursor:grab}
+#asst .asx-b.dragging{opacity:.45}
 #asst .asx-row.me .asx-b{background:linear-gradient(120deg,#ec4899,#7c3aed)}
-#asst .asx-time{font-size:11px;color:#8d8aa8;margin:4px 4px 0}
+#asst .asx-meta{display:flex;align-items:center;gap:10px;margin:4px 4px 0}
+#asst .asx-time{font-size:11px;color:#8d8aa8}
+#asst .asx-qb{border:0;background:transparent;color:#a78bfa;font-size:11px;font-weight:700;cursor:pointer;padding:4px 2px;touch-action:manipulation}
+#asst .asx-qb:hover{color:#c4b5fd}
+#asst .asx-q{border-left:3px solid #ffffff90;background:#0000002e;padding:6px 10px;margin:0 0 8px;border-radius:8px;font-size:12.5px;opacity:.95}
 #asst .asx-act{margin-top:8px;padding:10px 12px;border-radius:12px;background:#0d1020cc;border:1px solid #ffffff22;font-size:13px}
 #asst .asx-act .bt{display:flex;gap:8px;margin-top:8px}
-#asst .asx-act button{border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;color:#fff;background:#10b981}#asst .asx-act button.x{background:#475569}
+#asst .asx-act button{border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;color:#fff;background:#10b981;touch-action:manipulation}#asst .asx-act button.x{background:#475569}
 #asst .asx-st{font-weight:700;margin-top:6px}.asx-st.done{color:#34d399}.asx-st.failed{color:#fb7185}.asx-st.cancelled{color:#94a3b8}
-#asst form{display:flex;gap:10px;padding:12px 16px;border-top:1px solid #ffffff10;background:#12162a}
-#asst form input{flex:1;background:#1a1f35;border:1px solid #ffffff14;border-radius:12px;padding:12px 14px;color:#fff;font:inherit;min-width:0}
-#asst form button{border:0;border-radius:12px;padding:0 20px;font-weight:700;color:#fff;background:linear-gradient(110deg,#f43f5e,#7c3aed);cursor:pointer}#asst form button:disabled{opacity:.5}
+#asst .asx-jump{display:none;position:absolute;right:16px;bottom:12px;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff30;background:#241a4a;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 6px 18px #0008;z-index:2}
+#asst .asx-jump.show{display:block}
+#asst .asx-comp{flex:none;border-top:1px solid #ffffff10;background:#12162a;padding:10px 12px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));transition:.15s}
+#asst .asx-comp.drag{background:#a78bfa22;box-shadow:inset 0 0 0 2px #a78bfa}
+#asst .asx-chips{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#asst .asx-chips.has{display:flex}
+#asst .asx-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 6px 5px 10px;border-radius:99px;background:#a78bfa26;border:1px solid #a78bfa66;font-size:12px;color:#e9e2fa}
+#asst .asx-chip b{color:#c4b5fd;font-size:11px}
+#asst .asx-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+#asst .asx-chip button{border:0;background:#ffffff1c;color:#fff;border-radius:50%;width:22px;height:22px;line-height:20px;cursor:pointer;padding:0;flex:none}
+#asst form{display:flex;align-items:flex-end;gap:8px;margin:0}
+#asst form textarea{flex:1;min-width:0;resize:none;max-height:140px;background:#1a1f35;border:1px solid #ffffff14;border-radius:12px;padding:11px 14px;color:#fff;font:inherit;font-size:16px;line-height:1.4;outline:none;-webkit-appearance:none;appearance:none}
+#asst form textarea:focus{border-color:#8b5cf6}
+#asst form button{border:0;border-radius:12px;padding:0 20px;height:44px;font-weight:700;color:#fff;background:linear-gradient(110deg,#f43f5e,#7c3aed);cursor:pointer;touch-action:manipulation}#asst form button:disabled{opacity:.5}
+#asst .asx-hint{font-size:11px;color:#8d8aa8;margin-top:6px}
 #asst .asx-r h4{margin:6px 0 8px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#a78bfa}#asst .asx-r ul{margin:0 0 14px 18px;padding:0;font-size:13px;color:#cfcbe8}
 #asst .asx-ex{display:block;width:100%;text-align:left;margin-bottom:7px;border:1px solid #ffffff1c;background:#1a1f35;color:#e8e6f5;border-radius:10px;padding:8px 10px;font-size:12px;cursor:pointer}#asst .asx-ex:hover{border-color:#8b5cf6}
 #asst .asx-dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#fff;animation:asxd 1s infinite}#asst .asx-dots i:nth-child(2){animation-delay:.2s}#asst .asx-dots i:nth-child(3){animation-delay:.4s}@keyframes asxd{50%{opacity:.25}}
-@media(max-width:1100px){#asst .asx{grid-template-columns:220px 1fr}#asst .asx-r{display:none}}
-@media(max-width:760px){#asst .asx{grid-template-columns:1fr}#asst .asx-l{display:none}#asst .asx-row{max-width:92%}}
+@media(max-width:1100px){#asst .asx{grid-template-columns:230px minmax(0,1fr)}#asst .asx-r{display:none}}
+@media(max-width:760px){#asst .asx{grid-template-columns:minmax(0,1fr);height:calc(100vh - 125px);height:calc(100dvh - 125px);border-radius:14px}#asst .asx-l{display:none}#asst #asxSel{display:block}#asst #asxNew2{display:inline-block}#asst .asx-row{max-width:92%}#asst .asx-m{padding:12px}#asst .asx-sub{display:none}}
 </style>
 <style id="ai-style">
 #aimon .aistats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
@@ -221,12 +245,18 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 </div></section>
 <div class="lvmodal lvhide" id="lvM"><div class="lvbox" id="lvMB"></div></div>
 <section class="page" id="asst"><div class="asx">
- <aside class="asx-l"><div class="asx-h"><b>Chats</b><button class="asx-new" id="asxNew">+ New chat</button></div><div id="asxThreads"></div></aside>
- <main class="asx-c"><div class="asx-top"><span class="asx-dot"></span><div><b>Admin Assistant</b><div class="muted" style="font-size:12px" id="asxSub">Ask or give a command. Changes need your confirmation.</div></div><button class="asx-new" id="asxNew2" style="margin-left:auto;display:none">New</button></div>
-  <div class="asx-m" id="asxMsgs"></div>
-  <form id="asxForm"><input id="asxIn" placeholder="Type a message or a command…" autocomplete="off"><button id="asxSend">Send</button></form></main>
+ <aside class="asx-l"><div class="asx-h"><b>Chats</b><button type="button" class="asx-new" id="asxNew">+ New Chat</button></div><div id="asxThreads"></div></aside>
+ <main class="asx-c">
+  <div class="asx-top"><span class="asx-dot"></span><div class="asx-ttl"><b>Admin Assistant</b><div class="muted asx-sub" style="font-size:12px" id="asxSub">Ask or give a command. Changes need your confirmation.</div></div><select id="asxSel" class="field"></select><button type="button" class="asx-new" id="asxNew2">+ New Chat</button></div>
+  <div class="asx-mw"><div class="asx-m" id="asxMsgs"></div><button type="button" class="asx-jump" id="asxJump" aria-label="Jump to latest">↓</button></div>
+  <div class="asx-comp" id="asxDrop">
+   <div class="asx-chips" id="asxChips"></div>
+   <form id="asxForm"><textarea id="asxIn" rows="1" placeholder="Type a message or a command…" autocomplete="off" enterkeyhint="send"></textarea><button id="asxSend" type="submit">Send</button></form>
+   <div class="asx-hint">Drag a message here, or tap ❝ Quote, to build on it.</div>
+  </div>
+ </main>
  <aside class="asx-r"><h4>I can</h4><ul><li>Find users and show their scores</li><li>Read AI video reviews and statistics</li><li>Change Creativity / Storytelling / Quality scores (you confirm)</li><li>Send a notification to a user (you confirm)</li><li>Answer admin questions</li></ul>
-  <h4>Try</h4><button class="asx-ex">Give me an overview of the platform</button><button class="asx-ex">Raadi Sagal oo i tus dhibcaheeda</button><button class="asx-ex">Ku beddel dhibcaha Sagal Video Editing: Creativity 90, Storytelling 85, Quality 88</button><button class="asx-ex">Show the 5 lowest scores</button></aside>
+  <h4>Try</h4><button type="button" class="asx-ex">Give me an overview of the platform</button><button type="button" class="asx-ex">Raadi Sagal oo i tus dhibcaheeda</button><button type="button" class="asx-ex">Ku beddel dhibcaha Sagal Video Editing: Creativity 90, Storytelling 85, Quality 88</button><button type="button" class="asx-ex">Show the 5 lowest scores</button></aside>
 </div></section>
 
   <section class="page" id="aimon"><div class="panel"><div class="panelhead"><div><h3>Review Monitoring Center</h3><div class="muted">Every AI review, exactly as the AI wrote it and as the contestant received it</div></div><div class="actions"><button class="btn ghost sm" id="aiRf">Refresh</button></div></div>
@@ -816,18 +846,46 @@ async function save(send){
 <script>
 (()=>{
  const db=window.supabase.createClient("https://vifqcjkdgchcrmfppmtu.supabase.co","sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV",{auth:{persistSession:true,autoRefreshToken:true}});
- const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- let ready=false,busy=false,loading=false,thread=null,threads=[];
- const rich=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const MAX_RECENT=8,MAX_CHARS=1500,MAX_QUOTES=3,QUOTE_CHARS=1200;
+ const DND=!!(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches); /* real drag & drop on mouse devices; touch devices use the Quote button */
+ let ready=false,busy=false,loading=false,thread=null,threads=[],chat=[],quotes=[],seq=0,sid=newSid();
+ function newSid(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+ const roleOf=r=>(r==="admin"||r==="user")?"user":"assistant";
+ const label=r=>r==="user"?"Admin":"Assistant";
+ const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+ function rich(t){
+  const out=[];let q=[];
+  const flush=()=>{if(q.length){out.push('<div class="asx-q">'+inline(q.join("\n"))+'</div>');q=[]}};
+  String(t||"").split("\n").forEach(l=>{if(l.startsWith("> ")||l===">"){q.push(l.slice(2));return}flush();out.push(inline(l)+"<br>")});
+  flush();
+  return out.join("").replace(/(<br>)+$/,"");
+ }
  const hm=x=>new Date(x||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  const toast=t=>{const e=$("toast");if(e){e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4500)}};
- const roleOf=r=>(r==="admin"||r==="user")?"user":"assistant";
- const st=document.createElement("style");st.textContent="#asxSel{display:none;max-width:200px;margin-left:auto}@media(max-width:760px){#asxSel{display:block}}";document.head.appendChild(st);
+ const msgs=()=>$("asxMsgs");
+ /* ---------- scrolling ---------- */
+ function toBottom(){const m=msgs();if(!m)return;const go=()=>{m.scrollTop=m.scrollHeight};go();requestAnimationFrame(go);setTimeout(go,60)}
+ function updJump(){const m=msgs(),j=$("asxJump");if(!m||!j)return;j.classList.toggle("show",m.scrollHeight-m.scrollTop-m.clientHeight>160)}
+ msgs().addEventListener("scroll",updJump,{passive:true});
+ /* ---------- rendering ---------- */
  function actHtml(a){
-  return `<div class="asx-act" data-a="${esc(a.id)}">${esc(a.summary)}${a.status==="pending"?`<div class="bt"><button data-ok="${esc(a.id)}">Confirm</button><button class="x" data-no="${esc(a.id)}">Cancel</button></div>`:`<div class="asx-st ${a.status}">${a.status==="done"?"✓ Done":a.status==="failed"?"✗ Failed: "+esc(a.result||""):"Cancelled"}</div>`}</div>`}
- function bubble(m){const me=m.role==="user";return `<div class="asx-row ${me?"me":""}"><div class="asx-b">${rich(m.content)}${(m.actions||[]).map(actHtml).join("")}</div><div class="asx-time">${hm(m.created_at)}</div></div>`}
- const msgs=()=>$("asxMsgs"),scroll=()=>{msgs().scrollTop=msgs().scrollHeight};
+  return `<div class="asx-act" data-a="${esc(a.id)}">${esc(a.summary)}${a.status==="pending"?`<div class="bt"><button type="button" data-ok="${esc(a.id)}">Confirm</button><button type="button" class="x" data-no="${esc(a.id)}">Cancel</button></div>`:`<div class="asx-st ${a.status}">${a.status==="done"?"✓ Done":a.status==="failed"?"✗ Failed: "+esc(a.result||""):"Cancelled"}</div>`}</div>`}
+ function bubble(m){
+  const me=m.role==="user";
+  return `<div class="asx-row ${me?"me":""}"><div class="asx-b" draggable="${DND?"true":"false"}" data-mid="${esc(m.id)}">${rich(m.content)}${(m.actions||[]).map(actHtml).join("")}</div><div class="asx-meta"><span class="asx-time">${hm(m.created_at)}</span><button type="button" class="asx-qb" data-quote="${esc(m.id)}" aria-label="Quote this message">❝ Quote</button></div></div>`}
  function welcome(){msgs().innerHTML='<div class="asx-row"><div class="asx-b">Salaan! Waxaan ahay Admin Assistant. Ii sheeg waxa aad rabto: raadi user, eeg dhibco ama dib-u-eegisyada AI, soo jeedi beddel dhibco, ama u dir fariin. Isbeddel kasta waa inaad xaqiijisaa.</div></div>'}
+ function renderAll(){if(!chat.length){welcome();updJump();return}msgs().innerHTML=chat.map(bubble).join("");toBottom();updJump()}
+ function addMsg(role,content,actions){
+  const m={id:"m"+(++seq),role,content,created_at:new Date().toISOString(),actions:actions||[]};
+  if(!chat.length)msgs().innerHTML="";
+  chat.push(m);msgs().insertAdjacentHTML("beforeend",bubble(m));toBottom();return m;
+ }
+ function showErr(t){msgs().insertAdjacentHTML("beforeend",'<div class="asx-row"><div class="asx-b">⚠ '+esc(t)+'</div></div>');toBottom()}
+ function showTyping(){msgs().insertAdjacentHTML("beforeend",'<div class="asx-row" id="asxTyping"><div class="asx-b"><span class="asx-dots"><i></i><i></i><i></i></span></div></div>');toBottom()}
+ function hideTyping(){const t=$("asxTyping");if(t)t.remove()}
+ function autoGrow(){const t=$("asxIn");if(!t)return;t.style.height="auto";t.style.height=Math.min(t.scrollHeight,140)+"px"}
  async function functionError(error){
   let message=(error&&error.message)||"The Supabase Function request failed.";
   const c=error&&error.context;
@@ -843,37 +901,63 @@ async function save(send){
   }
   return message;
  }
+ /* ---------- quotes (drag & drop / Quote button) ---------- */
+ function addQuote(role,content){
+  content=String(content||"").trim();if(!content)return;
+  if(quotes.some(q=>q.content===content.slice(0,QUOTE_CHARS)))return toast("Already attached");
+  if(quotes.length>=MAX_QUOTES)return toast("You can attach up to "+MAX_QUOTES+" messages.");
+  quotes.push({role,content:content.slice(0,QUOTE_CHARS)});renderChips();
+  if(DND){const i=$("asxIn");if(i)i.focus()}
+ }
+ function renderChips(){
+  const c=$("asxChips");if(!c)return;
+  c.innerHTML=quotes.map((q,i)=>`<span class="asx-chip"><b>${label(q.role)}</b><span>${esc(q.content.replace(/\s+/g," ").slice(0,70))}${q.content.length>70?"…":""}</span><button type="button" data-rmq="${i}" aria-label="Remove">×</button></span>`).join("");
+  c.classList.toggle("has",quotes.length>0);
+ }
+ document.addEventListener("dragstart",e=>{
+  const b=e.target.closest&&e.target.closest("#asxMsgs .asx-b[data-mid]");if(!b)return;
+  const m=chat.find(x=>x.id===b.dataset.mid);if(!m){e.preventDefault();return}
+  try{e.dataTransfer.setData("application/x-asx-msg",m.id);e.dataTransfer.setData("text/plain",m.content);e.dataTransfer.effectAllowed="copy"}catch(_){}
+  b.classList.add("dragging");
+ });
+ document.addEventListener("dragend",()=>{document.querySelectorAll("#asxMsgs .asx-b.dragging").forEach(x=>x.classList.remove("dragging"));const d=$("asxDrop");if(d)d.classList.remove("drag")});
+ (()=>{
+  const dz=$("asxDrop");
+  ["dragenter","dragover"].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();try{e.dataTransfer.dropEffect="copy"}catch(_){}dz.classList.add("drag")}));
+  dz.addEventListener("dragleave",e=>{if(!e.relatedTarget||!dz.contains(e.relatedTarget))dz.classList.remove("drag")});
+  dz.addEventListener("drop",e=>{
+   e.preventDefault();dz.classList.remove("drag");
+   const dt=e.dataTransfer;if(!dt)return;
+   const id=dt.getData("application/x-asx-msg"),m=id&&chat.find(x=>x.id===id);
+   if(m)addQuote(m.role,m.content);
+   else{const t=dt.getData("text/plain");if(t)addQuote("user",t)}
+  });
+ })();
  /* ---------- saved chats (threads) ---------- */
  function drawThreads(){
   const box=$("asxThreads");
   if(box)box.innerHTML=threads.map(t=>`<div class="asx-t ${t.id===thread?"on":""}" data-t="${esc(t.id)}"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${esc(t.title)}</b><span data-td="${esc(t.id)}" title="Delete chat" style="cursor:pointer;opacity:.7">✕</span></div><small>${new Date(t.updated_at).toLocaleDateString()}</small></div>`).join("")||'<div class="muted" style="font-size:12px">No saved chats yet.</div>';
   const sel=$("asxSel");
-  if(sel)sel.innerHTML='<option value="">+ New chat</option>'+threads.map(t=>`<option value="${esc(t.id)}" ${t.id===thread?"selected":""}>${esc(t.title)}</option>`).join("");
+  if(sel)sel.innerHTML='<option value="">+ New Chat</option>'+threads.map(t=>`<option value="${esc(t.id)}" ${t.id===thread?"selected":""}>${esc(t.title)}</option>`).join("");
  }
  async function loadThreads(){
   const r=await db.from("admin_chat_threads").select("id,title,updated_at").order("updated_at",{ascending:false}).limit(100);
   if(r.error)throw new Error(r.error.message);
   threads=r.data||[];drawThreads();
  }
+ const fromLegacy=rows=>rows.map(m=>({id:"m"+(++seq),role:roleOf(m.role),content:m.content,created_at:m.created_at,actions:[]}));
  async function openThread(id){
-  thread=id;drawThreads();
-  if(!id){welcome();return}
+  thread=id;if(id)sid=id;quotes=[];renderChips();drawThreads();
+  if(!id){chat=[];renderAll();return}
   msgs().innerHTML='<div class="asx-row"><div class="asx-b">Loading chat…</div></div>';
-  let rows=[];
-  const r1=await db.from("admin_chat_log").select("role,content,actions,created_at").eq("thread_id",id).order("created_at",{ascending:true}).limit(1000);
-  if(!r1.error && r1.data && r1.data.length){
-   rows=r1.data;
-  } else {
-   const r2=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(1000);
-   if(r2.error){msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc(r2.error.message)+'</div></div>';return}
-   rows=(r2.data||[]).map(m=>({...m,actions:[]}));
-  }
+  const r=await db.from("admin_chat_log").select("role,content,actions,created_at").eq("thread_id",id).order("created_at",{ascending:true}).limit(1000);
+  if(r.error){msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc(r.error.message)+'</div></div>';return}
+  const rows=r.data||[];
   const ids=[...new Set(rows.flatMap(m=>(m.actions||[]).map(a=>a.id)))];
   let sx={};
   if(ids.length){const a=await db.from("admin_actions").select("id,summary,status,result").in("id",ids);(a.data||[]).forEach(x=>sx[x.id]=x)}
-  msgs().innerHTML=rows.map(m=>bubble({role:roleOf(m.role),content:m.content,created_at:m.created_at,actions:(m.actions||[]).map(a=>{const s=sx[a.id]||{};return{id:a.id,summary:s.summary||a.summary||"Requested action",status:s.status||"pending",result:s.result||""}})})).join("");
-  if(!rows.length)welcome();
-  scroll();
+  chat=rows.map(m=>({id:"m"+(++seq),role:roleOf(m.role),content:m.content,created_at:m.created_at,actions:(m.actions||[]).map(a=>{const s=sx[a.id]||{};return{id:a.id,summary:s.summary||a.summary||"Requested action",status:s.status||"pending",result:s.result||""}})}));
+  renderAll();
  }
  async function ensureThread(text){
   if(thread)return thread;
@@ -881,7 +965,7 @@ async function save(send){
   const title=text.replace(/\s+/g," ").slice(0,40)||"New chat";
   const r=await db.from("admin_chat_threads").insert({admin_id:uid,title}).select("id,title,updated_at").single();
   if(r.error)throw new Error(r.error.message);
-  thread=r.data.id;threads.unshift(r.data);drawThreads();return thread;
+  thread=r.data.id;sid=thread;threads.unshift(r.data);drawThreads();return thread;
  }
  async function saveMsg(role,content,actions){
   if(!thread)return;
@@ -895,96 +979,104 @@ async function save(send){
   const r=await db.from("admin_chat_threads").delete().eq("id",id);
   if(r.error)return toast("Could not delete: "+r.error.message);
   threads=threads.filter(t=>t.id!==id);
-  if(thread===id){thread=null;welcome()}
-  drawThreads();
+  if(thread===id)newChat();else drawThreads();
+ }
+ /* ---------- New Chat: fresh session id, clean screen ---------- */
+ function newChat(){
+  thread=null;sid=newSid();chat=[];quotes=[];renderChips();drawThreads();renderAll();
+  const i=$("asxIn");if(i){i.value="";autoGrow();if(DND)i.focus()}
  }
  async function init(){
   if(ready||loading)return;
   loading=true;
-  const l=document.querySelector(".asx-l");if(l)l.style.display="";
-  const top=document.querySelector("#asst .asx-top");
-  if(top&&!$("asxSel")){const s=document.createElement("select");s.id="asxSel";s.className="field";top.insertBefore(s,$("asxNew2"))}
   msgs().innerHTML='<div class="asx-row"><div class="asx-b">Loading chats…</div></div>';
   try{
    await loadThreads();
-   if(threads[0]){
-    await openThread(threads[0].id);
-   } else {
+   if(threads[0])await openThread(threads[0].id);
+   else{
     const r2=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(1000);
-    if(!r2.error && r2.data && r2.data.length){
-     msgs().innerHTML=r2.data.map(m=>bubble({role:roleOf(m.role),content:m.content,created_at:m.created_at,actions:[]})).join("");
-     scroll();
-    } else {
-     welcome();
-    }
+    chat=(!r2.error&&r2.data&&r2.data.length)?fromLegacy(r2.data):[];renderAll();
    }
-   ready=true;
   }catch(e){
-   const r2=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(1000);
-   if(!r2.error && r2.data && r2.data.length){
-    msgs().innerHTML=r2.data.map(m=>bubble({role:roleOf(m.role),content:m.content,created_at:m.created_at,actions:[]})).join("");
-    scroll();
-    ready=true;
-   } else {
-    msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc((e&&e.message)||"Could not load chats")+'</div></div>';
-    ready=false;
-   }
-  }finally{loading=false}
+   toast("Saved chats unavailable: "+((e&&e.message)||e)+" — run the admin chat SQL in Supabase.");
+   try{
+    const r2=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(1000);
+    chat=(!r2.error&&r2.data&&r2.data.length)?fromLegacy(r2.data):[];
+   }catch(_){chat=[]}
+   renderAll();
+  }finally{ready=true;loading=false}
  }
+ /* ---------- send ---------- */
  async function send(text){
   text=String(text||"").trim();
   if(busy||!text)return;
-  busy=true;$("asxSend").disabled=true;$("asxIn").value="";
+  busy=true;$("asxSend").disabled=true;
+  const q=quotes.slice();quotes=[];renderChips();
+  const blocks=q.map(x=>"> ["+label(x.role)+"] "+x.content.replace(/\n/g,"\n> "));
+  const full=q.length?blocks.join("\n\n")+"\n\n"+text:text;
+  $("asxIn").value="";autoGrow();
+  /* small context only: the last few messages of THIS session */
+  const recent=chat.slice(-MAX_RECENT).map(m=>({role:m.role,content:String(m.content).slice(0,MAX_CHARS)}));
+  addMsg("user",full);
+  showTyping();
   try{
-   if(msgs().querySelector(".asx-row")&&!msgs().querySelector(".me")&&msgs().textContent.indexOf("Salaan!")>-1)msgs().innerHTML="";
-   msgs().insertAdjacentHTML("beforeend",bubble({role:"user",content:text}));
-   msgs().insertAdjacentHTML("beforeend",'<div class="asx-row" id="asxTyping"><div class="asx-b"><span class="asx-dots"><i></i><i></i><i></i></span></div></div>');scroll();
-   try{await ensureThread(text);await saveMsg("admin",text)}catch(e){toast("Chat history is not being saved: "+((e&&e.message)||e))}
+   try{await ensureThread(text);await saveMsg("admin",full)}catch(e){toast("Chat history is not being saved: "+((e&&e.message)||e))}
+   const body={message:full,session_id:thread||sid,recent_messages:recent};
+   if(q.length)body.attachments=q.map(x=>({role:x.role==="user"?"admin":"assistant",content:x.content}));
    let timer=null;
    const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Admin Assistant timed out after 90 seconds. Check Supabase → Edge Functions → admin-chat → Logs.")),90000)});
    let r;
-   try{r=await Promise.race([db.functions.invoke("admin-chat",{body:{message:text}}),timeout])}
+   try{r=await Promise.race([db.functions.invoke("admin-chat",{body}),timeout])}
    finally{if(timer)clearTimeout(timer)}
-   const typing=$("asxTyping");if(typing)typing.remove();
+   hideTyping();
    if(r.error)throw new Error(await functionError(r.error));
    const d=r.data;
    if(!d||typeof d.reply!=="string"||!d.reply.trim())throw new Error((d&&(d.error||d.message))||"The AI function responded, but no reply was returned. Check the admin-chat response format.");
    const acts=Array.isArray(d.actions)?d.actions.filter(a=>a&&a.id).map(a=>({id:a.id,summary:a.summary||"Confirm requested action",status:"pending"})):[];
-   msgs().insertAdjacentHTML("beforeend",bubble({role:"assistant",content:d.reply,actions:acts}));
+   addMsg("assistant",d.reply,acts);
    await saveMsg("assistant",d.reply,acts.map(a=>({id:a.id,summary:a.summary})));
   }catch(e){
-   const typing=$("asxTyping");if(typing)typing.remove();
-   msgs().insertAdjacentHTML("beforeend",'<div class="asx-row"><div class="asx-b">⚠ '+esc((e&&e.message)||"Admin Assistant request failed.")+'</div></div>');
+   hideTyping();showErr((e&&e.message)||"Admin Assistant request failed.");
   }finally{
-   scroll();busy=false;$("asxSend").disabled=false;$("asxIn").focus();
+   busy=false;$("asxSend").disabled=false;toBottom();if(DND)$("asxIn").focus();
   }
  }
+ /* ---------- Confirm / Cancel (unchanged logic) ---------- */
  async function decide(id,ok){
-  const nodes=document.querySelectorAll('[data-a="'+id+'"]');
-  nodes.forEach(el=>el.querySelectorAll("button").forEach(b=>b.disabled=true));
+  document.querySelectorAll('[data-a="'+id+'"] button').forEach(b=>b.disabled=true);
   let error=null;
   try{
    const r=ok?await db.rpc("admin_apply_action",{p_action:id}):await db.rpc("admin_cancel_action",{p_action:id});
    if(r.error)error=r.error.message;
   }catch(e){error=(e&&e.message)||"Could not complete this action."}
+  let found=null;chat.forEach(m=>(m.actions||[]).forEach(a=>{if(a.id===id)found=a}));
   const current=document.querySelector('[data-a="'+id+'"]');
-  const summary=current?current.childNodes[0].textContent.trim():"";
+  const summary=found&&found.summary?found.summary:(current?current.childNodes[0].textContent.trim():"");
   const a={id,summary,status:error?"failed":(ok?"done":"cancelled"),result:error||""};
+  if(found){found.status=a.status;found.result=a.result}
   document.querySelectorAll('[data-a="'+id+'"]').forEach(el=>el.outerHTML=actHtml(a));
   if(!error&&ok){toast("Action completed. The contestant was notified.");window.dispatchEvent(new Event("stezeo-ai-changed"))}
   else if(error)toast("Action failed: "+error);
  }
+ /* ---------- events ---------- */
  document.addEventListener("click",e=>{
-  if(e.target.closest('.nav[data-page="asst"]')){const t=$("pageTitle");if(t)t.textContent="Admin Assistant";init();return}
-  const td=e.target.closest("[data-td]");if(td){e.stopPropagation();delThread(td.dataset.td);return}
-  const th=e.target.closest("#asst [data-t]");if(th){openThread(th.dataset.t);return}
-  const n=e.target.closest("#asxNew,#asxNew2");if(n){thread=null;drawThreads();welcome();return}
-  const ok=e.target.closest("[data-ok]");if(ok)return decide(ok.dataset.ok,true);
-  const no=e.target.closest("[data-no]");if(no)return decide(no.dataset.no,false);
-  const ex=e.target.closest(".asx-ex");if(ex){$("asxIn").value=ex.textContent;$("asxIn").focus()}
+  const T=s=>e.target.closest(s);
+  if(T('.nav[data-page="asst"]')){const t=$("pageTitle");if(t)t.textContent="Admin Assistant";init();setTimeout(()=>{toBottom();updJump()},120);return}
+  if(!T("#asst"))return;
+  const td=T("[data-td]");if(td){e.stopPropagation();delThread(td.dataset.td);return}
+  const th=T("[data-t]");if(th){openThread(th.dataset.t);return}
+  if(T("#asxNew,#asxNew2")){newChat();return}
+  const qb=T("[data-quote]");if(qb){const m=chat.find(x=>x.id===qb.dataset.quote);if(m)addQuote(m.role,m.content);return}
+  const rq=T("[data-rmq]");if(rq){quotes.splice(+rq.dataset.rmq,1);renderChips();return}
+  if(T("#asxJump")){toBottom();return}
+  const ok=T("[data-ok]");if(ok)return decide(ok.dataset.ok,true);
+  const no=T("[data-no]");if(no)return decide(no.dataset.no,false);
+  const ex=T(".asx-ex");if(ex){const i=$("asxIn");i.value=ex.textContent;autoGrow();if(DND)i.focus()}
  });
- document.addEventListener("change",e=>{if(e.target.id==="asxSel"){const v=e.target.value;if(v)openThread(v);else{thread=null;drawThreads();welcome()}}});
+ document.addEventListener("change",e=>{if(e.target.id==="asxSel"){const v=e.target.value;if(v)openThread(v);else newChat()}});
  document.addEventListener("submit",e=>{if(e.target.id==="asxForm"){e.preventDefault();send($("asxIn").value)}});
+ $("asxIn").addEventListener("input",autoGrow);
+ $("asxIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&DND){e.preventDefault();send($("asxIn").value)}});
 })();
 </script>
 <script>
