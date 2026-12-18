@@ -859,9 +859,15 @@ async function save(send){
   thread=id;drawThreads();
   if(!id){welcome();return}
   msgs().innerHTML='<div class="asx-row"><div class="asx-b">Loading chat…</div></div>';
-  const r=await db.from("admin_chat_log").select("role,content,actions,created_at").eq("thread_id",id).order("created_at",{ascending:true}).limit(1000);
-  if(r.error){msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc(r.error.message)+'</div></div>';return}
-  const rows=r.data||[];
+  let rows=[];
+  const r1=await db.from("admin_chat_log").select("role,content,actions,created_at").eq("thread_id",id).order("created_at",{ascending:true}).limit(1000);
+  if(!r1.error && r1.data && r1.data.length){
+   rows=r1.data;
+  } else {
+   const r2=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(1000);
+   if(r2.error){msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc(r2.error.message)+'</div></div>';return}
+   rows=(r2.data||[]).map(m=>({...m,actions:[]}));
+  }
   const ids=[...new Set(rows.flatMap(m=>(m.actions||[]).map(a=>a.id)))];
   let sx={};
   if(ids.length){const a=await db.from("admin_actions").select("id,summary,status,result").in("id",ids);(a.data||[]).forEach(x=>sx[x.id]=x)}
@@ -901,11 +907,28 @@ async function save(send){
   msgs().innerHTML='<div class="asx-row"><div class="asx-b">Loading chats…</div></div>';
   try{
    await loadThreads();
-   await openThread(threads[0]?threads[0].id:null);
+   if(threads[0]){
+    await openThread(threads[0].id);
+   } else {
+    const r2=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(1000);
+    if(!r2.error && r2.data && r2.data.length){
+     msgs().innerHTML=r2.data.map(m=>bubble({role:roleOf(m.role),content:m.content,created_at:m.created_at,actions:[]})).join("");
+     scroll();
+    } else {
+     welcome();
+    }
+   }
    ready=true;
   }catch(e){
-   msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc(((e&&e.message)||"Could not load chats")+" — run the admin chat SQL in Supabase (SQL Editor).")+'</div></div>';
-   ready=false;
+   const r2=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(1000);
+   if(!r2.error && r2.data && r2.data.length){
+    msgs().innerHTML=r2.data.map(m=>bubble({role:roleOf(m.role),content:m.content,created_at:m.created_at,actions:[]})).join("");
+    scroll();
+    ready=true;
+   } else {
+    msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc((e&&e.message)||"Could not load chats")+'</div></div>';
+    ready=false;
+   }
   }finally{loading=false}
  }
  async function send(text){
