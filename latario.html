@@ -23,22 +23,39 @@ async function boot(){const s=await db.auth.getSession();if(!s.data.session){loc
 async function loadAll(){const c=await db.from("competition_cycles").select("*").eq("status","open").order("starts_at",{ascending:false}).limit(1);if(c.error)throw c.error;let cc=c.data||[];if(!cc.length){const all=await db.from("competition_cycles").select("*").order("starts_at",{ascending:false}).limit(1);if(all.error)throw all.error;cc=all.data||[]}cycle=cc[0]||null;if(!cycle){draw();return}const r=await db.from("skill_competitions").select("id,skill_id,tier,entry_price,video_target,max_participants,registration_open,skills(name)").eq("cycle_id",cycle.id);if(r.error)throw r.error;items=(r.data||[]).map(x=>({...x,name:x.skills?.name||"Skill"}));await Promise.all(items.map(async it=>{const count=await db.rpc("get_competition_participant_count",{p_skill_competition_id:it.id});if(!count.error)it.count=Number(count.data||0)}));if(items[0]){const total=await db.rpc("latario_registration_count",{p_skill_competition_id:items[0].id});if(!total.error)globalRegistrationCount=Number(total.data||0)}const g=await db.rpc("latario_get_control");if(!g.error)globalControl=g.data||globalControl;const regs=await db.from("competition_registrations").select("skill_competition_id,status").eq("student_id",user.id);myReg={};(regs.data||[]).forEach(x=>myReg[x.skill_competition_id]=x.status);draw();await mine();const q=new URLSearchParams(location.search).get("skill");if(q){const found=items.find(x=>x.name.toLowerCase()===q.toLowerCase());if(found)choose(found.id)}}
 function isOpen(x){const alreadyInCycle=Object.keys(myReg).length>0;return globalControl.global_open===true&&(alreadyInCycle||x.registration_open!==false)&&(alreadyInCycle||globalRegistrationCount<500)}
 function draw(){const ph=phase();$("hPill").textContent=cycle?.starts_at?"Starts: "+fmt(cycle.starts_at):ph;$("hMeta").innerHTML=`<span>${esc(ph)}</span><span>Registration cap: 500 people total</span><span>Ranking capacity: ${RANKS.toLocaleString()}</span>`;$("regBtn").disabled=!items.length||!globalControl.global_open;$("regBtn").textContent=globalControl.global_open?"Register Now":"Uploads closed by administrator";$("sk").innerHTML=Object.entries(TIERS).map(([tier,t])=>{const list=items.filter(x=>x.tier===tier);return list.length?`<h3 style="color:#bfdbfe;margin:22px 0 8px">${t.name} group · $${t.fee}</h3><div class="sg">${list.map(x=>`<button class="bk ${String(x.id)===String(skill)?"on":""}" data-skill="${esc(x.id)}"><b>${esc(x.name)}</b><small>${isOpen(x)?"Open":"Closed"} · $${Number(x.entry_price)||t.fee} · limit ${cap(x)}</small></button>`).join("")}</div>`:""}).join("")||'<p class="muted">No Latario skills are available.</p>';if(skill){const x=cmp(skill);$("lat").classList.remove("hide");$("lTitle").textContent=x.name+" Latario";$("lSub").textContent=`${isOpen(x)?"Open":"Closed"} · ${Number(x.count||0).toLocaleString()} / ${cap(x)} registered · ranking scale up to ${RANKS.toLocaleString()}`;$("regBtn2").disabled=!isOpen(x);$("regBtn2").textContent=isOpen(x)?"Register":"Registration closed"}}
-function choose(id){skill=id;draw();loadBoard();$("lat").scrollIntoView({behavior:"smooth"})}$("sk").onclick=e=>{const b=e.target.closest("[data-skill]");if(b)choose(b.dataset.skill)};
+function choose(id){skill=id;draw();loadBoard().catch(showError);$("lat").scrollIntoView({behavior:"smooth"})}$("sk").onclick=e=>{const b=e.target.closest("[data-skill]");if(b)choose(b.dataset.skill)};
+const BOARD_SRC=["latario_board","latario_video_editing_leaderboard"];let boardSrc=null;
+const norm=x=>({...x,entry_no:x.entry_no??null,rank:x.rank??null,name:x.name??x.full_name??x.student_name??x.participant_name??x.display_name??null,total:x.total??x.points??x.total_points??null,profile_photo:x.profile_photo??x.avatar_url??null});
+async function fetchBoard(src,q,numeric,from,to,topOnly){
+ let req=db.from(src).select("*",{count:"exact"}).eq("skill_competition_id",skill);
+ if(topOnly)req=req.not("rank","is",null);
+ if(q){if(numeric)req=req.eq("rank",Number(numeric[1]));else if(src==="latario_board")req=req.ilike("name","%"+q.replace(/[%_\\]/g," ")+"%")}
+ req=req.order("rank",{ascending:true,nullsFirst:false});
+ if(src==="latario_board")req=req.order("entry_no",{ascending:true});
+ return await req.range(from,to);
+}
 async function loadBoard(){
  if(!skill)return;
  const q=term.trim(),numeric=q.match(/^#?\s*(\d+)$/),from=boardPage*SIZE,to=from+SIZE-1;
- let req=db.from("latario_board").select("entry_no,student_id,name,profile_photo,rank,total,creativity,quality,storytelling,status",{count:"exact"}).eq("skill_competition_id",skill);
- if(q){if(numeric)req=req.eq("rank",Number(numeric[1]));else req=req.ilike("name","%"+q.replace(/[%_\\]/g," ")+"%");}
- let r=await req.order("rank",{ascending:true,nullsFirst:false}).order("entry_no",{ascending:true}).range(q?0:from,q?SIZE-1:to);
- if(r.error)throw r.error;
- if(q&&numeric&&!r.data?.length){const fallback=await db.from("latario_board").select("entry_no,student_id,name,profile_photo,rank,total,creativity,quality,storytelling,status",{count:"exact"}).eq("skill_competition_id",skill).eq("entry_no",Number(numeric[1])).range(0,0);if(fallback.error)throw fallback.error;r=fallback;}
- rows=r.data||[];total=r.count??rows.length;
- const topReq=db.from("latario_board").select("entry_no,student_id,name,profile_photo,rank,total,creativity,quality,storytelling,status").eq("skill_competition_id",skill).not("rank","is",null).order("rank",{ascending:true}).range(0,2);
- const topRes=q?await db.from("latario_board").select("entry_no,student_id,name,profile_photo,rank,total,creativity,quality,storytelling,status").eq("skill_competition_id",skill).ilike("name","%"+q.replace(/[%_\\]/g," ")+"%").not("rank","is",null).order("rank",{ascending:true}).range(0,2):await topReq;
- const top=topRes.data||[];
- $("pod").innerHTML=[1,0,2].map(idx=>{const x=top[idx];return `<div class="pcard"><div class="av">${x?.profile_photo&&safeUrl(x.profile_photo)?`<img src="${esc(x.profile_photo)}">`:esc((x?.name||"?")[0])}</div><b class="nm">${esc(x?.name||"—")}</b><div class="pbox"><div class="tro">${idx===1?"🥇":idx===0?"🥈":"🥉"}</div><div>${x?esc(x.total??"Pending scoring"):"—"}</div></div></div>`}).join("");
+ let best=null,firstErr=null;
+ for(const src of BOARD_SRC){
+  const r=await fetchBoard(src,q,numeric,q?0:from,q?SIZE-1:to,false);
+  if(r.error){console.warn("Board source failed:",src,r.error);firstErr=firstErr||r.error;continue}
+  const data=(r.data||[]).map(norm);
+  const useful=data.some(x=>x.total!=null||x.name!=null);
+  if(data.length&&(useful||!best)){best={src,data,count:r.count};if(useful)break}
+  else if(!best&&!data.length)best={src,data:[],count:0}
+ }
+ if(!best)throw firstErr||new Error("Leaderboard source not found");
+ boardSrc=best.src;rows=best.data;total=best.count??rows.length;
+ if(q&&!numeric&&boardSrc!=="latario_board"){const k=q.toLowerCase();rows=rows.filter(x=>String(x.name||"").toLowerCase().includes(k));total=rows.length}
+ console.info("Latario board source:",boardSrc,"rows:",rows.length,rows[0]);
+ let top=[];
+ {const t=await fetchBoard(boardSrc,q,numeric,0,2,true);if(t.error)console.warn("Top3 error",t.error);else top=(t.data||[]).map(norm)}
+ const label=x=>x?.name||(x?("Participant #"+(x.rank??x.entry_no??"")):"—");
+ $("pod").innerHTML=[1,0,2].map(idx=>{const x=top[idx];return `<div class="pcard"><div class="av">${x?.profile_photo&&safeUrl(x.profile_photo)?`<img src="${esc(x.profile_photo)}">`:esc(label(x)[0]||"?")}</div><b class="nm">${esc(label(x))}</b><div class="pbox"><div class="tro">${idx===1?"🥇":idx===0?"🥈":"🥉"}</div><div>${x?esc(x.total??"Pending scoring"):"—"}</div></div></div>`}).join("");
  $("podMsg").textContent="Top 3 · ranked by the database. Rankings remain database-calculated.";
- $("list").innerHTML=rows.map(x=>`<div class="gt gr"><div><span class="rk">${esc(x.rank??x.entry_no??"—")}</span></div><div class="av">${x.profile_photo&&safeUrl(x.profile_photo)?`<img src="${esc(x.profile_photo)}">`:esc((x.name||"?")[0])}</div><div><b>${esc(x.name||"Participant")}</b><div class="muted">${esc(x.status||"")}</div></div><div class="num">${esc(x.total??"—")}</div><div class="num">${esc(x.creativity??"—")}</div><div class="num">${esc(x.quality??"—")}</div><div class="num">${esc(x.storytelling??"—")}</div></div>`).join("")||'<div class="muted" style="padding:25px">No participants or scores found.</div>';
+ $("list").innerHTML=rows.map(x=>`<div class="gt gr"><div><span class="rk">${esc(x.rank??x.entry_no??"—")}</span></div><div class="av">${x.profile_photo&&safeUrl(x.profile_photo)?`<img src="${esc(x.profile_photo)}">`:esc(label(x)[0]||"?")}</div><div><b>${esc(label(x))}</b><div class="muted">${esc(x.status||"")}</div></div><div class="num">${esc(x.total??"—")}</div><div class="num">${esc(x.creativity??"—")}</div><div class="num">${esc(x.quality??"—")}</div><div class="num">${esc(x.storytelling??"—")}</div></div>`).join("")||'<div class="muted" style="padding:25px">No participants or scores found.</div>';
  const pages=Math.max(1,Math.ceil(total/SIZE));$("sp").style.height=Math.max(580,total*ROW)+"px";
  $("pg").textContent=q?`${total.toLocaleString()} matches`:`${total.toLocaleString()} participants · page ${boardPage+1} of ${pages} · ranks ${(from+1).toLocaleString()}–${Math.min(from+rows.length,total).toLocaleString()} · capacity ${RANKS.toLocaleString()}`;
  $("prevPage").disabled=!!q||boardPage<=0;$("nextPage").disabled=!!q||boardPage+1>=pages;$("vp").scrollTop=0;
