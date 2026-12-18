@@ -817,18 +817,17 @@ async function save(send){
 (()=>{
  const db=window.supabase.createClient("https://vifqcjkdgchcrmfppmtu.supabase.co","sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV",{auth:{persistSession:true,autoRefreshToken:true}});
  const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- let ready=false,busy=false,acts={};
+ let ready=false,busy=false,loading=false,thread=null,threads=[];
  const rich=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
  const hm=x=>new Date(x||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  const toast=t=>{const e=$("toast");if(e){e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4500)}};
+ const roleOf=r=>(r==="admin"||r==="user")?"user":"assistant";
+ const st=document.createElement("style");st.textContent="#asxSel{display:none;max-width:200px;margin-left:auto}@media(max-width:760px){#asxSel{display:block}}";document.head.appendChild(st);
  function actHtml(a){
   return `<div class="asx-act" data-a="${esc(a.id)}">${esc(a.summary)}${a.status==="pending"?`<div class="bt"><button data-ok="${esc(a.id)}">Confirm</button><button class="x" data-no="${esc(a.id)}">Cancel</button></div>`:`<div class="asx-st ${a.status}">${a.status==="done"?"✓ Done":a.status==="failed"?"✗ Failed: "+esc(a.result||""):"Cancelled"}</div>`}</div>`}
  function bubble(m){const me=m.role==="user";return `<div class="asx-row ${me?"me":""}"><div class="asx-b">${rich(m.content)}${(m.actions||[]).map(actHtml).join("")}</div><div class="asx-time">${hm(m.created_at)}</div></div>`}
  const msgs=()=>$("asxMsgs"),scroll=()=>{msgs().scrollTop=msgs().scrollHeight};
  function welcome(){msgs().innerHTML='<div class="asx-row"><div class="asx-b">Salaan! Waxaan ahay Admin Assistant. Ii sheeg waxa aad rabto: raadi user, eeg dhibco ama dib-u-eegisyada AI, soo jeedi beddel dhibco, ama u dir fariin. Isbeddel kasta waa inaad xaqiijisaa.</div></div>'}
- async function pendingActs(){
-  const a=await db.from("admin_actions").select("id,kind,summary").eq("status","pending").order("created_at",{ascending:false}).limit(20);
-  return a.data||[]}
  async function functionError(error){
   let message=(error&&error.message)||"The Supabase Function request failed.";
   const c=error&&error.context;
@@ -844,22 +843,70 @@ async function save(send){
   }
   return message;
  }
- async function init(){
-  if(ready)return;
-  const l=document.querySelector(".asx-l");if(l)l.style.display="none";
+ /* ---------- saved chats (threads) ---------- */
+ function drawThreads(){
+  const box=$("asxThreads");
+  if(box)box.innerHTML=threads.map(t=>`<div class="asx-t ${t.id===thread?"on":""}" data-t="${esc(t.id)}"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${esc(t.title)}</b><span data-td="${esc(t.id)}" title="Delete chat" style="cursor:pointer;opacity:.7">✕</span></div><small>${new Date(t.updated_at).toLocaleDateString()}</small></div>`).join("")||'<div class="muted" style="font-size:12px">No saved chats yet.</div>';
+  const sel=$("asxSel");
+  if(sel)sel.innerHTML='<option value="">+ New chat</option>'+threads.map(t=>`<option value="${esc(t.id)}" ${t.id===thread?"selected":""}>${esc(t.title)}</option>`).join("");
+ }
+ async function loadThreads(){
+  const r=await db.from("admin_chat_threads").select("id,title,updated_at").order("updated_at",{ascending:false}).limit(100);
+  if(r.error)throw new Error(r.error.message);
+  threads=r.data||[];drawThreads();
+ }
+ async function openThread(id){
+  thread=id;drawThreads();
+  if(!id){welcome();return}
   msgs().innerHTML='<div class="asx-row"><div class="asx-b">Loading chat…</div></div>';
+  const r=await db.from("admin_chat_log").select("role,content,actions,created_at").eq("thread_id",id).order("created_at",{ascending:true}).limit(1000);
+  if(r.error){msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc(r.error.message)+'</div></div>';return}
+  const rows=r.data||[];
+  const ids=[...new Set(rows.flatMap(m=>(m.actions||[]).map(a=>a.id)))];
+  let sx={};
+  if(ids.length){const a=await db.from("admin_actions").select("id,summary,status,result").in("id",ids);(a.data||[]).forEach(x=>sx[x.id]=x)}
+  msgs().innerHTML=rows.map(m=>bubble({role:roleOf(m.role),content:m.content,created_at:m.created_at,actions:(m.actions||[]).map(a=>{const s=sx[a.id]||{};return{id:a.id,summary:s.summary||a.summary||"Requested action",status:s.status||"pending",result:s.result||""}})})).join("");
+  if(!rows.length)welcome();
+  scroll();
+ }
+ async function ensureThread(text){
+  if(thread)return thread;
+  const s=await db.auth.getSession();const uid=s.data.session&&s.data.session.user.id;
+  const title=text.replace(/\s+/g," ").slice(0,40)||"New chat";
+  const r=await db.from("admin_chat_threads").insert({admin_id:uid,title}).select("id,title,updated_at").single();
+  if(r.error)throw new Error(r.error.message);
+  thread=r.data.id;threads.unshift(r.data);drawThreads();return thread;
+ }
+ async function saveMsg(role,content,actions){
+  if(!thread)return;
+  const s=await db.auth.getSession();const uid=s.data.session&&s.data.session.user.id;
+  const r=await db.from("admin_chat_log").insert({thread_id:thread,admin_id:uid,role,content,actions:actions&&actions.length?actions:null});
+  if(r.error){toast("Chat could not be saved: "+r.error.message);return}
+  db.from("admin_chat_threads").update({updated_at:new Date().toISOString()}).eq("id",thread).then(()=>{});
+ }
+ async function delThread(id){
+  if(!confirm("Delete this chat permanently?"))return;
+  const r=await db.from("admin_chat_threads").delete().eq("id",id);
+  if(r.error)return toast("Could not delete: "+r.error.message);
+  threads=threads.filter(t=>t.id!==id);
+  if(thread===id){thread=null;welcome()}
+  drawThreads();
+ }
+ async function init(){
+  if(ready||loading)return;
+  loading=true;
+  const l=document.querySelector(".asx-l");if(l)l.style.display="";
+  const top=document.querySelector("#asst .asx-top");
+  if(top&&!$("asxSel")){const s=document.createElement("select");s.id="asxSel";s.className="field";top.insertBefore(s,$("asxNew2"))}
+  msgs().innerHTML='<div class="asx-row"><div class="asx-b">Loading chats…</div></div>';
   try{
-   const h=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:false}).limit(30);
-   if(h.error)throw new Error(h.error.message+" — check the admin_chat.sql tables and permissions in Supabase.");
-   const ms=(h.data||[]).reverse().map(m=>({role:m.role==="admin"?"user":"assistant",content:m.content,created_at:m.created_at}));
-   const p=await pendingActs();
-   msgs().innerHTML=ms.map(bubble).join("");if(!ms.length)welcome();
-   if(p.length){msgs().insertAdjacentHTML("beforeend",bubble({role:"assistant",content:"Changes waiting for your confirmation:",actions:p.map(x=>({...x,status:"pending"}))}))}
-   ready=true;scroll();
+   await loadThreads();
+   await openThread(threads[0]?threads[0].id:null);
+   ready=true;
   }catch(e){
-   msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc((e&&e.message)||"Could not load chat history. Retry by reopening Admin Assistant.")+'</div></div>';
+   msgs().innerHTML='<div class="asx-row"><div class="asx-b">⚠ '+esc(((e&&e.message)||"Could not load chats")+" — run the admin chat SQL in Supabase (SQL Editor).")+'</div></div>';
    ready=false;
-  }
+  }finally{loading=false}
  }
  async function send(text){
   text=String(text||"").trim();
@@ -869,6 +916,7 @@ async function save(send){
    if(msgs().querySelector(".asx-row")&&!msgs().querySelector(".me")&&msgs().textContent.indexOf("Salaan!")>-1)msgs().innerHTML="";
    msgs().insertAdjacentHTML("beforeend",bubble({role:"user",content:text}));
    msgs().insertAdjacentHTML("beforeend",'<div class="asx-row" id="asxTyping"><div class="asx-b"><span class="asx-dots"><i></i><i></i><i></i></span></div></div>');scroll();
+   try{await ensureThread(text);await saveMsg("admin",text)}catch(e){toast("Chat history is not being saved: "+((e&&e.message)||e))}
    let timer=null;
    const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Admin Assistant timed out after 90 seconds. Check Supabase → Edge Functions → admin-chat → Logs.")),90000)});
    let r;
@@ -878,7 +926,9 @@ async function save(send){
    if(r.error)throw new Error(await functionError(r.error));
    const d=r.data;
    if(!d||typeof d.reply!=="string"||!d.reply.trim())throw new Error((d&&(d.error||d.message))||"The AI function responded, but no reply was returned. Check the admin-chat response format.");
-   msgs().insertAdjacentHTML("beforeend",bubble({role:"assistant",content:d.reply,actions:Array.isArray(d.actions)?d.actions.filter(a=>a&&a.id).map(a=>({id:a.id,summary:a.summary||"Confirm requested action",status:"pending"})):[]}));
+   const acts=Array.isArray(d.actions)?d.actions.filter(a=>a&&a.id).map(a=>({id:a.id,summary:a.summary||"Confirm requested action",status:"pending"})):[];
+   msgs().insertAdjacentHTML("beforeend",bubble({role:"assistant",content:d.reply,actions:acts}));
+   await saveMsg("assistant",d.reply,acts.map(a=>({id:a.id,summary:a.summary})));
   }catch(e){
    const typing=$("asxTyping");if(typing)typing.remove();
    msgs().insertAdjacentHTML("beforeend",'<div class="asx-row"><div class="asx-b">⚠ '+esc((e&&e.message)||"Admin Assistant request failed.")+'</div></div>');
@@ -903,11 +953,14 @@ async function save(send){
  }
  document.addEventListener("click",e=>{
   if(e.target.closest('.nav[data-page="asst"]')){const t=$("pageTitle");if(t)t.textContent="Admin Assistant";init();return}
-  const n=e.target.closest("#asxNew,#asxNew2");if(n){welcome();return}
+  const td=e.target.closest("[data-td]");if(td){e.stopPropagation();delThread(td.dataset.td);return}
+  const th=e.target.closest("#asst [data-t]");if(th){openThread(th.dataset.t);return}
+  const n=e.target.closest("#asxNew,#asxNew2");if(n){thread=null;drawThreads();welcome();return}
   const ok=e.target.closest("[data-ok]");if(ok)return decide(ok.dataset.ok,true);
   const no=e.target.closest("[data-no]");if(no)return decide(no.dataset.no,false);
   const ex=e.target.closest(".asx-ex");if(ex){$("asxIn").value=ex.textContent;$("asxIn").focus()}
  });
+ document.addEventListener("change",e=>{if(e.target.id==="asxSel"){const v=e.target.value;if(v)openThread(v);else{thread=null;drawThreads();welcome()}}});
  document.addEventListener("submit",e=>{if(e.target.id==="asxForm"){e.preventDefault();send($("asxIn").value)}});
 })();
 </script>
