@@ -301,22 +301,33 @@ async function aiReview(file,comp,vn){
       return;
     }
     const u=URL.createObjectURL(file),v=document.createElement("video");
-    v.muted=true;v.preload="auto";v.src=u;
+    v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";v.src=u;
     await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no;setTimeout(()=>no(Error("Video decode timeout")),20000)});
     const d=v.duration;if(!d||!isFinite(d))throw Error("Invalid video duration");
+    try{await v.play();v.pause()}catch(_){}
     const c=document.createElement("canvas"),w=640,h=Math.round(w*(v.videoHeight||360)/(v.videoWidth||640));
-    c.width=w;c.height=h;const ctx=c.getContext("2d");
+    c.width=w;c.height=h;const ctx=c.getContext("2d",{willReadFrequently:true});
+    const bright=()=>{const p=ctx.getImageData(0,0,w,h).data;let t=0,n=0;for(let i=0;i<p.length;i+=4*200){t+=p[i]+p[i+1]+p[i+2];n+=3}return t/n};
+    let good=0;
     for(let i=0;i<6;i++){
       v.currentTime=Math.min(d-.1,Math.max(.05,d*(i+.5)/6));
       await new Promise(ok=>{v.onseeked=ok;setTimeout(ok,5000)});
-      ctx.drawImage(v,0,0,w,h);
+      let ok2=false;
+      for(let t=0;t<4&&!ok2;t++){
+        await new Promise(r=>setTimeout(r,t?400:150));
+        ctx.drawImage(v,0,0,w,h);
+        ok2=bright()>6;
+      }
+      if(!ok2)continue;
       const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.75));
       if(blob){
         const path=`${user.id}/${comp}/${vn}/f${i+1}.jpg`;
         const up=await db.storage.from("ai-review-frames").upload(path,blob,{contentType:"image/jpeg",upsert:true});
         if(up.error)throw up.error;
+        good++;
       }
     }
+    if(good<3)throw Error("Could not read enough picture frames from this video");
     URL.revokeObjectURL(u);
     const r=await db.functions.invoke("admin-agent",{body:{action:"review_mine",skill_competition_id:comp,video_no:vn}});
     if(r.error)throw r.error;
