@@ -35,13 +35,21 @@ const avatarHtml=(photo,name)=>{
   return `<div class="av"><img src="${esc(url)}" alt="${esc(name||"Profile")}" loading="lazy" onerror="this.remove()">${initial}</div>`;
 };
 
+function resolveDisplayName(x){
+  const raw=String(x?.full_name||x?.name||"").trim();
+  if(raw&&raw.toLowerCase()!=="participant")return raw;
+  if(x?.email)return String(x.email).split("@")[0];
+  if(x?.entry_no)return `Entry #${x.entry_no}`;
+  return raw||"Participant";
+}
+
 function normalizeRow(x){
   const scored=isScoredRow(x);
   return {
     entry_no:x.entry_no,
     student_id:x.student_id,
     skill_competition_id:x.skill_competition_id,
-    name:x.name||"Participant",
+    name:resolveDisplayName(x),
     profile_photo:x.profile_photo||x.avatar_url||null,
     status:scored?"APPROVED":"PENDING SCORING",
     rank:scored&&x.rank!==null&&x.rank!==undefined?Number(x.rank):null,
@@ -167,14 +175,16 @@ async function loadBoard(){
   });
   total=r.count??rows.length;
 
-  const topRes=await db.from(BOARD).select("*").eq("skill_competition_id",skill).not("total","is",null).not("rank","is",null).order("rank",{ascending:true}).range(0,2);
+  const topRes=await db.from(BOARD).select("*").eq("skill_competition_id",skill).not("total","is",null).not("rank","is",null).order("rank",{ascending:true}).limit(20);
   if(topRes.error)throw topRes.error;
-  const top=(topRes.data||[]).map(normalizeRow).filter(x=>x._scored).sort((a,b)=>(a.rank??999999)-(b.rank??999999));
-
-  const podium=[top[1],top[0],top[2]];
+  const scoredTop=(topRes.data||[]).map(normalizeRow).filter(x=>x._scored&&x.rank!==null).sort((a,b)=>a.rank-b.rank||(Number(a.entry_no)||999999)-(Number(b.entry_no)||999999));
+  const byRank=rk=>scoredTop.find(x=>x.rank===rk)||null;
+  const podium=[byRank(2),byRank(1),byRank(3)];
   const trophies=["🥈","🥇","🥉"];
+  const labels=["PENDING 2nd","PENDING 1st","PENDING 3rd"];
+
   $("pod").innerHTML=podium.map((x,idx)=>{
-    return `<div class="pcard">${avatarHtml(x?.profile_photo,x?.name)}<b class="nm">${esc(x?.name||"—")}</b><div class="pbox"><div class="tro">${trophies[idx]}</div><div>${x&&x._scored?esc(x.total.toFixed(2)):"PENDING SCORING"}</div></div></div>`;
+    return `<div class="pcard">${avatarHtml(x?.profile_photo,x?.name)}<b class="nm">${esc(x?.name||"—")}</b><div class="pbox"><div class="tro">${trophies[idx]}</div><div>${x?`${esc(x.total.toFixed(2))} (#${x.rank})`:labels[idx]}</div></div></div>`;
   }).join("");
   $("podMsg").textContent="Top 3 · ranked by the database after approval.";
 
@@ -225,7 +235,6 @@ function syncRejoinUI(){
   const comp=$("uSkill").value||skill;
   const isLeft=Boolean(comp&&withdrawnReg[comp]);
   $("rejoinBox").classList.toggle("hide",!isLeft);
-  $("uGo").disabled=!isLeft&&false;
   if(isLeft){
     $("uMsg").textContent="You left this Latario earlier. Click 'Rejoin Latario' to continue.";
   }else if($("uMsg").textContent.includes("left this Latario")){
@@ -333,15 +342,19 @@ $("uGo").onclick=async()=>{
       globalRegistrationCount=Object.keys(myReg).length?Number(n.data||0):Number(n.data||0)+1;
       myReg[comp]="pending_payment";
     }
-    const list=await db.from("competition_submissions").select("video_no").eq("skill_competition_id",comp).eq("student_id",user.id);
+    const list=await db.from("competition_submissions").select("video_no,round_no,review_locked,review_status").eq("skill_competition_id",comp).eq("student_id",user.id);
     if(list.error)throw list.error;
-    const used=new Set((list.data||[]).map(x=>x.video_no));
-    let vn=1;while(used.has(vn)&&vn<=Number(cmp(comp).video_target||8))vn++;
-    if(vn>Number(cmp(comp).video_target||8))throw Error("You have submitted all allowed videos for this Latario.");
+    const target=Number(cmp(comp).video_target||8);
+    const lockedRounds=new Set((list.data||[]).filter(x=>x.review_locked===true||String(x.review_status||"").toUpperCase()==="APPROVED").map(x=>Number(x.round_no||x.video_no)));
+    const usedVideos=new Set((list.data||[]).map(x=>Number(x.video_no)));
+    let vn=1;while(usedVideos.has(vn)&&vn<=target)vn++;
+    if(vn>target)throw Error("You have submitted all allowed videos for this Latario.");
+    let rn=vn;while(lockedRounds.has(rn)&&rn<=target)rn++;
+    if(rn>target)throw Error("All rounds for this Latario are already APPROVED and locked.");
     const sess=await db.auth.getSession();
     const path=`${user.id}/${comp}/video-${vn}-${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
     await xhrUpload(path,f,sess.data.session.access_token,p=>m.textContent="Uploading "+Math.round(p*100)+"%");
-    const saved=await db.from("competition_submissions").upsert({skill_competition_id:comp,student_id:user.id,video_no:vn,video_path:path,status:"submitted",review_status:"PENDING"},{onConflict:"skill_competition_id,student_id,video_no"});
+    const saved=await db.from("competition_submissions").upsert({skill_competition_id:comp,student_id:user.id,video_no:vn,round_no:rn,video_path:path,status:"submitted",review_status:"PENDING"},{onConflict:"skill_competition_id,student_id,round_no"});
     if(saved.error)throw saved.error;
     $("upM").classList.add("hide");
     $("rvBanner").textContent="Video uploaded. PENDING SCORING — Gemini AI is reviewing it now.";
@@ -360,12 +373,13 @@ async function mine(){
   const r=await db.from("competition_registrations").select("skill_competition_id,status").eq("student_id",user.id);
   if(r.error)throw r.error;
   $("mine").innerHTML=(r.data||[]).map(x=>`<div class="row" style="padding:8px;border-bottom:1px solid #ffffff15"><span>${esc(cmp(x.skill_competition_id).name||"Latario")}</span><b>${esc(x.status)}</b></div>`).join("")||"You have not registered yet.";
-  const s=await db.from("competition_submissions").select("skill_competition_id,video_no,video_code,status,review_status,points").eq("student_id",user.id).order("video_no",{ascending:false});
+  const s=await db.from("competition_submissions").select("skill_competition_id,video_no,round_no,video_code,status,review_status,points").eq("student_id",user.id).order("video_no",{ascending:false});
   if(!s.error)$("mine").innerHTML+=(s.data||[]).map(x=>{
     const rev=String(x.review_status||x.status||"").toUpperCase();
     const label=rev==="APPROVED"||(rev==="REVIEWED"&&x.points!==null)?rev:"PENDING SCORING";
     const code=x.video_code?` (${esc(x.video_code)})`:"";
-    return `<div class="row" style="padding:8px;border-bottom:1px solid #ffffff15"><span>${esc(cmp(x.skill_competition_id).name||"Latario")} · video #${x.video_no}${code}</span><span>${esc(label)}</span></div>`;
+    const rLabel=x.round_no?` · round #${x.round_no}`:"";
+    return `<div class="row" style="padding:8px;border-bottom:1px solid #ffffff15"><span>${esc(cmp(x.skill_competition_id).name||"Latario")} · video #${x.video_no}${rLabel}${code}</span><span>${esc(label)}</span></div>`;
   }).join("");
 }
 
