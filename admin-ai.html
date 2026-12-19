@@ -29,6 +29,7 @@ video{width:100%;border-radius:12px;margin-top:8px;max-height:280px;background:#
 <main id="app" class="hide">
  <section class="card"><div class="row sb"><h2>Review queue <span class="muted" id="qn"></span></h2><button class="btn" id="refresh">Refresh</button></div>
   <div id="notes" class="muted" style="margin-bottom:8px"></div><div id="queue" class="muted">Loading…</div></section>
+ <section class="card"><h2>Recently scored by AI</h2><div id="recent" class="muted">Loading…</div></section>
  <section class="card"><h2>Ask the AI</h2>
   <div class="chips" id="chips"></div><div id="log"></div>
   <div class="row"><textarea class="field" id="msg" rows="2" placeholder="Show videos waiting for review…" style="flex:1"></textarea><button class="btn p" id="send">Send</button></div></section>
@@ -48,8 +49,8 @@ async function boot(){
  const ia=await db.rpc("is_admin");
  if(ia.error||ia.data!==true){$("deny").textContent="Admins only.";$("deny").classList.remove("hide");return}
  $("app").classList.remove("hide");
- ["Show videos waiting for review","Show the leaderboard","How many videos are reviewed?","Show today's pending videos"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{$("msg").value=t;send()};$("chips").appendChild(b)});
- await Promise.all([loadQueue(),loadNotes()]);
+ ["Score all pending videos now","Show the leaderboard","How many videos are reviewed?","Show today's pending videos"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{$("msg").value=t;send()};$("chips").appendChild(b)});
+ await Promise.all([loadQueue(),loadNotes(),loadRecent()]);
  db.channel("admin-live").on("postgres_changes",{event:"INSERT",schema:"public",table:"latario_notifications",filter:"user_id=eq."+me.id},()=>{loadNotes();loadQueue();toast("New video uploaded")}).subscribe();
 }
 async function loadNotes(){const r=await db.from("latario_notifications").select("id,title,body,created_at").is("read_at",null).order("created_at",{ascending:false}).limit(5);if(r.error){$("notes").textContent="";return}
@@ -59,14 +60,15 @@ async function loadQueue(){
  try{const d=await agent({action:"queue"});const it=d.items||[];$("qn").textContent="("+it.length+")";
   $("queue").innerHTML=it.map(x=>`<div class="v" data-id="${esc(x.id)}"><div class="row sb"><div class="row">${av(x.profile_photo,x.participant)}<div><b>${esc(x.participant)}</b><div class="muted">${esc(x.video_code)} · round ${esc(x.round_no??x.video_no)} · ${x.submitted_at?new Date(x.submitted_at).toLocaleString():""}</div></div></div><span class="tag">${esc(x.review_status||"PENDING REVIEW")}</span></div>
    <div class="row" style="margin-top:8px"><button class="btn" data-w="${esc(x.id)}">▶ Watch</button></div><div data-box="${esc(x.id)}"></div>
-   <div class="muted" data-sug="${esc(x.id)}" style="margin-top:8px">${x.ai_suggestion?sugText(x.ai_suggestion):"🤖 AI is preparing a suggestion…"}</div>
+   <div class="muted" data-sug="${esc(x.id)}" style="margin-top:8px">${x.ai_suggestion?sugText(x.ai_suggestion):"🤖 AI will score this automatically…"}</div>
    <div class="sc">${["points","creativity","quality","storytelling"].map(k=>`<div><label>${k}</label><select class="field" data-k="${k}">${(k==="points"?PT:LV).map(v=>`<option ${x.ai_suggestion&&Number(x.ai_suggestion[k])===v?"selected":""}>${v}</option>`).join("")}</select></div>`).join("")}</div>
    <button class="btn p" data-a="${esc(x.id)}" data-code="${esc(x.video_code)}">Approve scores</button></div>`).join("")||"No videos waiting for review.";
  suggestMissing(it)}catch(e){$("queue").textContent="Could not load queue: "+e.message}}
 const sugText=s=>`🤖 AI suggests → Points ${s.points} · Creativity ${s.creativity} · Quality ${s.quality} · Storytelling ${s.storytelling}${s.reasoning?`<br><span style="font-size:12px">${esc(s.reasoning)}</span>`:""}<br><span style="font-size:11px">You decide. Change the numbers if needed, then press Approve.</span>`;
 function applySug(id,s){const card=document.querySelector(`.v[data-id="${id}"]`);if(!card)return;["points","creativity","quality","storytelling"].forEach(k=>{const el=card.querySelector(`[data-k="${k}"]`);if(el)el.value=String(s[k])});const b=card.querySelector("[data-sug]");if(b)b.innerHTML=sugText(s)}
 let sugRun=false;
-async function suggestMissing(items){if(sugRun)return;sugRun=true;try{for(const x of items){if(x.ai_suggestion)continue;const b=document.querySelector(`[data-sug="${x.id}"]`);try{const d=await agent({action:"suggest",submission_id:x.id});if(d.suggestion)applySug(x.id,d.suggestion);else if(d.pending&&b)b.textContent="⏳ "+d.pending}catch(e){if(b)b.textContent="AI suggestion unavailable: "+e.message}}}finally{sugRun=false}}
+async function suggestMissing(items){if(sugRun)return;sugRun=true;let did=false;try{for(const x of items){const b=document.querySelector(`[data-sug="${x.id}"]`);if(b)b.textContent="🤖 AI is scoring…";try{const d=await agent({action:"review_one",submission_id:x.id});const r=d.result||{};if(r.saved){did=true;toast(`${r.video_code}: ${r.points} points saved`)}else if(b)b.textContent="⏳ "+(r.pending||r.error||r.skipped||"waiting")}catch(e){if(b)b.textContent="AI unavailable: "+e.message}}}finally{sugRun=false}if(did){loadQueue();loadRecent()}}
+async function loadRecent(){try{const d=await agent({action:"recent"});$("recent").innerHTML=(d.items||[]).map(x=>{const s=x.ai_suggestion||{};return `<div class="v"><div class="row">${av(x.profile_photo,x.participant)}<div><b>${esc(x.participant)}</b> · ${esc(x.video_code)} · round ${esc(x.round_no)}<div class="muted">Points ${esc(x.points)} · Creativity ${esc(x.creativity)} · Quality ${esc(x.quality)} · Storytelling ${esc(x.storytelling)}</div>${s.reasoning?`<div class="muted" style="font-size:12px">${esc(s.reasoning)}</div>`:""}</div></div></div>`}).join("")||"Nothing scored yet."}catch(e){$("recent").textContent="Could not load: "+e.message}}
 $("queue").onclick=async e=>{
  const w=e.target.closest("[data-w]");
  if(w){const box=document.querySelector(`[data-box="${w.dataset.w}"]`);w.disabled=true;try{const d=await agent({action:"video_url",submission_id:w.dataset.w});box.innerHTML=`<video src="${esc(d.url)}" controls playsinline></video>`}catch(er){toast(er.message,false)}w.disabled=false;return}
@@ -78,7 +80,7 @@ async function approve(id,p,c,q,s,btn){if(btn)btn.disabled=true;
  const r=await db.rpc("latario_approve_video",{p_submission_id:id,p_points:p,p_creativity:c,p_quality:q,p_storytelling:s});
  if(r.error){toast(r.error.message,false);if(btn)btn.disabled=false;return false}
  toast(`${r.data.video_code} approved. Participant total: ${r.data.total} points.`);loadQueue();return true}
-$("refresh").onclick=()=>{loadQueue();loadNotes()};
+$("refresh").onclick=()=>{loadQueue();loadNotes();loadRecent()};
 function add(cls,html){const d=document.createElement("div");d.className="m "+cls;d.innerHTML=html;$("log").appendChild(d);$("log").scrollTop=1e9;return d}
 async function send(){const t=$("msg").value.trim();if(!t||busy)return;busy=true;$("send").disabled=true;$("msg").value="";
  add("u",esc(t));chat.push({role:"user",text:t});const w=add("a","…");
