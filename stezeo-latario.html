@@ -7,9 +7,9 @@
 <nav class="nav"><div class="logo">STEZ<b>E</b>O</div><div class="links"><a href="user.html">Dashboard</a><a href="training.html">Training Videos</a><a href="trainer.html">Trainer</a><a class="on" href="stezeo-latario.html">Stezeo Latario</a><a href="index.html">Home</a></div><button class="pillbtn" id="logout">Log out</button></nav>
 <header class="hero"><div class="planet"></div><div class="pill" id="hPill">Loading Latario…</div><h1>Stezeo Latario</h1><p>Fifteen skills. One arena. Upload your work, earn your place and rise through the ranks.</p><div class="cd"><div><b id="cdD">--</b><span>Days</span></div><div><b id="cdH">--</b><span>Hours</span></div><div><b id="cdM">--</b><span>Minutes</span></div><div><b id="cdS">--</b><span>Seconds</span></div></div><div class="muted" id="cdl"></div><button class="reg" id="regBtn">Register Now</button><div class="meta" id="hMeta"></div></header>
 <main class="wrap"><div class="err hide" id="gErr"></div><section class="skwrap"><h2>Choose your Stezeo Latario</h2><div class="muted">Pick a skill to open its Latario and register.</div><div id="sk"></div></section>
-<section class="glass hide" id="lat"><div class="bar"><div><h2 id="lTitle"></h2><div class="muted" id="lSub"></div></div><div class="tools"><button class="btn p" id="regBtn2">Register</button></div></div><div class="pod" id="pod"></div><div class="muted" id="podMsg"></div><div class="bar" style="margin-top:24px"><h2>Standings</h2><div class="tools"><input class="field" id="q" placeholder="Search name or entry #"><button class="btn" id="goSearch">Search</button></div></div><div class="scrollx"><div class="gt gh"><div>Rank</div><div>Profile</div><div>Participant</div><div class="num">Points</div><div class="num">Creativity</div><div class="num">Quality</div><div class="num">Storytelling</div></div><div id="vp"><div id="sp"></div><div id="list" style="position:absolute;left:0;right:0;top:0"></div></div></div><div class="pager"><span class="muted" id="pg"></span><div class="tools"><button class="btn" id="prevPage" type="button">Previous</button><button class="btn" id="nextPage" type="button">Next</button><input class="field" id="jump" type="number" min="1" placeholder="Rank #" style="width:100px"><button class="btn" id="go">Go to rank</button></div></div><div class="msg" id="gMsg"></div></section>
+<section class="glass hide" id="lat"><div class="bar"><div><h2 id="lTitle"></h2><div class="muted" id="lSub"></div></div><div class="tools"><button class="btn p" id="regBtn2">Register</button><button class="btn bad hide" id="leaveBtn" type="button">Leave Latario</button></div></div><div class="pod" id="pod"></div><div class="muted" id="podMsg"></div><div class="bar" style="margin-top:24px"><h2>Standings</h2><div class="tools"><input class="field" id="q" placeholder="Search name or entry #"><button class="btn" id="goSearch">Search</button></div></div><div class="scrollx"><div class="gt gh"><div>Rank</div><div>Profile</div><div>Participant</div><div class="num">Points</div><div class="num">Creativity</div><div class="num">Quality</div><div class="num">Storytelling</div></div><div id="vp"><div id="sp"></div><div id="list" style="position:absolute;left:0;right:0;top:0"></div></div></div><div class="pager"><span class="muted" id="pg"></span><div class="tools"><button class="btn" id="prevPage" type="button">Previous</button><button class="btn" id="nextPage" type="button">Next</button><input class="field" id="jump" type="number" min="1" placeholder="Rank #" style="width:100px"><button class="btn" id="go">Go to rank</button></div></div><div class="msg" id="gMsg"></div></section>
 <div class="glass hide" id="rvBanner"></div><section class="glass"><h2>My submissions</h2><div id="mine" class="muted">Loading…</div></section></main>
-<div class="modal hide" id="upM"><div class="box"><h2>Register &amp; upload</h2><label>Participant</label><input class="field" id="uName" readonly><label>Group</label><select class="field" id="uTier"></select><label>Stezeo Latario</label><select class="field" id="uSkill"></select><label>Project video</label><input class="field" id="uFile" type="file" accept="video/*"><div class="muted" id="uInfo"></div><div class="msg" id="uMsg"></div><div class="row"><button class="btn" id="uX">Cancel</button><button class="btn p" id="uGo">Upload Project</button></div></div></div>
+<div class="modal hide" id="upM"><div class="box"><h2>Register &amp; upload</h2><label>Participant</label><input class="field" id="uName" readonly><label>Group</label><select class="field" id="uTier"></select><label>Stezeo Latario</label><select class="field" id="uSkill"></select><label>Project video</label><input class="field" id="uFile" type="file" accept="video/*"><div class="muted" id="uInfo"></div><div class="warn-box hide" id="leftBox">You left this Latario permanently. Rejoining is disabled.</div><div class="msg" id="uMsg"></div><div class="row"><button class="btn" id="uX">Cancel</button><button class="btn p" id="uGo">Upload Project</button></div></div></div>
 <div class="modal hide" id="rvM"><div class="box"><div class="row"><h2 id="rvTitle">Your review</h2><button class="btn" id="rvX">Close</button></div><div id="rvBody"></div></div></div>
 <script>
 const SB_URL="https://vifqcjkdgchcrmfppmtu.supabase.co",SB_KEY="sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV",db=window.supabase.createClient(SB_URL,SB_KEY);
@@ -115,6 +115,11 @@ function isOpen(x){
   return globalControl.global_open===true&&(alreadyInCycle||x.registration_open!==false)&&(alreadyInCycle||globalRegistrationCount<500);
 }
 
+function syncLeaveBtn(){
+  const canLeave=Boolean(skill&&myReg[skill]&&!leftReg[skill]);
+  $("leaveBtn").classList.toggle("hide",!canLeave);
+}
+
 function draw(){
   const ph=phase();
   $("hPill").textContent=cycle?.starts_at?"Starts: "+fmt(cycle.starts_at):ph;
@@ -129,6 +134,7 @@ function draw(){
     $("lSub").textContent=`${leftReg[skill]?"Left permanently":(isOpen(x)?"Open":"Closed")} · ${Number(x.count||0).toLocaleString()} / 500 registered · ranking scale up to ${RANKS.toLocaleString()}`;
     $("regBtn2").disabled=!isOpen(x);
     $("regBtn2").textContent=leftReg[skill]?"Left permanently":(isOpen(x)?"Register":"Registration closed");
+    syncLeaveBtn();
   }
 }
 
@@ -217,11 +223,36 @@ $("nextPage").onclick=()=>{if((boardPage+1)*SIZE<total){boardPage++;loadBoard().
 $("go").onclick=()=>{const n=Math.floor(Number($("jump").value));if(n<1||n>RANKS){$("gMsg").textContent="Enter a rank between 1 and 900,000.";return}term="";$("q").value="";boardPage=Math.floor((n-1)/SIZE);loadBoard().then(()=>{$("gMsg").textContent="Showing the page containing rank "+n.toLocaleString()}).catch(showError)};
 $("jump").addEventListener("keydown",e=>{if(e.key==="Enter")$("go").click()});
 
-function openReg(){if(!skill){if(items[0])choose(items[0].id);else return}fillUp();$("uMsg").textContent="";$("upM").classList.remove("hide")}
+$("leaveBtn").onclick=async()=>{
+  if(!skill||busy)return;
+  if(!confirm("Leave this Latario permanently? Once you leave, you cannot rejoin or upload again."))return;
+  busy=true;$("leaveBtn").disabled=true;
+  try{
+    const r=await db.rpc("latario_withdraw",{p_skill_competition_id:skill});
+    if(r.error)throw r.error;
+    delete myReg[skill];
+    leftReg[skill]=true;
+    draw();
+    await loadBoard();
+    await mine();
+    $("gMsg").textContent="You have left this Latario permanently. Rejoining is disabled.";
+  }catch(e){showError(e)}
+  finally{busy=false;$("leaveBtn").disabled=false}
+};
+
+function syncLeftUI(){
+  const comp=$("uSkill").value||skill;
+  const isLeft=Boolean(comp&&leftReg[comp]);
+  $("leftBox").classList.toggle("hide",!isLeft);
+  $("uGo").disabled=isLeft;
+}
+
+function openReg(){if(!skill){if(items[0])choose(items[0].id);else return}fillUp();$("uMsg").textContent="";syncLeftUI();$("upM").classList.remove("hide")}
 $("regBtn").onclick=openReg;$("regBtn2").onclick=openReg;$("uX").onclick=()=>$("upM").classList.add("hide");
 function fillUp(){const tier=cmp(skill).tier||"lower";$("uTier").innerHTML=Object.entries(TIERS).map(([k,v])=>`<option value="${k}">${v.name} · $${v.fee}</option>`).join("");$("uTier").value=tier;fillSkills()}
-function fillSkills(){const t=$("uTier").value;const list=items.filter(x=>x.tier===t);$("uSkill").innerHTML=list.map(x=>`<option value="${esc(x.id)}" ${!isOpen(x)?"disabled":""}>${esc(x.name)} ${leftReg[x.id]?"(Left permanently)":(isOpen(x)?"":"(Closed)")}</option>`).join("");if(skill&&list.some(x=>String(x.id)===String(skill)))$("uSkill").value=skill;$("uInfo").textContent="500 unique participants maximum across this Latario cycle. AI judging begins after upload."}
+function fillSkills(){const t=$("uTier").value;const list=items.filter(x=>x.tier===t);$("uSkill").innerHTML=list.map(x=>`<option value="${esc(x.id)}" ${!isOpen(x)?"disabled":""}>${esc(x.name)} ${leftReg[x.id]?"(Left permanently)":(isOpen(x)?"":"(Closed)")}</option>`).join("");if(skill&&list.some(x=>String(x.id)===String(skill)))$("uSkill").value=skill;$("uInfo").textContent="500 unique participants maximum across this Latario cycle. AI judging begins after upload.";syncLeftUI()}
 $("uTier").onchange=fillSkills;
+$("uSkill").onchange=syncLeftUI;
 
 async function xhrUpload(path,file,token,onp){return new Promise((resolve,reject)=>{const x=new XMLHttpRequest();x.open("POST",SB_URL+"/storage/v1/object/"+BUCKET+"/"+path.split("/").map(encodeURIComponent).join("/"));x.setRequestHeader("apikey",SB_KEY);x.setRequestHeader("Authorization","Bearer "+token);x.setRequestHeader("Content-Type",file.type||"video/mp4");x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};x.onload=()=>x.status>=200&&x.status<300?resolve():reject(Error("Storage upload failed ("+x.status+"): "+x.responseText));x.onerror=()=>reject(Error("Network upload failed"));x.send(file)})}
 
@@ -284,6 +315,7 @@ $("uGo").onclick=async()=>{
     if(reg.error)throw reg.error;
     if(leftReg[comp]||String(reg.data?.status||"").toLowerCase()==="withdrawn"){
       leftReg[comp]=true;
+      syncLeftUI();
       throw Error("You left this Latario permanently and cannot rejoin.");
     }
     if(!reg.data?.status){
