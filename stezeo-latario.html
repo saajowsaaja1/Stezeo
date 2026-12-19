@@ -318,8 +318,10 @@ async function aiReview(file,comp,vn){
       }
     }
     URL.revokeObjectURL(u);
-    const r=await db.functions.invoke("ai-review",{body:{mode:"ai-review",skill_competition_id:comp,video_no:vn}});
+    const r=await db.functions.invoke("admin-agent",{body:{action:"review_mine",skill_competition_id:comp,video_no:vn}});
     if(r.error)throw r.error;
+    if(r.data?.error)throw new Error(r.data.error);
+    if(r.data?.result?.error||r.data?.result?.pending)throw new Error(r.data.result.error||r.data.result.pending);
     await mine();
     await checkReviews();
     await loadBoard();
