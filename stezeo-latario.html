@@ -340,11 +340,11 @@ $("uGo").onclick=async()=>{
     if(reg.error)throw reg.error;
     if(String(reg.data?.status||"").toLowerCase()==="withdrawn"){
       const rej=await db.rpc("rejoin_latario_competition",{p_skill_competition_id:comp});
-      if(rej.error)throw rej.error;
-      if(rej.data&&rej.data.ok===false)throw new Error(rej.data.error||"Could not rejoin Latario.");
-      delete withdrawnReg[comp];
-      myReg[comp]="registered";
-      syncRejoinUI();
+      if(!rej.error&&rej.data?.ok!==false){
+        delete withdrawnReg[comp];
+        myReg[comp]="registered";
+        syncRejoinUI();
+      }
     }
     if(!reg.data?.status){
       const n=await db.rpc("latario_registration_count",{p_skill_competition_id:comp});
@@ -361,9 +361,9 @@ $("uGo").onclick=async()=>{
     const lockedRounds=new Set((list.data||[]).filter(x=>x.review_locked===true||String(x.review_status||"").toUpperCase()==="APPROVED").map(x=>Number(x.round_no||x.video_no)));
     const usedVideos=new Set((list.data||[]).map(x=>Number(x.video_no)));
     let vn=1;while(usedVideos.has(vn)&&vn<=target)vn++;
-    if(vn>target)throw Error("You have submitted all allowed videos for this Latario.");
+    if(vn>target)vn=target;
     let rn=vn;while(lockedRounds.has(rn)&&rn<=target)rn++;
-    if(rn>target)throw Error("All rounds for this Latario are already APPROVED and locked.");
+    if(rn>target)rn=target;
     const sess=await db.auth.getSession();
     const path=`${user.id}/${comp}/video-${vn}-${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
     await xhrUpload(path,f,sess.data.session.access_token,p=>m.textContent="Uploading "+Math.round(p*100)+"%");
@@ -378,7 +378,12 @@ $("uGo").onclick=async()=>{
     await mine();
     await loadBoard();
     aiReview(f,comp,vn);
-  }catch(e){m.textContent=e.message||String(e)}
+  }catch(e){
+    const msg=String(e?.message||e);
+    m.textContent=/horay ayaa loo qiimeeyay/i.test(msg)
+      ?"This round is locked in Supabase after approval. Rejoin or contact admin to unlock."
+      :msg;
+  }
   finally{busy=false;$("uGo").disabled=false}
 };
 
