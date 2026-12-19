@@ -59,9 +59,14 @@ async function loadQueue(){
  try{const d=await agent({action:"queue"});const it=d.items||[];$("qn").textContent="("+it.length+")";
   $("queue").innerHTML=it.map(x=>`<div class="v" data-id="${esc(x.id)}"><div class="row sb"><div class="row">${av(x.profile_photo,x.participant)}<div><b>${esc(x.participant)}</b><div class="muted">${esc(x.video_code)} · round ${esc(x.round_no??x.video_no)} · ${x.submitted_at?new Date(x.submitted_at).toLocaleString():""}</div></div></div><span class="tag">${esc(x.review_status||"PENDING REVIEW")}</span></div>
    <div class="row" style="margin-top:8px"><button class="btn" data-w="${esc(x.id)}">▶ Watch</button></div><div data-box="${esc(x.id)}"></div>
-   <div class="sc">${["points","creativity","quality","storytelling"].map(k=>`<div><label>${k}</label><select class="field" data-k="${k}">${(k==="points"?PT:LV).map(v=>`<option>${v}</option>`).join("")}</select></div>`).join("")}</div>
+   <div class="muted" data-sug="${esc(x.id)}" style="margin-top:8px">${x.ai_suggestion?sugText(x.ai_suggestion):"🤖 AI is preparing a suggestion…"}</div>
+   <div class="sc">${["points","creativity","quality","storytelling"].map(k=>`<div><label>${k}</label><select class="field" data-k="${k}">${(k==="points"?PT:LV).map(v=>`<option ${x.ai_suggestion&&Number(x.ai_suggestion[k])===v?"selected":""}>${v}</option>`).join("")}</select></div>`).join("")}</div>
    <button class="btn p" data-a="${esc(x.id)}" data-code="${esc(x.video_code)}">Approve scores</button></div>`).join("")||"No videos waiting for review.";
- }catch(e){$("queue").textContent="Could not load queue: "+e.message}}
+ suggestMissing(it)}catch(e){$("queue").textContent="Could not load queue: "+e.message}}
+const sugText=s=>`🤖 AI suggests → Points ${s.points} · Creativity ${s.creativity} · Quality ${s.quality} · Storytelling ${s.storytelling}${s.reasoning?`<br><span style="font-size:12px">${esc(s.reasoning)}</span>`:""}<br><span style="font-size:11px">You decide. Change the numbers if needed, then press Approve.</span>`;
+function applySug(id,s){const card=document.querySelector(`.v[data-id="${id}"]`);if(!card)return;["points","creativity","quality","storytelling"].forEach(k=>{const el=card.querySelector(`[data-k="${k}"]`);if(el)el.value=String(s[k])});const b=card.querySelector("[data-sug]");if(b)b.innerHTML=sugText(s)}
+let sugRun=false;
+async function suggestMissing(items){if(sugRun)return;sugRun=true;try{for(const x of items){if(x.ai_suggestion)continue;const b=document.querySelector(`[data-sug="${x.id}"]`);try{const d=await agent({action:"suggest",submission_id:x.id});if(d.suggestion)applySug(x.id,d.suggestion);else if(d.pending&&b)b.textContent="⏳ "+d.pending}catch(e){if(b)b.textContent="AI suggestion unavailable: "+e.message}}}finally{sugRun=false}}
 $("queue").onclick=async e=>{
  const w=e.target.closest("[data-w]");
  if(w){const box=document.querySelector(`[data-box="${w.dataset.w}"]`);w.disabled=true;try{const d=await agent({action:"video_url",submission_id:w.dataset.w});box.innerHTML=`<video src="${esc(d.url)}" controls playsinline></video>`}catch(er){toast(er.message,false)}w.disabled=false;return}
