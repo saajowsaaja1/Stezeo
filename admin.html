@@ -728,7 +728,7 @@ async function thumbs(){
  const s=await db.storage.from("ai-review-frames").createSignedUrls(paths,3600);
  (s.data||[]).forEach((a,i)=>{const el=$("lvt"+i);if(el&&a.signedUrl)el.style.backgroundImage="url('"+a.signedUrl+"')"});
 }
-$("lvgrid").onclick=async e=>{const del=e.target.closest("[data-lv-delete]");if(del){e.stopPropagation();const x=rows[Number(del.dataset.lvDelete)];if(!x)return;if(!confirm(`Permanently delete video #${x.video_no} for ${x.prof.full_name||"this participant"}? Only this video and its submission record will be deleted.`))return;del.disabled=true;try{const rm=await db.storage.from("competition-videos").remove([x.video_path]);if(rm.error)throw new Error("Storage delete failed: "+rm.error.message);const dr=await db.from("competition_submissions").delete().eq("skill_competition_id",x.skill_competition_id).eq("student_id",x.student_id).eq("video_no",x.video_no).eq("video_path",x.video_path);if(dr.error)throw new Error("Video file was deleted, but submission row delete failed: "+dr.error.message);toast("Selected Latario video deleted.");await load();}catch(err){toast("Delete failed: "+(err.message||err));del.disabled=false;}return;}const c=e.target.closest(".lvc");if(c)openM(+c.dataset.i)};
+$("lvgrid").onclick=async e=>{const del=e.target.closest("[data-lv-delete]");if(del){e.stopPropagation();const x=rows[Number(del.dataset.lvDelete)];if(!x)return;if(!confirm(`Permanently delete video #${x.video_no} for ${x.prof.full_name||"this participant"}? Only the submission record is removed. The video file stays in Supabase Storage.`))return;del.disabled=true;try{const dr=await db.from("competition_submissions").delete().eq("skill_competition_id",x.skill_competition_id).eq("student_id",x.student_id).eq("video_no",x.video_no).eq("video_path",x.video_path);if(dr.error)throw new Error("Submission row delete failed: "+dr.error.message);toast("Selected Latario video deleted.");await load();}catch(err){toast("Delete failed: "+(err.message||err));del.disabled=false;}return;}const c=e.target.closest(".lvc");if(c)openM(+c.dataset.i)};
 function field(id,l,v,area){return `<label>${l}</label>`+(area?`<textarea class="lvf" id="lv${id}">${esc(v||"")}</textarea>`:`<input class="lvf" id="lv${id}" value="${esc(v||"")}">`)}
 async function openM(i){
  cur=rows[i];const x=cur,r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:{}),n=x.prof.full_name||"Participant";
@@ -1104,6 +1104,15 @@ async function save(send){
  document.addEventListener("click",async e=>{const rm=e.target.closest("[data-lu-remove]");if(rm){const id=rm.dataset.luRemove,p=people.find(x=>x.id===id);if(!confirm(`Remove ${p?.name||"this participant"} from this Latario registration? Their account and submitted videos will not be deleted.`))return;rm.disabled=true;try{const r=await db.rpc("admin_remove_latario_participant",{p_skill_competition_id:selectedSkill(),p_student_id:id});if(r.error)throw r.error;toast("Registration removed. Account and videos were kept.");await loadPermissions();await loadAudit();}catch(err){toast("Could not remove registration: "+(err.message||err));rm.disabled=false;}return;}const b=e.target.closest("[data-lu-user]");if(b){setPerson(b.dataset.luUser,b.dataset.luAllow==="true");return;}});
  $("luOpenAll")?.addEventListener("click",()=>setGlobal(true));$("luCloseAll")?.addEventListener("click",()=>setGlobal(false));$("luRefresh")?.addEventListener("click",refresh);$("luSearch")?.addEventListener("input",drawPeople);$("luSkill")?.addEventListener("change",async()=>{activeSkill=selectedSkill();try{await loadPermissions()}catch(e){toast("Could not load participant permissions: "+e.message)}});
  document.addEventListener("click",e=>{if(e.target.closest('.nav[data-page="latarioupload"]')){if(!ready)refresh();}});
+})();
+</script>
+<script>
+/* remember the open admin section, so a browser refresh returns to it */
+(()=>{const K="stezeo_admin_page";
+ document.addEventListener("click",e=>{const n=e.target.closest(".nav[data-page]");if(n){try{localStorage.setItem(K,n.dataset.page)}catch(_){}}},true);
+ const t=setInterval(()=>{const d=document.getElementById("dashboard");
+  if(d&&d.style.display==="block"){clearInterval(t);let p=null;try{p=localStorage.getItem(K)}catch(_){}
+   if(p&&p!=="overview"){const n=document.querySelector('.nav[data-page="'+p+'"]');if(n)setTimeout(()=>n.click(),400)}}},500);
 })();
 </script>
 </body>
