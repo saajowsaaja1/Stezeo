@@ -243,9 +243,9 @@ function syncRejoinUI(){
   const comp=$("uSkill").value||skill;
   const isLeft=Boolean(comp&&withdrawnReg[comp]);
   $("rejoinBox").classList.toggle("hide",!isLeft);
-  $("uGo").disabled=isLeft;
+  $("uGo").disabled=false;
   if(isLeft){
-    $("uMsg").textContent="You left this Latario earlier. Rejoin at the same level (previous points are not restored).";
+    $("uMsg").textContent="You left this Latario earlier. Rejoin at the same level (previous points are not restored), or upload directly.";
   }else if($("uMsg").textContent.includes("left this Latario")){
     $("uMsg").textContent="";
   }
@@ -339,9 +339,12 @@ $("uGo").onclick=async()=>{
     let reg=await db.from("competition_registrations").select("status").eq("skill_competition_id",comp).eq("student_id",user.id).maybeSingle();
     if(reg.error)throw reg.error;
     if(String(reg.data?.status||"").toLowerCase()==="withdrawn"){
-      withdrawnReg[comp]=true;
+      const rej=await db.rpc("rejoin_latario_competition",{p_skill_competition_id:comp});
+      if(rej.error)throw rej.error;
+      if(rej.data&&rej.data.ok===false)throw new Error(rej.data.error||"Could not rejoin Latario.");
+      delete withdrawnReg[comp];
+      myReg[comp]="registered";
       syncRejoinUI();
-      throw Error("You left this Latario. Click 'Rejoin Latario' above to rejoin.");
     }
     if(!reg.data?.status){
       const n=await db.rpc("latario_registration_count",{p_skill_competition_id:comp});
