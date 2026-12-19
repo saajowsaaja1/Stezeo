@@ -362,14 +362,7 @@ $("uGo").onclick=async()=>{
     if(!gate.allowed)throw Error(gate.reason||"Your individual upload permission is blocked.");
     let reg=await db.from("competition_registrations").select("status").eq("skill_competition_id",comp).eq("student_id",user.id).maybeSingle();
     if(reg.error)throw reg.error;
-    if(String(reg.data?.status||"").toLowerCase()==="withdrawn"){
-      const rej=await db.rpc("rejoin_latario_competition",{p_skill_competition_id:comp});
-      if(!rej.error&&rej.data?.ok!==false){
-        delete withdrawnReg[comp];
-        myReg[comp]="registered";
-        syncRejoinUI();
-      }
-    }
+    if(String(reg.data?.status||"").toLowerCase()==="withdrawn")throw Error("You left this Latario. Tap \"Rejoin Latario\" first if you want to come back.");
     if(!reg.data?.status){
       const n=await db.rpc("latario_registration_count",{p_skill_competition_id:comp});
       if(n.error)throw n.error;
