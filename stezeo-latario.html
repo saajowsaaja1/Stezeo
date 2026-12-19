@@ -239,6 +239,16 @@ $("leaveBtn").onclick=async()=>{
   finally{busy=false;$("leaveBtn").disabled=false}
 };
 
+async function showRounds(){
+  const comp=$("uSkill").value||skill;if(!comp||!user)return;
+  const r=await db.from("competition_submissions").select("video_no,round_no").eq("skill_competition_id",comp).eq("student_id",user.id);
+  if(r.error)return;
+  const used=new Set();(r.data||[]).forEach(x=>used.add(Number(x.round_no||x.video_no)));
+  const max=Math.max(0,...used),next=max+1,target=Math.min(5,Number(cmp(comp).video_target||5));
+  const done=[...used].sort((a,b)=>a-b).map(n=>"Round "+n+" ✓").join(" · ");
+  $("uInfo").textContent=(done?done+" — ":"")+(next>target?"All rounds uploaded.":"Next upload: Round "+next+" of "+target);
+  $("uGo").disabled=next>target;
+}
 function syncRejoinUI(){
   const comp=$("uSkill").value||skill;
   const isLeft=Boolean(comp&&withdrawnReg[comp]);
@@ -249,12 +259,13 @@ function syncRejoinUI(){
   }else if($("uMsg").textContent.includes("left this Latario")){
     $("uMsg").textContent="";
   }
+  showRounds();
 }
 
 function openReg(){if(!skill){if(items[0])choose(items[0].id);else return}fillUp();$("uMsg").textContent="";syncRejoinUI();$("upM").classList.remove("hide")}
 $("regBtn").onclick=openReg;$("regBtn2").onclick=openReg;$("uX").onclick=()=>$("upM").classList.add("hide");
 function fillUp(){const tier=cmp(skill).tier||"lower";$("uTier").innerHTML=Object.entries(TIERS).map(([k,v])=>`<option value="${k}">${v.name} · $${v.fee}</option>`).join("");$("uTier").value=tier;fillSkills()}
-function fillSkills(){const t=$("uTier").value;const list=items.filter(x=>x.tier===t);$("uSkill").innerHTML=list.map(x=>`<option value="${esc(x.id)}" ${!isOpen(x)&&!withdrawnReg[x.id]?"disabled":""}>${esc(x.name)} ${withdrawnReg[x.id]?"(Left - Rejoin available)":(isOpen(x)?"":"(Closed)")}</option>`).join("");if(skill&&list.some(x=>String(x.id)===String(skill)))$("uSkill").value=skill;$("uInfo").textContent="500 unique participants maximum across this Latario cycle. AI judging begins after upload.";syncRejoinUI()}
+function fillSkills(){const t=$("uTier").value;const list=items.filter(x=>x.tier===t);$("uSkill").innerHTML=list.map(x=>`<option value="${esc(x.id)}" ${!isOpen(x)&&!withdrawnReg[x.id]?"disabled":""}>${esc(x.name)} ${withdrawnReg[x.id]?"(Left - Rejoin available)":(isOpen(x)?"":"(Closed)")}</option>`).join("");if(skill&&list.some(x=>String(x.id)===String(skill)))$("uSkill").value=skill;syncRejoinUI()}
 $("uTier").onchange=fillSkills;
 $("uSkill").onchange=syncRejoinUI;
 
@@ -355,29 +366,26 @@ $("uGo").onclick=async()=>{
       globalRegistrationCount=Object.keys(myReg).length?Number(n.data||0):Number(n.data||0)+1;
       myReg[comp]="pending_payment";
     }
-    const list=await db.from("competition_submissions").select("video_no,round_no,review_locked,review_status").eq("skill_competition_id",comp).eq("student_id",user.id);
+    const list=await db.from("competition_submissions").select("video_no,round_no").eq("skill_competition_id",comp).eq("student_id",user.id);
     if(list.error)throw list.error;
-    const target=Number(cmp(comp).video_target||8);
-    const lockedRounds=new Set((list.data||[]).filter(x=>x.review_locked===true||String(x.review_status||"").toUpperCase()==="APPROVED").map(x=>Number(x.round_no||x.video_no)));
-    const usedVideos=new Set((list.data||[]).map(x=>Number(x.video_no)));
-    let vn=1;while(usedVideos.has(vn)&&vn<=target)vn++;
-    if(vn>target)vn=target;
-    let rn=vn;while(lockedRounds.has(rn)&&rn<=target)rn++;
-    if(rn>target)rn=target;
+    const target=Math.min(5,Number(cmp(comp).video_target||5));
+    const used=(list.data||[]).reduce((m,x)=>Math.max(m,Number(x.video_no)||0,Number(x.round_no)||0),0);
+    const vn=used+1,rn=vn;
+    if(vn>target)throw Error("You have already uploaded all "+target+" rounds for this Latario.");
     const sess=await db.auth.getSession();
     const path=`${user.id}/${comp}/video-${vn}-${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
     await xhrUpload(path,f,sess.data.session.access_token,p=>m.textContent="Uploading "+Math.round(p*100)+"%");
-    const saved=await db.from("competition_submissions").upsert({skill_competition_id:comp,student_id:user.id,video_no:vn,round_no:rn,video_path:path,status:"submitted",review_status:"PENDING"},{onConflict:"skill_competition_id,student_id,round_no"});
+    const saved=await db.from("competition_submissions").insert({skill_competition_id:comp,student_id:user.id,video_no:vn,round_no:rn,video_path:path,status:"submitted",review_status:"PENDING"}).select("video_no,round_no,video_code").single();
     if(saved.error)throw saved.error;
     $("upM").classList.add("hide");
-    $("rvBanner").textContent="Video uploaded. PENDING SCORING — Gemini AI is reviewing it now.";
+    $("rvBanner").textContent="Video uploaded"+(saved.data?.video_code?" ("+saved.data.video_code+")":"")+" as round "+(saved.data?.round_no||rn)+". PENDING SCORING — AI is reviewing it now.";
     $("rvBanner").classList.remove("hide");
     skill=comp;
     draw();
     subscribeBoardRealtime(comp);
     await mine();
     await loadBoard();
-    aiReview(f,comp,vn);
+    aiReview(f,comp,Number(saved.data?.video_no||vn));
   }catch(e){
     const msg=String(e?.message||e);
     m.textContent=/horay ayaa loo qiimeeyay/i.test(msg)
