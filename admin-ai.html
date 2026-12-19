@@ -25,7 +25,7 @@ video{width:100%;border-radius:12px;margin-top:8px;max-height:280px;background:#
 #toast{position:fixed;left:12px;right:12px;bottom:14px;padding:12px;border-radius:14px;background:#120a2e;border:1px solid #8b5cf666;z-index:20}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chips button{font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid var(--line);background:#ffffff0b}
 </style></head><body>
-<header><div class="logo">STEZ<b>E</b>O <span class="muted" style="font-weight:500;font-size:13px">Admin AI</span></div><div class="row"><a href="user.html">Dashboard</a><button class="btn" id="out">Log out</button></div></header>
+<header><div class="logo">STEZ<b>E</b>O <span class="muted" style="font-weight:500;font-size:13px">Admin AI</span></div><div class="row"><a href="admin.html">Admin Dashboard</a><button class="btn" id="out">Log out</button></div></header>
 <main id="app" class="hide">
  <section class="card"><div class="row sb"><h2>Review queue <span class="muted" id="qn"></span></h2><button class="btn" id="refresh">Refresh</button></div>
   <div id="notes" class="muted" style="margin-bottom:8px"></div><div id="queue" class="muted">Loading…</div></section>
@@ -43,10 +43,10 @@ const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:null;
 const av=(p,n)=>`<div class="av">${safeUrl(p)?`<img src="${esc(p)}" onerror="this.remove()">`:esc((n||"?")[0]||"?")}</div>`;
 async function agent(payload){const r=await db.functions.invoke("admin-agent",{body:payload});if(r.error){let m=r.error.message;try{const j=await r.error.context.json();m=j.error||m}catch(e){}throw new Error(m)}if(r.data?.error)throw new Error(r.data.error);return r.data}
 async function boot(){
- const s=await db.auth.getSession();if(!s.data.session){location.replace("login.html?next=admin-ai.html");return}
+ const s=await db.auth.getSession();if(!s.data.session){location.replace("admin-login.html");return}
  me=s.data.session.user;
- const p=await db.from("profiles").select("role").eq("id",me.id).maybeSingle();
- if(String(p.data?.role||"").toLowerCase()!=="admin"){$("deny").textContent="Admins only.";$("deny").classList.remove("hide");return}
+ const ia=await db.rpc("is_admin");
+ if(ia.error||ia.data!==true){$("deny").textContent="Admins only.";$("deny").classList.remove("hide");return}
  $("app").classList.remove("hide");
  ["Show videos waiting for review","Show the leaderboard","How many videos are reviewed?","Show today's pending videos"].forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{$("msg").value=t;send()};$("chips").appendChild(b)});
  await Promise.all([loadQueue(),loadNotes()]);
@@ -84,6 +84,6 @@ async function send(){const t=$("msg").value.trim();if(!t||busy)return;busy=true
  }catch(e){w.textContent="Error: "+e.message}
  busy=false;$("send").disabled=false}
 $("send").onclick=send;$("msg").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
-$("out").onclick=async()=>{await db.auth.signOut();location.replace("login.html")};
+$("out").onclick=async()=>{await db.auth.signOut();location.replace("admin-login.html")};
 boot().catch(e=>toast(e.message,false));
 </script></body></html>
