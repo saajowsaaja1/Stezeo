@@ -9,6 +9,11 @@
 :root{--bg:#090817;--panel:rgba(25,20,48,.78);--panel2:rgba(34,25,58,.78);--purple:#a78bfa;--red:#fb7185;--gold:#facc15;--orange:#fb923c;--cyan:#67e8f9;--muted:#aaa3c4;--line:rgba(255,255,255,.1);--shadow:0 18px 60px #0008}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 12% 5%,#592b80 0,transparent 33%),radial-gradient(ellipse at 90% 20%,#7d293f55 0,transparent 30%),radial-gradient(ellipse at 60% 100%,#a65b1833 0,transparent 34%),var(--bg);color:#f7f3ff;font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif;min-height:100vh}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(120deg,transparent 0 48%,#fff1 49%,transparent 50%);background-size:80px 80px;animation:drift 18s linear infinite}@keyframes drift{to{background-position:400px 300px}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes glow{0%,100%{box-shadow:0 0 15px #a78bfa22}50%{box-shadow:0 0 32px #a78bfa55}} 
 button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}.side{position:sticky;top:0;height:100vh;padding:22px 16px;background:rgba(12,10,29,.76);backdrop-filter:blur(24px);border-right:1px solid var(--line);z-index:5;overflow:auto}.brand{display:flex;align-items:center;gap:12px;padding:8px 10px 24px}.logo{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,var(--purple),var(--red),var(--orange));display:grid;place-items:center;font-weight:900;color:#1a1028;box-shadow:0 0 25px #a78bfa66}.brand b{font-size:19px;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:11px}.navlabel{color:#827b9e;text-transform:uppercase;font-size:10px;letter-spacing:1.7px;padding:12px 12px 7px}.nav{width:100%;display:flex;align-items:center;gap:12px;text-align:left;color:#c8c0df;background:transparent;padding:11px 13px;border-radius:13px;margin:3px 0;transition:.22s}.nav .ic{width:22px;text-align:center;font-size:17px}.nav:hover,.nav.active{background:linear-gradient(100deg,#9b78ef33,#fb718522);color:#fff;transform:translateX(3px)}.nav.active{border:1px solid #b69af344;box-shadow:inset 3px 0 var(--purple)}.sidefoot{margin-top:24px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#ffffff08;color:var(--muted);font-size:12px}.main{padding:26px clamp(16px,3vw,42px);min-width:0}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}.top h1{font-size:clamp(24px,3vw,34px);margin:0;letter-spacing:-1px}.sub{color:var(--muted);font-size:13px;margin-top:4px}.topright{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:#ffffff0b;color:#ddd5f2;font-size:12px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--orange));color:#20142e;font-weight:900}.hamb{display:none;background:#ffffff12;color:white;border:1px solid var(--line);border-radius:11px;padding:9px 12px}.page{display:none;animation:appear .3s ease}.page.show{display:block}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.hero{padding:26px;border-radius:23px;background:linear-gradient(115deg,#7443b855,#bd4e6233,#e28b2833),rgba(26,20,48,.7);border:1px solid #d5b6ff33;backdrop-filter:blur(20px);box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"✦";position:absolute;right:35px;top:-30px;font-size:150px;color:#fff1;animation:float 5s ease-in-out infinite}.hero h2{margin:0 0 7px;font-size:26px}.hero p{color:#ddd4f2;margin:0;max-width:620px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(22px);border-radius:19px;box-shadow:var(--shadow)}.stat{padding:18px;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:100px;height:100px;border-radius:50%;right:-40px;bottom:-48px;background:var(--accent,#a78bfa);filter:blur(35px);opacity:.25}.stat small{color:var(--muted)}.stat strong{display:block;font-size:29px;margin-top:8px}.stat .sicon{float:right;font-size:22px}.panel{padding:20px;margin:16px 0}.panelhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h3{margin:0;font-size:17px}.muted{color:var(--muted);font-size:13px}.btn{padding:10px 14px;border-radius:11px;color:#1c132a;font-weight:750;background:linear-gradient(110deg,var(--purple),#e5b8ff);box-shadow:0 5px 18px #a78bfa33;transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}.btn.red{background:linear-gradient(110deg,#fb7185,#fda4af)}.btn.gold{background:linear-gradient(110deg,var(--gold),var(--orange))}.btn.ghost{background:#ffffff0c;color:#e9e2fa;border:1px solid var(--line);box-shadow:none}.btn.sm{padding:7px 10px;font-size:12px}.actions{display:flex;gap:7px;flex-wrap:wrap}.field{width:100%;padding:12px 13px;border-radius:12px;border:1px solid #ffffff1c;background:#100d22;color:#fff;outline:none}.field:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa22}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formgrid .wide{grid-column:1/-1}label{display:block;color:#c9c1df;font-size:12px;margin:0 0 6px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:#a99fc5;font-size:11px;text-transform:uppercase;letter-spacing:1px}td{color:#e9e3f7}.tag{display:inline-block;border-radius:99px;padding:4px 9px;background:#a78bfa20;color:#d8c8ff;font-size:11px}.tag.green{background:#34d39920;color:#6ee7b7}.tag.red{background:#fb718520;color:#fda4af}.tag.gold{background:#facc1520;color:#fde68a}.empty{padding:28px;text-align:center;color:var(--muted)}.search{max-width:280px}.notice{padding:12px 14px;border-radius:12px;background:#facc1512;border:1px solid #facc1533;color:#fce7a1;font-size:12px;margin-bottom:14px}.toast{position:fixed;right:20px;bottom:20px;z-index:20;background:#211a39;border:1px solid #a78bfa66;padding:13px 18px;border-radius:13px;box-shadow:var(--shadow);display:none}.toast.on{display:block;animation:appear .2s}.mobilecover{display:none}
+.lv-round-section{margin-bottom:24px}
+.lv-round-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(124,58,237,.22),rgba(255,255,255,.04));border:1px solid rgba(167,139,250,.35);margin-bottom:12px}
+.lv-round-head b{font-size:15px;color:#ede9fe}
+.lv-badge-rev{position:absolute;right:8px;top:8px;border-radius:999px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.6px;background:#10b981;color:#052e16;box-shadow:0 4px 14px rgba(16,185,129,.4)}
+.lv-badge-rev.pend{background:rgba(245,158,11,.92);color:#1f1300}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.app{grid-template-columns:225px minmax(0,1fr)}}
 @media(max-width:720px){.app{display:block}.side{position:fixed;left:-280px;width:260px;transition:.25s}.side.open{left:0}.mobilecover.show{display:block;position:fixed;inset:0;background:#0009;z-index:4}.hamb{display:block}.main{padding:18px 14px}.top{align-items:flex-start}.grid{gap:10px}.stat{padding:14px}.stat strong{font-size:24px}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}.topright .pill{display:none}}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.hero{padding:20px}.hero h2{font-size:22px}.panel{padding:15px}}
@@ -238,10 +243,10 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  </div>
  <div class="panel"><div class="panelhead"><div><h3>Recent upload-control audit</h3><div class="muted">Admin actions and timestamps</div></div></div><div class="tablewrap"><table><thead><tr><th>Action</th><th>Participant</th><th>Time</th></tr></thead><tbody id="luAudit"><tr><td colspan="3" class="empty">Loading audit…</td></tr></tbody></table></div></div>
 </section>
-<section class="page" id="latvideos"><div class="panel"><div class="panelhead"><div><h3>Stezeo Latario · Video Ratings</h3><div class="muted">Watch every competition video, review it, edit the explanation and send it to the participant</div></div></div>
+<section class="page" id="latvideos"><div class="panel"><div class="panelhead"><div><h3>Stezeo Latario · Video Ratings</h3><div class="muted">Luxury Round-by-Round view (Round 1 → Round 2 → Round 3) with REVIEWED badges</div></div></div>
  <div class="lvbar"><select class="lvf" id="lvcomp"></select><select class="lvf" id="lvst"><option value="">All videos</option><option value="n">Not reviewed</option><option value="d">Draft</option><option value="s">Sent</option></select>
  <input class="lvf" id="lvq" placeholder="Search participant name"><button class="lvbtn" id="lvgo">Search</button></div>
- <div class="lvgrid" id="lvgrid"></div>
+ <div id="lvgrid"></div>
  <div class="lvbar" style="margin-top:16px;align-items:center"><button class="lvbtn" id="lvprev">Previous</button><button class="lvbtn" id="lvnext">Next</button><span class="muted" id="lvpg"></span></div>
 </div></section>
 <div class="lvmodal lvhide" id="lvM"><div class="lvbox" id="lvMB"></div></div>
@@ -259,7 +264,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  <aside class="asx-r"><h4>I can</h4><ul><li>Find users and show their scores</li><li>Read AI video reviews and statistics</li><li>Change Creativity / Storytelling / Quality scores (you confirm)</li><li>Send a notification to a user (you confirm)</li><li>Answer admin questions</li></ul>
   <h4>Try</h4><button type="button" class="asx-ex">Give me an overview of the platform</button><button type="button" class="asx-ex">Raadi Sagal oo i tus dhibcaheeda</button><button type="button" class="asx-ex">Ku beddel dhibcaha Sagal Video Editing: Creativity 90, Storytelling 85, Quality 88</button><button type="button" class="asx-ex">Show the 5 lowest scores</button></aside>
 </div></section>
-
   <section class="page" id="aimon"><div class="panel"><div class="panelhead"><div><h3>Review Monitoring Center</h3><div class="muted">Every AI review, exactly as the AI wrote it and as the contestant received it</div></div><div class="actions"><button class="btn ghost sm" id="aiRf">Refresh</button></div></div>
    <div class="notice">Read-only. Scores, points and explanations are generated by AI and <b>cannot be edited</b> by anyone, including the admin.</div>
    <div class="aistats" id="aiStats"></div>
@@ -291,7 +295,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   const {data:{session},error}=await db.auth.getSession();
   if(error||!session){$("gate").innerHTML='<h3>Admin session required</h3><p class="muted">Use the private admin login to open this page.</p><a class="btn" href="admin-login.html">Open admin login</a>';return}
   me=session.user;
-  /* Admin = a row in admin_accounts (is_admin() in the database). Email + password only, no MFA loop. */
   const ia=await db.rpc("is_admin");
   if(ia.error||ia.data!==true){
    $("gate").innerHTML='<h3>Administrator access denied</h3><p class="muted">This account is not the Stezeo administrator, so access is refused.</p><button class="btn ghost" id="signout">Sign out</button>';
@@ -401,7 +404,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
    if(b.id==="gGo"){const u=$("gUser").value,c=$("gCourse").value,sc=$("gScope").value;if(!u||!c)return toast("Choose a user and a training");const p=sc.startsWith("level:")?{p_scope:"level",p_level:+sc.split(":")[1]}:{p_scope:sc,p_level:null};const r=await db.rpc("admin_grant_test_access",{p_user:u,p_course:String(c),...p});if(r.error)throw r.error;await loadAll();toast("Test access given ("+(r.data||1)+" training"+(r.data==1?"":"s")+")");return}
   }catch(err){fail("Action failed",err)}
  });
- function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("show",p.id===id));document.querySelectorAll(".nav[data-page]").forEach(n=>n.classList.toggle("active",n.dataset.page===id));$("pageTitle").textContent=({overview:"Overview",users:"Users",trainers:"Trainers",intros:"Intro reviews",vreviews:"Video reviews",addvideo:"Add Video",courses:"Trainings",users:"User emails",competition:"Stezeo Latario",latarioupload:"Latario Upload Control",payments:"Payments & access",notifications:"Notifications"})[id]||"Overview";$("side").classList.remove("open");$("cover").classList.remove("show");}
+ function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("show",p.id===id));document.querySelectorAll(".nav[data-page]").forEach(n=>n.classList.toggle("active",n.dataset.page===id));$("pageTitle").textContent=({overview:"Overview",users:"User emails",trainers:"Trainers",intros:"Intro reviews",vreviews:"Video reviews",addvideo:"Add Video",courses:"Trainings",competition:"Stezeo Latario",latarioupload:"Latario Upload Control",lmarket:"Latario Market",asst:"Admin Assistant",latvideos:"Latario Videos",aimon:"Review Monitoring",payments:"Payments & access",notifications:"Notifications"})[id]||"Overview";$("side").classList.remove("open");$("cover").classList.remove("show");}
  $("hamb").onclick=()=>{$("side").classList.toggle("open");$("cover").classList.toggle("show")};$("cover").onclick=()=>$("hamb").click();
  $("userSearch").oninput=drawUsers;$("trainerSearch").oninput=drawTrainers;$("courseSearch").oninput=drawCourses;
  $("reloadIntros").onclick=loadAll;$("reloadAccess").onclick=loadAll;$("reloadAds").onclick=loadAds;$("reloadV").onclick=loadAll;$("reloadLessons").onclick=loadAll;$("reloadCycles").onclick=loadAll;
@@ -417,7 +420,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   }catch(err){fail("Notification not sent",err)}
   finally{btn.disabled=false;btn.textContent="Send to all users"}
  };
- /* line icons instead of symbols */
  (()=>{const P={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c2.4.6 4 2.2 4 5.2"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c3 2.5 9 2.5 12 0v-4.5"/>',video:'<rect x="3" y="5" width="14" height="14" rx="2"/><path d="M17 10l4-2v8l-4-2"/>',book:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5"/>',trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3"/>',card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',bell:'<path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 004 0"/>'};
   const sv=k=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+P[k]+'</svg>';
   const byPage={overview:"grid",addvideo:"video",vreviews:"video",users:"users",trainers:"cap",intros:"video",courses:"book",competition:"trophy",payments:"card",notifications:"bell"},byHref={"index.html":"home","user.html":"user","trainer.html":"cap","training.html":"book","stezeo-latario.html":"trophy"};
@@ -528,7 +530,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   ${p&&p.video_path?'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lmVr"> Remove current video</label>':""}
   ${imgs.length?`<label>Current images (tick to remove)</label><div class="lmgth">${imgs.map((i,k)=>`<label style="margin:0;position:relative"><img src="${esc(pub(i))}" style="width:78px;height:52px;object-fit:cover;border-radius:8px;display:block"><input type="checkbox" class="lmrm" value="${k}" style="position:absolute;top:4px;left:4px"></label>`).join("")}</div>`:""}
   <label>Add images (PNG, JPG, WEBP, max 5 MB each)</label><input id="lmIm" type="file" multiple accept="image/png,image/jpeg,image/webp">
-  <label>Cover image (optional)</label><input id="lmTh" type="file" accept="image/png,image/jpeg,image/webp">
+  <label>Cover image / Thumbnail (required for new submissions)</label><input id="lmTh" type="file" accept="image/png,image/jpeg,image/webp">
   <p class="lmmut" id="lmMsg" style="margin-top:10px;min-height:1.3em"></p>
   <div style="display:flex;gap:10px;margin-top:10px"><button class="lmb g" data-lesave="1">${p?"Save":"Add project"}</button><button class="lmb" data-lx="1">Cancel</button></div>`;
   $("lmModal").classList.add("on");
@@ -578,7 +580,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   if(t.dataset&&t.dataset.lpst){const r=await db.from("latario_purchases").update({status:t.value}).eq("id",t.dataset.lpst);toast(r.error?"Error: "+r.error.message:"Purchase status updated.");load()}
   if(t.dataset&&t.dataset.last){const r=await db.from("latario_ad_requests").update({status:t.value}).eq("id",t.dataset.last);toast(r.error?"Error: "+r.error.message:"Ad request updated.");load()}
  });
- /* show the "new" badge on the menu as soon as the admin dashboard is ready */
  const t0=setInterval(async()=>{const d=$("dashboard");if(d&&d.style.display==="block"){clearInterval(t0);await load()}},800);
 })();
 </script>
@@ -644,7 +645,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
    if(r.error){let message=r.error.message||"AI review request failed";try{const c=r.error.context;if(c&&typeof c.clone==="function"){const j=await c.clone().json();message=j.error||j.message||message}else if(c&&typeof c.json==="function"){const j=await c.json();message=j.error||j.message||message}}catch(_){}throw new Error(message)}
    let latest=null;
    for(let i=0;i<60;i++){
-    const q=await db.from("ai_reviews").select("*").eq("id",x.id).maybeSingle();
+    const q=await db.from("ai_reviews").select("*").eq("skill_competition_id",String(x.skill_competition_id)).eq("student_id",x.student_id).eq("video_no",Number(x.video_no)).maybeSingle();
     if(q.error)throw new Error(q.error.message);
     latest=q.data;
     if(latest&&latest.status==="failed")throw new Error(latest.error||"AI review failed.");
@@ -681,7 +682,7 @@ const cls=p=>p==null?"n":p>=75?"":p>=50?"m":"l";
 let ready=false;
 async function init(){
  if(ready)return;ready=true;
- const s=await db.auth.getSession();me=s.data.session.user;
+ const s=await db.auth.getSession();me=s.data.session?.user||null;
  const r=await db.from("skill_competitions").select("id,tier,skills(name)");
  comps=(r.data||[]).map(x=>({id:String(x.id),name:((x.skills&&x.skills.name)||"Skill")+" Latario",tier:x.tier})).sort((a,b)=>a.name.localeCompare(b.name));
  $("lvcomp").innerHTML=comps.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.tier||"")}</option>`).join("")||"<option>No Latario</option>";
@@ -696,31 +697,46 @@ async function load(){
  const id=$("lvcomp").value;if(!id)return;$("lvgrid").innerHTML='<div class="muted">Loading…</div>';
  let ids=null;const t=$("lvq").value.trim().replace(/[%_\\,()*]/g," ");
  if(t){const p=await db.from("profiles").select("id").ilike("full_name","%"+t+"%").limit(300);ids=(p.data||[]).map(x=>x.id);if(!ids.length){rows=[];total=0;draw();return}}
- let q=db.from("competition_submissions").select("skill_competition_id,student_id,video_no,video_path,status,submitted_at",{count:"exact"}).eq("skill_competition_id",id);
+ let q=db.from("competition_submissions").select("skill_competition_id,student_id,video_no,video_path,round_no,status,submitted_at",{count:"exact"}).eq("skill_competition_id",id);
  if(ids)q=q.in("student_id",ids);
  const r=await q.order("submitted_at",{ascending:false}).range(page*SIZE,page*SIZE+SIZE-1);
  if(r.error){$("lvgrid").innerHTML='<div class="muted">'+esc(r.error.message)+' — run latario-review.sql first.</div>';return}
  total=r.count||0;const list=r.data||[],st=[...new Set(list.map(x=>x.student_id))];
- let pm={},rv={},fb={};
+ let pm={},rv={},fb={},ms={};
  if(st.length){
-  const [p,a,f]=await Promise.all([db.from("profiles").select("id,full_name,profile_photo").in("id",st),
+  const [p,a,f,m]=await Promise.all([
+   db.from("profiles").select("id,full_name,profile_photo").in("id",st),
    db.from("ai_reviews").select("*").eq("skill_competition_id",String(id)).in("student_id",st),
-   db.from("latario_feedback").select("*").eq("skill_competition_id",String(id)).in("student_id",st)]);
-  (p.data||[]).forEach(x=>pm[x.id]=x);(a.data||[]).forEach(x=>rv[x.student_id+"|"+x.video_no]=x);(f.data||[]).forEach(x=>fb[x.student_id+"|"+x.video_no]=x);
+   db.from("latario_feedback").select("*").eq("skill_competition_id",String(id)).in("student_id",st),
+   db.from("latario_manual_scores").select("student_id,round_no,total_score").eq("skill_competition_id",String(id)).in("student_id",st)
+  ]);
+  (p.data||[]).forEach(x=>pm[x.id]=x);
+  (a.data||[]).forEach(x=>rv[x.student_id+"|"+x.video_no]=x);
+  (f.data||[]).forEach(x=>fb[x.student_id+"|"+x.video_no]=x);
+  (m.data||[]).forEach(x=>{ms[x.student_id]=(ms[x.student_id]||0)+Number(x.total_score||0)});
  }
- rows=list.map(x=>{const k=x.student_id+"|"+x.video_no;return{...x,prof:pm[x.student_id]||{},rev:rv[k]||null,fb:fb[k]||null}});
+ rows=list.map(x=>{const k=x.student_id+"|"+x.video_no;return{...x,round_no:Number(x.round_no||1),prof:pm[x.student_id]||{},rev:rv[k]||null,fb:fb[k]||null,cumPts:ms[x.student_id]||0}});
  draw();thumbs();
 }
 const stat=x=>x.fb&&x.fb.sent_at?"s":(x.fb||(x.rev&&x.rev.status==="completed"))?"d":"n";
 const pts=x=>num(x.fb?x.fb.points:x.rev&&x.rev.status==="completed"?x.rev.points:null);
+function cardHtml(x){
+ const i=rows.indexOf(x),p=pts(x),r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:null),n=x.prof.full_name||"Participant";
+ const st=stat(x),isRev=st==="s"||st==="d";
+ const bar=(l,v)=>`<div class="lvm"><span>${l}</span><span>${v==null?"—":Math.round(v)+"/100"}</span></div><div class="lvb2"><i style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></i></div>`;
+ return `<div class="lvc" data-i="${i}"><div class="lvth" id="lvt${i}">No preview<span class="lvsc ${cls(p)}">${p==null?"—":Math.round(p)+"/100"}</span><span class="lv-badge-rev ${isRev?"":"pend"}">${isRev?"REVIEWED":"PENDING"}</span><span class="lvtg">R${x.round_no} · Video #${x.video_no}</span></div>
+ <div class="lvbd"><b>${esc(n)} · Video #${x.video_no}</b><div class="lvwho"><div class="lvav">${esc(n[0]||"?").toUpperCase()}${x.prof.profile_photo?`<img src="${esc(x.prof.profile_photo)}" onerror="this.remove()">`:""}</div><span class="muted">Round ${x.round_no} · Cumulative: ${x.cumPts} pts</span></div>
+ ${bar("Creativity",r&&num(r.creativity_score))}${bar("Quality",r&&num(r.quality_score))}${bar("Storytelling",r&&num(r.storytelling_score))}
+ <span class="lvchip ${st}">${{s:"REVIEWED · Sent",d:"REVIEWED · Draft",n:"Not reviewed yet"}[st]}</span><div class="lvbar" style="margin-top:10px"><button class="lvbtn" data-lv-delete="${i}" type="button">Delete this video</button></div></div></div>`;
+}
 function draw(){
  const f=$("lvst").value,l=rows.filter(x=>!f||stat(x)===f);
- $("lvgrid").innerHTML=l.map(x=>{const i=rows.indexOf(x),p=pts(x),r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:null),n=x.prof.full_name||"Participant";
-  const bar=(l,v)=>`<div class="lvm"><span>${l}</span><span>${v==null?"—":Math.round(v)+"/100"}</span></div><div class="lvb2"><i style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></i></div>`;
-  return `<div class="lvc" data-i="${i}"><div class="lvth" id="lvt${i}">No preview<span class="lvsc ${cls(p)}">${p==null?"—":Math.round(p)+"/100"}</span><span class="lvtg">Video #${x.video_no}</span></div>
-  <div class="lvbd"><b>${esc(n)} · Video #${x.video_no}</b><div class="lvwho"><div class="lvav">${esc(n[0]||"?").toUpperCase()}${x.prof.profile_photo?`<img src="${esc(x.prof.profile_photo)}" onerror="this.remove()">`:""}</div><span class="muted">${esc(compName(x.skill_competition_id))} · ${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():""}</span></div>
-  ${bar("Creativity",r&&num(r.creativity_score))}${bar("Quality",r&&num(r.quality_score))}${bar("Storytelling",r&&num(r.storytelling_score))}
-  <span class="lvchip ${stat(x)}">${{s:"Sent to participant",d:"Review ready · not sent",n:"Not reviewed yet"}[stat(x)]}</span><div class="lvbar" style="margin-top:10px"><button class="lvbtn" data-lv-delete="${i}" type="button">Delete this video</button></div></div></div>`}).join("")||'<div class="muted">No videos here.</div>';
+ if(!l.length){$("lvgrid").innerHTML='<div class="muted">No videos here.</div>';$("lvpg").textContent=total+" videos · page "+(page+1);return}
+ const rounds=[...new Set(l.map(x=>x.round_no||1))].sort((a,b)=>a-b);
+ $("lvgrid").innerHTML=rounds.map(rn=>{
+  const items=l.filter(x=>(x.round_no||1)===rn);
+  return `<div class="lv-round-section"><div class="lv-round-head"><b>Round ${rn}</b><span class="tag gold">${items.length} videos</span></div><div class="lvgrid">${items.map(cardHtml).join("")}</div></div>`;
+ }).join("");
  $("lvpg").textContent=total+" videos · page "+(page+1);
 }
 async function thumbs(){
@@ -733,7 +749,7 @@ function field(id,l,v,area){return `<label>${l}</label>`+(area?`<textarea class=
 async function openM(i){
  cur=rows[i];const x=cur,r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:{}),n=x.prof.full_name||"Participant";
  const arr=a=>Array.isArray(a)?a.join("\n"):"";
- $("lvMB").innerHTML=`<div class="lvbar" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">${esc(n)} · ${esc(compName(x.skill_competition_id))} · Video #${x.video_no}</h2><button class="lvbtn sm" id="lvmx">Close</button></div>
+ $("lvMB").innerHTML=`<div class="lvbar" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">${esc(n)} · Round ${x.round_no} · Video #${x.video_no}</h2><button class="lvbtn sm" id="lvmx">Close</button></div>
  <div class="lvtwo"><div><video id="lvvid" controls playsinline></video><div class="lvframes" id="lvfrs"></div>
  <div class="lvbar" style="margin-top:10px"><button class="lvbtn p" id="lvrun">${x.rev||x.fb?"Review again":"Review this video"}</button></div><div class="lvmsg" id="lvmm"></div></div>
  <div><div class="lvsr"><div>${field("pe","Why this many points",r.points_explanation,1)}</div><div><label>Points /100</label><input class="lvf" id="lvpp" type="number" min="0" max="100" value="${r.points??""}"></div></div>
@@ -755,35 +771,32 @@ async function captureFrames(x,url){
  const v=document.createElement("video");
  v.crossOrigin="anonymous";v.muted=true;v.preload="auto";v.playsInline=true;
  await new Promise((resolve,reject)=>{
-  let timer=setTimeout(()=>reject(new Error("Video loading timed out. Check the competition-videos bucket access and CORS settings.")),30000);
+  let timer=setTimeout(()=>reject(new Error("Video loading timed out.")),30000);
   v.onloadedmetadata=()=>{clearTimeout(timer);resolve()};
-  v.onerror=()=>{clearTimeout(timer);reject(new Error("Could not load the submitted video. Check its Storage path and permissions."))};
+  v.onerror=()=>{clearTimeout(timer);reject(new Error("Could not load the submitted video."))};
   v.src=url;v.load();
  });
  const d=v.duration&&isFinite(v.duration)?v.duration:0;
  if(!d)throw new Error("Video has no readable duration.");
  const w=640,h=Math.max(2,Math.round(w*(v.videoHeight||360)/(v.videoWidth||640)));
  const c=document.createElement("canvas");c.width=w;c.height=h;
- const g=c.getContext("2d");if(!g)throw new Error("This browser could not prepare video frames.");
+ const g=c.getContext("2d");if(!g)throw new Error("Browser could not prepare video frames.");
  const base=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/",times=[];
  for(let i=0;i<6;i++){
   const t=d<0.2?0:Math.min(d-0.05,Math.max(0.05,d*(i+0.5)/6));
   await new Promise((resolve,reject)=>{
-   let timer=setTimeout(()=>reject(new Error("Could not seek to a video frame. Try opening the video again.")),10000);
+   let timer=setTimeout(()=>reject(new Error("Could not seek to a video frame.")),10000);
    v.onseeked=()=>{clearTimeout(timer);resolve()};
-   v.onerror=()=>{clearTimeout(timer);reject(new Error("The video stopped while frames were being prepared."))};
+   v.onerror=()=>{clearTimeout(timer);reject(new Error("Video stopped during frame capture."))};
    try{v.currentTime=t}catch(e){clearTimeout(timer);reject(e)}
   });
-  if(v.readyState<2)throw new Error("A video frame was not ready. Please retry.");
-  try{g.drawImage(v,0,0,w,h)}catch(e){throw new Error("The browser cannot read video frames. Check Supabase Storage CORS settings.")}
+  g.drawImage(v,0,0,w,h);
   const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",0.78));
-  if(!blob)throw new Error("Could not encode a video frame.");
   const up=await db.storage.from("ai-review-frames").upload(base+"f"+(i+1)+".jpg",blob,{contentType:"image/jpeg",upsert:true});
   if(up.error)throw new Error("Frame upload failed: "+up.error.message);
   times.push(Math.round(t*10)/10);
  }
- const meta=await db.storage.from("ai-review-frames").upload(base+"meta.json",new Blob([JSON.stringify({duration:Math.round(d),times,width:w,height:h})],{type:"application/json"}),{contentType:"application/json",upsert:true});
- if(meta.error)throw new Error("Could not save AI frame information: "+meta.error.message);
+ await db.storage.from("ai-review-frames").upload(base+"meta.json",new Blob([JSON.stringify({duration:Math.round(d),times,width:w,height:h})],{type:"application/json"}),{contentType:"application/json",upsert:true});
  v.remove();
 }
 async function runReview(){
@@ -793,35 +806,27 @@ async function runReview(){
  try{
   const base=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no;
   const ls=await db.storage.from("ai-review-frames").list(base);
-  if(ls.error)throw new Error("Could not check saved video frames: "+ls.error.message);
   if(!(ls.data||[]).some(f=>f.name==="meta.json")){
    m.textContent="Preparing the video frames…";
    const u=await db.storage.from("competition-videos").createSignedUrl(x.video_path,3600);
-   if(u.error||!u.data||!u.data.signedUrl)throw new Error("Could not open the submitted video: "+(u.error&&u.error.message||"No signed video URL was returned."));
+   if(u.error||!u.data?.signedUrl)throw new Error("Could not open the submitted video.");
    await captureFrames(x,u.data.signedUrl);
   }
   m.textContent="Sending video to AI review…";
   const previous=x.rev&&x.rev.completed_at||null;
   const r=await db.functions.invoke("ai-review",{body:{skill_competition_id:String(x.skill_competition_id),video_no:Number(x.video_no),student_id:x.student_id}});
-  if(r.error){
-   let message=r.error.message||"AI review request failed.";
-   try{const c=r.error.context;if(c&&typeof c.clone==="function"){const j=await c.clone().json();message=j.error||j.message||message}else if(c&&typeof c.json==="function"){const j=await c.json();message=j.error||j.message||message}}catch(_){}
-   throw new Error(message);
-  }
+  if(r.error)throw new Error(r.error.message||"AI review request failed.");
   let row=null;
   for(let k=0;k<60;k++){
    const q=await db.from("ai_reviews").select("*").eq("skill_competition_id",String(x.skill_competition_id)).eq("student_id",x.student_id).eq("video_no",Number(x.video_no)).maybeSingle();
-   if(q.error)throw new Error("Could not read the AI result: "+q.error.message);
    row=q.data;
-   if(row&&row.status==="failed")throw new Error(row.error||"The AI review failed. Check the AI Review logs in Supabase.");
+   if(row&&row.status==="failed")throw new Error(row.error||"AI review failed.");
    if(row&&row.status==="completed"&&row.completed_at!==previous)break;
    await new Promise(resolve=>setTimeout(resolve,2000));
   }
-  if(!row||row.status!=="completed"||row.completed_at===previous)throw new Error("AI is still processing. Wait a little, then refresh and check the review again.");
   x.rev=row;x.fb=null;
-  m.textContent="AI review completed. Check the scores and feedback, then save or send it.";
-  const i=rows.indexOf(x);draw();thumbs();openM(i);
- }catch(e){m.textContent=(e&&e.message)||"AI review failed. Please try again."}
+  draw();thumbs();openM(rows.indexOf(x));
+ }catch(e){m.textContent=(e&&e.message)||"AI review failed."}
  finally{if(button)button.disabled=false}
 }
 const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean),n0=v=>v===""?null:Math.max(0,Math.min(100,Number(v)));
@@ -830,27 +835,27 @@ async function save(send){
   points:n0($("lvpp").value),creativity_score:n0($("lvcs").value),quality_score:n0($("lvqs").value),storytelling_score:n0($("lvss").value),
   points_explanation:$("lvpe").value,creativity_explanation:$("lvce").value,quality_explanation:$("lvqe").value,storytelling_explanation:$("lvse").value,
   strengths:lines($("lvst1").value),weaknesses:lines($("lvwk").value),feedback:$("lvfd").value,updated_at:new Date().toISOString()};
- if(send){if(o.points==null){m.textContent="Write the points first.";return}if(!confirm("Send this review to "+(x.prof.full_name||"the participant")+"?"))return;o.sent_at=new Date().toISOString();o.sent_by=me.id}
+ if(send){if(o.points==null){m.textContent="Write the points first.";return}if(!confirm("Send this review to "+(x.prof.full_name||"the participant")+"?"))return;o.sent_at=new Date().toISOString();o.sent_by=me?.id||null}
  m.textContent="Saving…";
  const r=await db.from("latario_feedback").upsert(o,{onConflict:"skill_competition_id,student_id,video_no"}).select().maybeSingle();
  if(r.error){m.textContent=r.error.message;return}
  x.fb=r.data||{...o};
  if(send){
-  await db.from("notifications").insert({user_id:x.student_id,title:"Your video review is ready",message:"Your review for "+o.skill_name+" · video #"+x.video_no+" is ready. Open Stezeo Latario → My submissions to see why you got these points."});
+  await db.from("notifications").insert({user_id:x.student_id,title:"Your video review is ready",message:"Your review for "+o.skill_name+" · video #"+x.video_no+" is ready."});
   if($("lvrk").checked){const k=await db.rpc("admin_save_score",{p_sc:x.skill_competition_id,p_student:x.student_id,p_creativity:o.creativity_score,p_story:o.storytelling_score,p_quality:o.quality_score});if(k.error){m.textContent="Sent, but standings not updated: "+k.error.message;draw();return}}
  }
- m.textContent=send?"Sent ✓ The participant can now see it.":"Draft saved.";draw();
+ m.textContent=send?"Sent ✓ REVIEWED":"Draft saved · REVIEWED";draw();
 }
-
 })();
 </script>
+
 <script>
 (()=>{
  const db=window.supabase.createClient("https://vifqcjkdgchcrmfppmtu.supabase.co","sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV",{auth:{persistSession:true,autoRefreshToken:true}});
  const $=id=>document.getElementById(id);
- const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const MAX_RECENT=8,MAX_CHARS=1500,MAX_QUOTES=3,QUOTE_CHARS=1200;
- const DND=!!(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches); /* real drag & drop on mouse devices; touch devices use the Quote button */
+ const DND=!!(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches);
  let ready=false,busy=false,loading=false,thread=null,threads=[],chat=[],quotes=[],seq=0,sid=newSid();
  function newSid(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
  const roleOf=r=>(r==="admin"||r==="user")?"user":"assistant";
@@ -866,11 +871,9 @@ async function save(send){
  const hm=x=>new Date(x||Date.now()).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  const toast=t=>{const e=$("toast");if(e){e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4500)}};
  const msgs=()=>$("asxMsgs");
- /* ---------- scrolling ---------- */
  function toBottom(){const m=msgs();if(!m)return;const go=()=>{m.scrollTop=m.scrollHeight};go();requestAnimationFrame(go);setTimeout(go,60)}
  function updJump(){const m=msgs(),j=$("asxJump");if(!m||!j)return;j.classList.toggle("show",m.scrollHeight-m.scrollTop-m.clientHeight>160)}
  msgs().addEventListener("scroll",updJump,{passive:true});
- /* ---------- rendering ---------- */
  function actHtml(a){
   return `<div class="asx-act" data-a="${esc(a.id)}">${esc(a.summary)}${a.status==="pending"?`<div class="bt"><button type="button" data-ok="${esc(a.id)}">Confirm</button><button type="button" class="x" data-no="${esc(a.id)}">Cancel</button></div>`:`<div class="asx-st ${a.status}">${a.status==="done"?"✓ Done":a.status==="failed"?"✗ Failed: "+esc(a.result||""):"Cancelled"}</div>`}</div>`}
  function bubble(m){
@@ -896,13 +899,10 @@ async function save(send){
     if(typeof c.clone==="function")body=await c.clone().json();
     else if(typeof c.json==="function")body=await c.json();
     if(body&&(body.error||body.message))message=body.error||body.message;
-   }catch(_){
-    try{if(typeof c.clone==="function"){const t=await c.clone().text();if(t)message=t.slice(0,400)}else if(typeof c.text==="function"){const t=await c.text();if(t)message=t.slice(0,400)}}catch(__){}
-   }
+   }catch(_){}
   }
   return message;
  }
- /* ---------- quotes (drag & drop / Quote button) ---------- */
  function addQuote(role,content){
   content=String(content||"").trim();if(!content)return;
   if(quotes.some(q=>q.content===content.slice(0,QUOTE_CHARS)))return toast("Already attached");
@@ -934,7 +934,6 @@ async function save(send){
    else{const t=dt.getData("text/plain");if(t)addQuote("user",t)}
   });
  })();
- /* ---------- saved chats (threads) ---------- */
  function drawThreads(){
   const box=$("asxThreads");
   if(box)box.innerHTML=threads.map(t=>`<div class="asx-t ${t.id===thread?"on":""}" data-t="${esc(t.id)}"><div style="display:flex;justify-content:space-between;gap:6px;align-items:center"><b>${esc(t.title)}</b><span data-td="${esc(t.id)}" title="Delete chat" style="cursor:pointer;opacity:.7">✕</span></div><small>${new Date(t.updated_at).toLocaleDateString()}</small></div>`).join("")||'<div class="muted" style="font-size:12px">No saved chats yet.</div>';
@@ -982,7 +981,6 @@ async function save(send){
   threads=threads.filter(t=>t.id!==id);
   if(thread===id)newChat();else drawThreads();
  }
- /* ---------- New Chat: fresh session id, clean screen ---------- */
  function newChat(){
   thread=null;sid=newSid();chat=[];quotes=[];renderChips();drawThreads();renderAll();
   const i=$("asxIn");if(i){i.value="";autoGrow();if(DND)i.focus()}
@@ -999,7 +997,7 @@ async function save(send){
     chat=(!r2.error&&r2.data&&r2.data.length)?fromLegacy(r2.data):[];renderAll();
    }
   }catch(e){
-   toast("Saved chats unavailable: "+((e&&e.message)||e)+" — run the admin chat SQL in Supabase.");
+   toast("Saved chats unavailable: "+((e&&e.message)||e));
    try{
     const r2=await db.from("admin_chat_messages").select("role,content,created_at").order("created_at",{ascending:true}).limit(1000);
     chat=(!r2.error&&r2.data&&r2.data.length)?fromLegacy(r2.data):[];
@@ -1007,7 +1005,6 @@ async function save(send){
    renderAll();
   }finally{ready=true;loading=false}
  }
- /* ---------- send ---------- */
  async function send(text){
   text=String(text||"").trim();
   if(busy||!text)return;
@@ -1016,7 +1013,6 @@ async function save(send){
   const blocks=q.map(x=>"> ["+label(x.role)+"] "+x.content.replace(/\n/g,"\n> "));
   const full=q.length?blocks.join("\n\n")+"\n\n"+text:text;
   $("asxIn").value="";autoGrow();
-  /* small context only: the last few messages of THIS session */
   const recent=chat.slice(-MAX_RECENT).map(m=>({role:m.role,content:String(m.content).slice(0,MAX_CHARS)}));
   addMsg("user",full);
   showTyping();
@@ -1025,14 +1021,14 @@ async function save(send){
    const body={message:full,session_id:thread||sid,recent_messages:recent};
    if(q.length)body.attachments=q.map(x=>({role:x.role==="user"?"admin":"assistant",content:x.content}));
    let timer=null;
-   const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Admin Assistant timed out after 90 seconds. Check Supabase → Edge Functions → admin-chat → Logs.")),90000)});
+   const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Admin Assistant timed out after 90 seconds.")),90000)});
    let r;
    try{r=await Promise.race([db.functions.invoke("admin-chat",{body}),timeout])}
    finally{if(timer)clearTimeout(timer)}
    hideTyping();
    if(r.error)throw new Error(await functionError(r.error));
    const d=r.data;
-   if(!d||typeof d.reply!=="string"||!d.reply.trim())throw new Error((d&&(d.error||d.message))||"The AI function responded, but no reply was returned. Check the admin-chat response format.");
+   if(!d||typeof d.reply!=="string"||!d.reply.trim())throw new Error((d&&(d.error||d.message))||"No reply returned.");
    const acts=Array.isArray(d.actions)?d.actions.filter(a=>a&&a.id).map(a=>({id:a.id,summary:a.summary||"Confirm requested action",status:"pending"})):[];
    addMsg("assistant",d.reply,acts);
    await saveMsg("assistant",d.reply,acts.map(a=>({id:a.id,summary:a.summary})));
@@ -1042,7 +1038,6 @@ async function save(send){
    busy=false;$("asxSend").disabled=false;toBottom();if(DND)$("asxIn").focus();
   }
  }
- /* ---------- Confirm / Cancel (unchanged logic) ---------- */
  async function decide(id,ok){
   document.querySelectorAll('[data-a="'+id+'"] button').forEach(b=>b.disabled=true);
   let error=null;
@@ -1056,10 +1051,9 @@ async function save(send){
   const a={id,summary,status:error?"failed":(ok?"done":"cancelled"),result:error||""};
   if(found){found.status=a.status;found.result=a.result}
   document.querySelectorAll('[data-a="'+id+'"]').forEach(el=>el.outerHTML=actHtml(a));
-  if(!error&&ok){toast("Action completed. The contestant was notified.");window.dispatchEvent(new Event("stezeo-ai-changed"))}
+  if(!error&&ok){toast("Action completed.");window.dispatchEvent(new Event("stezeo-ai-changed"))}
   else if(error)toast("Action failed: "+error);
  }
- /* ---------- events ---------- */
  document.addEventListener("click",e=>{
   const T=s=>e.target.closest(s);
   if(T('.nav[data-page="asst"]')){const t=$("pageTitle");if(t)t.textContent="Admin Assistant";init();setTimeout(()=>{toBottom();updJump()},120);return}
@@ -1081,7 +1075,7 @@ async function save(send){
 })();
 </script>
 <script>
-/* STEZEO LATARIO UPLOAD CONTROL — admin-only UI; writes go through audited SQL RPCs. */
+/* STEZEO LATARIO UPLOAD CONTROL */
 (()=>{
  const URL="https://vifqcjkdgchcrmfppmtu.supabase.co";
  const KEY="sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV";
@@ -1091,23 +1085,22 @@ async function save(send){
  let people=[],skills=[],permissions=[],registeredIds=[],globalOpen=false,activeSkill="",ready=false,busy=false;
  const toast=t=>{const e=$("toast");if(e){e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),4000)}else alert(t)};
  function selectedSkill(){return $("luSkill")?.value||activeSkill}
- async function checkAdmin(){const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error("Admin session is missing. Sign in again.");const a=await db.rpc("is_admin");if(a.error||a.data!==true)throw new Error("Admin permission denied.");}
+ async function checkAdmin(){const {data:{session},error}=await db.auth.getSession();if(error||!session)throw new Error("Admin session is missing.");const a=await db.rpc("is_admin");if(a.error||a.data!==true)throw new Error("Admin permission denied.");}
  async function loadPeople(){let r=await db.rpc("admin_list_users");if(r.error||!Array.isArray(r.data)){r=await db.from("profiles").select("id,full_name,email,role").limit(1000);if(r.error)throw r.error;}people=(r.data||[]).map(x=>({id:x.id,name:x.full_name||x.name||"Unnamed participant",email:x.email||"",role:x.role||"user"}));}
  async function loadSkills(){const r=await db.from("skill_competitions").select("id,cycle_id,registration_open,skills(name)").limit(1000);if(r.error)throw r.error;skills=r.data||[];const sel=$("luSkill"),keep=sel.value;sel.innerHTML=skills.map(x=>`<option value="${esc(x.id)}">${esc(x.skills?.name||"Latario competition")} · ${esc(x.id.slice(0,8))}</option>`).join("")||'<option value="">No competitions found</option>';if(keep&&skills.some(x=>x.id===keep))sel.value=keep;activeSkill=sel.value;}
- async function loadGlobal(){const r=await db.from("latario_global_control").select("global_open,participant_limit,updated_at").eq("id",true).maybeSingle();if(r.error)throw r.error;globalOpen=!!r.data?.global_open;$ ("luGlobalState").textContent=globalOpen?"OPEN":"CLOSED";$ ("luGlobalState").style.color=globalOpen?"#6ee7b7":"#fda4af";$ ("luGlobalInfo").textContent=`Last updated: ${r.data?.updated_at?new Date(r.data.updated_at).toLocaleString():"not recorded"}`;}
+ async function loadGlobal(){const r=await db.from("latario_global_control").select("global_open,participant_limit,updated_at").eq("id",true).maybeSingle();if(r.error)throw r.error;globalOpen=!!r.data?.global_open;$("luGlobalState").textContent=globalOpen?"OPEN":"CLOSED";$("luGlobalState").style.color=globalOpen?"#6ee7b7":"#fda4af";$("luGlobalInfo").textContent=`Last updated: ${r.data?.updated_at?new Date(r.data.updated_at).toLocaleString():"not recorded"}`;}
  async function loadPermissions(){const skill=selectedSkill();if(!skill){permissions=[];registeredIds=[];drawPeople();return;}const [r,reg]=await Promise.all([db.from("latario_upload_permissions").select("student_id,allowed,updated_at").eq("skill_competition_id",skill).limit(1000),db.from("competition_registrations").select("student_id,status").eq("skill_competition_id",skill).in("status",["active","pending_payment"]).limit(1000)]);if(r.error)throw r.error;if(reg.error)throw reg.error;permissions=r.data||[];registeredIds=[...new Set((reg.data||[]).map(x=>x.student_id))];drawPeople();}
  function drawPeople(){const q=($("luSearch").value||"").trim().toLowerCase();const list=people.filter(p=>registeredIds.includes(p.id)&&(p.name+" "+p.email).toLowerCase().includes(q)).slice(0,150);$("luPeople").innerHTML=list.map(p=>{const perm=permissions.find(x=>x.student_id===p.id);const effective=globalOpen && (!perm || perm.allowed!==false);const label=!globalOpen?"Blocked · global":(perm?.allowed===false?"Blocked · individual":(perm?"Allowed · individual":"Allowed · global"));return `<tr><td><b>${esc(p.name)}</b><div class="muted">${esc(p.role)}</div></td><td>${esc(p.email||"—")}</td><td><span class="tag ${effective?"green":"red"}">${label}</span></td><td><button class="btn sm ${perm?.allowed===false?"gold":"red"}" data-lu-user="${esc(p.id)}" data-lu-allow="${perm?.allowed===false?"true":"false"}" ${!selectedSkill()?"disabled":""}>${perm?.allowed===false?"Allow upload":"Block upload"}</button><button class="btn sm ghost" data-lu-remove="${esc(p.id)}" ${!selectedSkill()?"disabled":""}>Remove registration</button></td></tr>`}).join("")||'<tr><td colspan="4" class="empty">No registered participants match this search.</td></tr>';}
  async function loadAudit(){const r=await db.from("latario_control_audit").select("action,student_id,created_at").order("created_at",{ascending:false}).limit(20);if(r.error)throw r.error;$("luAudit").innerHTML=(r.data||[]).map(x=>{const p=people.find(y=>y.id===x.student_id);return `<tr><td>${esc(x.action)}</td><td>${esc(p?.name||x.student_id||"Everyone")}</td><td>${esc(new Date(x.created_at).toLocaleString())}</td></tr>`}).join("")||'<tr><td colspan="3" class="empty">No actions recorded yet.</td></tr>';}
- async function refresh(){if(busy)return;busy=true;try{await checkAdmin();await Promise.all([loadPeople(),loadSkills(),loadGlobal()]);await loadPermissions();await loadAudit();ready=true;$("luGlobalMsg").textContent="Upload control is connected to Supabase.";}catch(e){$("luGlobalMsg").textContent="Could not load upload controls: "+(e.message||e);$("luPeople").innerHTML=`<tr><td colspan="4" class="empty">${esc(e.message||e)}</td></tr>`;$("luAudit").innerHTML='<tr><td colspan="3" class="empty">Audit unavailable.</td></tr>';}finally{busy=false;}}
- async function setGlobal(open){if(!ready||busy)return;const action=open?"OPEN uploads for all registered participants":"CLOSE uploads for all participants";if(!confirm(`Are you sure you want to ${action.toLowerCase()}?`))return;busy=true;try{const r=await db.rpc("admin_set_latario_global",{p_open:open});if(r.error)throw r.error;globalOpen=open;$("luGlobalState").textContent=open?"OPEN":"CLOSED";$("luGlobalState").style.color=open?"#6ee7b7":"#fda4af";$("luGlobalMsg").textContent=open?"Global uploads are now open. Individual blocks still apply.":"Global uploads are now closed. No individual Allow can override this.";toast($("luGlobalMsg").textContent);await loadGlobal();await loadAudit();}catch(e){toast("Could not change global upload: "+(e.message||e));}finally{busy=false;}}
- async function setPerson(id,allowed){if(!ready||busy)return;const skill=selectedSkill();if(!skill)return toast("Select a Latario competition first.");const p=people.find(x=>x.id===id);if(!p)return;const what=allowed?"allow video upload for":"block video upload for";if(!confirm(`Are you sure you want to ${what} ${p.name}${p.email?" ("+p.email+")":""}?`))return;busy=true;try{const r=await db.rpc("admin_set_latario_upload_permission",{p_skill_competition_id:skill,p_student_id:id,p_allowed:allowed});if(r.error)throw r.error;toast(allowed?"Upload permission granted.":"Upload permission blocked.");await loadPermissions();await loadAudit();}catch(e){toast("Permission update failed: "+(e.message||e));}finally{busy=false;}}
- document.addEventListener("click",async e=>{const rm=e.target.closest("[data-lu-remove]");if(rm){const id=rm.dataset.luRemove,p=people.find(x=>x.id===id);if(!confirm(`Remove ${p?.name||"this participant"} from this Latario registration? Their account and submitted videos will not be deleted.`))return;rm.disabled=true;try{const r=await db.rpc("admin_remove_latario_participant",{p_skill_competition_id:selectedSkill(),p_student_id:id});if(r.error)throw r.error;toast("Registration removed. Account and videos were kept.");await loadPermissions();await loadAudit();}catch(err){toast("Could not remove registration: "+(err.message||err));rm.disabled=false;}return;}const b=e.target.closest("[data-lu-user]");if(b){setPerson(b.dataset.luUser,b.dataset.luAllow==="true");return;}});
+ async function refresh(){if(busy)return;busy=true;try{await checkAdmin();await Promise.all([loadPeople(),loadSkills(),loadGlobal()]);await loadPermissions();await loadAudit();ready=true;$("luGlobalMsg").textContent="Upload control is connected to Supabase.";}catch(e){$("luGlobalMsg").textContent="Could not load upload controls: "+(e.message||e);}finally{busy=false;}}
+ async function setGlobal(open){if(!ready||busy)return;const action=open?"OPEN uploads for all registered participants":"CLOSE uploads for all participants";if(!confirm(`Are you sure you want to ${action.toLowerCase()}?`))return;busy=true;try{const r=await db.rpc("admin_set_latario_global",{p_open:open});if(r.error)throw r.error;globalOpen=open;$("luGlobalState").textContent=open?"OPEN":"CLOSED";$("luGlobalState").style.color=open?"#6ee7b7":"#fda4af";$("luGlobalMsg").textContent=open?"Global uploads are now open.":"Global uploads are now closed.";toast($("luGlobalMsg").textContent);await loadGlobal();await loadAudit();}catch(e){toast("Could not change global upload: "+(e.message||e));}finally{busy=false;}}
+ async function setPerson(id,allowed){if(!ready||busy)return;const skill=selectedSkill();if(!skill)return toast("Select a Latario competition first.");const p=people.find(x=>x.id===id);if(!p)return;const what=allowed?"allow video upload for":"block video upload for";if(!confirm(`Are you sure you want to ${what} ${p.name}?`))return;busy=true;try{const r=await db.rpc("admin_set_latario_upload_permission",{p_skill_competition_id:skill,p_student_id:id,p_allowed:allowed});if(r.error)throw r.error;toast(allowed?"Upload permission granted.":"Upload permission blocked.");await loadPermissions();await loadAudit();}catch(e){toast("Permission update failed: "+(e.message||e));}finally{busy=false;}}
+ document.addEventListener("click",async e=>{const rm=e.target.closest("[data-lu-remove]");if(rm){const id=rm.dataset.luRemove,p=people.find(x=>x.id===id);if(!confirm(`Remove ${p?.name||"this participant"} from this Latario registration?`))return;rm.disabled=true;try{const r=await db.rpc("admin_remove_latario_participant",{p_skill_competition_id:selectedSkill(),p_student_id:id});if(r.error)throw r.error;toast("Registration removed.");await loadPermissions();await loadAudit();}catch(err){toast("Could not remove registration: "+(err.message||err));rm.disabled=false;}return;}const b=e.target.closest("[data-lu-user]");if(b){setPerson(b.dataset.luUser,b.dataset.luAllow==="true");return;}});
  $("luOpenAll")?.addEventListener("click",()=>setGlobal(true));$("luCloseAll")?.addEventListener("click",()=>setGlobal(false));$("luRefresh")?.addEventListener("click",refresh);$("luSearch")?.addEventListener("input",drawPeople);$("luSkill")?.addEventListener("change",async()=>{activeSkill=selectedSkill();try{await loadPermissions()}catch(e){toast("Could not load participant permissions: "+e.message)}});
  document.addEventListener("click",e=>{if(e.target.closest('.nav[data-page="latarioupload"]')){if(!ready)refresh();}});
 })();
 </script>
 <script>
-/* remember the open admin section, so a browser refresh returns to it */
 (()=>{const K="stezeo_admin_page";
  document.addEventListener("click",e=>{const n=e.target.closest(".nav[data-page]");if(n){try{localStorage.setItem(K,n.dataset.page)}catch(_){}}},true);
  const t=setInterval(()=>{const d=document.getElementById("dashboard");
