@@ -52,23 +52,56 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 @media(max-width:820px){#lmarket .lmpj{grid-template-columns:1fr}}
 </style>
 <style id="lv-style">
-#latvideos{--lline:#ffffff1c}
-#latvideos .lvhide,.lvhide{display:none!important}
-#latvideos .lvf,#lvM .lvf{background:#ffffff0d;border:1px solid var(--lline,#ffffff1c);border-radius:10px;padding:9px 12px;min-width:0;color:#fff;font:inherit}
-#latvideos select.lvf option{background:#15102a}
-#latvideos .lvbtn,#lvM .lvbtn{border:1px solid #ffffff1c;background:#ffffff12;border-radius:10px;padding:9px 15px;font-weight:600;color:#fff;cursor:pointer;font:inherit}#latvideos .lvbtn:hover:not(:disabled),#lvM .lvbtn:hover:not(:disabled){background:#ffffff22}.lvbtn:disabled{opacity:.4}
-.lvbtn.p{background:linear-gradient(110deg,#6d28d9,#8b5cf6)!important;border:0!important}.lvbtn.g{background:#10b981!important;border:0!important;color:#04130d!important}.lvbtn.sm{padding:5px 10px;font-size:12px}
+#latvideos{--gold:#f5c76a;--lline:#ffffff1c}
+.lvhide{display:none!important}
+#latvideos>.panel{background:radial-gradient(900px 340px at 50% -80px,#5b2bb066,transparent 70%),linear-gradient(180deg,#120b2b,#0a0718);border:1px solid #b69af333;box-shadow:0 30px 80px #000a,inset 0 1px 0 #ffffff14}
+#latvideos .lvhero{text-align:center;padding:10px 0 20px}
+#latvideos .lvhero h3{margin:0;font-size:clamp(26px,4vw,40px);letter-spacing:-1px;background:linear-gradient(110deg,#fff,#d8c8ff 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+#latvideos .lvhero p{margin:8px auto 0;max-width:640px;color:#b9b0d6}
+#latvideos .lvhero b{display:block;margin-top:10px;color:#fff}
+#latvideos .lvf,#lvM .lvf{background:#ffffff0d;border:1px solid var(--lline);border-radius:12px;padding:10px 13px;min-width:0;color:#fff;font:inherit}
+#latvideos select.lvf option,#lvM select.lvf option{background:#15102a}
+#latvideos .lvbtn,#lvM .lvbtn{border:1px solid #ffffff22;background:#ffffff12;border-radius:12px;padding:10px 16px;font-weight:700;color:#fff;cursor:pointer;font:inherit;font-weight:700}
+#latvideos .lvbtn:hover:not(:disabled),#lvM .lvbtn:hover:not(:disabled){background:#ffffff24}.lvbtn:disabled{opacity:.4}
+.lvbtn.p{background:linear-gradient(110deg,#6d28d9,#8b5cf6)!important;border:0!important}.lvbtn.g{background:#10b981!important;border:0!important;color:#04130d!important}#latvideos .lvbtn.sm,#lvM .lvbtn.sm{padding:5px 11px;font-size:12px}
 .lvbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
-.lvc{background:#15102a;border:1px solid #ffffff1c;border-radius:16px;overflow:hidden;cursor:pointer;transition:.2s}.lvc:hover{transform:translateY(-3px);border-color:#8b5cf688}
-.lvth{position:relative;aspect-ratio:16/9;background:#241a4a center/cover no-repeat;display:grid;place-items:center;color:#a79fc4;font-size:12px}
-.lvsc{position:absolute;left:8px;top:8px;border-radius:6px;padding:2px 8px;font-weight:800;font-size:13px;color:#fff;background:#10b981}.lvsc.m{background:#f59e0b;color:#1a1100}.lvsc.l{background:#ef4444}.lvsc.n{background:#475569}
-.lvtg{position:absolute;right:8px;bottom:8px;background:#000a;border-radius:6px;padding:2px 7px;font-size:11px;color:#fff}
-.lvbd{padding:12px 14px}.lvbd b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lvwho{display:flex;gap:8px;align-items:center;margin-top:4px}.lvav{width:22px;height:22px;border-radius:50%;background:#2a1b5e;overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}.lvav img{width:100%;height:100%;object-fit:cover}
-.lvm{display:flex;justify-content:space-between;font-size:12px;margin-top:9px}.lvm span:last-child{font-weight:700}
-.lvb2{height:4px;border-radius:4px;background:#ffffff1c;margin-top:3px;overflow:hidden}.lvb2 i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#f59e0b)}
-.lvchip{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 9px;background:#ffffff14;margin-top:10px}.lvchip.s{color:#10b981}.lvchip.d{color:#fbbf24}.lvchip.n{color:#a79fc4}
+#latvideos .lvstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:4px 0 16px}
+#latvideos .lvstat{padding:12px 14px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff14}
+#latvideos .lvstat b{display:block;font-size:24px;line-height:1.1}#latvideos .lvstat small{color:#a99fc5}
+#latvideos .lvstat.gold b{color:var(--gold)}
+#latvideos .lvtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+#latvideos .lvtab{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid #ffffff1c;background:#ffffff08;color:#d9d0f2;font:inherit;font-weight:700;cursor:pointer;transition:.2s}
+#latvideos .lvtab:hover:not(:disabled){background:#ffffff16}
+#latvideos .lvtab i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:99px;background:#ffffff18}
+#latvideos .lvtab.on{background:linear-gradient(110deg,#7c3aed,#c084fc);border-color:#e9d5ff66;color:#fff;box-shadow:0 8px 26px #7c3aed55}
+#latvideos .lvtab.on i{background:#00000030}
+#latvideos .lvtab:disabled{opacity:.35;cursor:not-allowed}
+#latvideos .lv-round-section{margin:0 0 30px}
+#latvideos .lv-round-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;background:linear-gradient(100deg,#7c3aed40,#f5c76a14 70%,transparent);border:1px solid #f5c76a40;margin-bottom:16px}
+#latvideos .lv-round-head b{font-size:18px;letter-spacing:.5px;color:#fff}
+#latvideos .lv-round-head b em{font-style:normal;color:var(--gold);margin-right:8px}
+#latvideos .lv-round-head .rs{display:flex;gap:8px;flex-wrap:wrap}
+#latvideos .lv-round-head .rs span{font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;background:#ffffff12;color:#e7defc}
+#latvideos .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:18px}
+#latvideos .lvc{background:linear-gradient(180deg,#1a1234,#100a24);border:1px solid #ffffff1a;border-radius:18px;overflow:hidden;cursor:pointer;transition:.25s;box-shadow:0 12px 34px #0007}
+#latvideos .lvc:hover{transform:translateY(-5px);border-color:#c4a8ff88;box-shadow:0 22px 50px #7c3aed44}
+#latvideos .lvth{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,#2a1a52,#0e0a24) center/cover no-repeat;display:grid;place-items:center;color:#a79fc4;font-size:12px}
+#latvideos .lvth:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#000a)}
+#latvideos .lvsc{position:absolute;z-index:2;left:10px;top:10px;border-radius:8px;padding:3px 10px;font-weight:800;font-size:14px;color:#03150d;background:#34d399;box-shadow:0 6px 16px #0006}
+#latvideos .lvsc.m{background:#fbbf24;color:#1a1100}#latvideos .lvsc.l{background:#f87171;color:#2a0505}#latvideos .lvsc.n{background:#475569;color:#fff}
+#latvideos .lv-badge-rev{position:absolute;z-index:2;right:10px;top:10px;left:auto;border-radius:999px;padding:3px 10px;font-size:10px;font-weight:800;letter-spacing:.7px;background:#10b981;color:#052e16}
+#latvideos .lv-badge-rev.pend{background:#f59e0b;color:#1f1300}
+#latvideos .lvtg{position:absolute;z-index:2;right:10px;bottom:10px;background:#000b;border-radius:7px;padding:2px 9px;font-size:11px;font-weight:700;color:#fff}
+#latvideos .lvbd{padding:14px 16px 16px}
+#latvideos .lvbd b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#latvideos .lvwho{display:flex;gap:8px;align-items:center;margin-top:5px;font-size:12px}
+#latvideos .lvav{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#f5c76a);overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;color:#1a1028}#latvideos .lvav img{width:100%;height:100%;object-fit:cover}
+#latvideos .lvm{display:flex;justify-content:space-between;font-size:12px;margin-top:11px;color:#d9d0f2}#latvideos .lvm span:last-child{font-weight:800;color:#fff}
+#latvideos .lvb2{height:5px;border-radius:5px;background:#ffffff1c;margin-top:4px;overflow:hidden}
+#latvideos .lvb2 i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#6d28d9 0%,#a78bfa 60%,#f5c76a 100%)}
+#latvideos .lvfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+#latvideos .lvchip{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:3px 10px;background:#ffffff14}#latvideos .lvchip.s{color:#34d399}#latvideos .lvchip.d{color:#fbbf24}#latvideos .lvchip.n{color:#a79fc4}
+#latvideos .lv-empty{padding:40px;text-align:center;color:#a99fc5;border:1px dashed #ffffff22;border-radius:16px}
 .lvmodal{position:fixed;inset:0;background:#000c;display:grid;place-items:start center;padding:18px;overflow:auto;z-index:80}
 .lvbox{width:min(900px,100%);background:#120a2e;border:1px solid #8b5cf666;border-radius:20px;padding:20px;color:#f4f1ff}
 .lvtwo{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.lvtwo{grid-template-columns:1fr}}
@@ -243,9 +276,12 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  </div>
  <div class="panel"><div class="panelhead"><div><h3>Recent upload-control audit</h3><div class="muted">Admin actions and timestamps</div></div></div><div class="tablewrap"><table><thead><tr><th>Action</th><th>Participant</th><th>Time</th></tr></thead><tbody id="luAudit"><tr><td colspan="3" class="empty">Loading audit…</td></tr></tbody></table></div></div>
 </section>
-<section class="page" id="latvideos"><div class="panel"><div class="panelhead"><div><h3>Stezeo Latario · Video Ratings</h3><div class="muted">Luxury Round-by-Round view (Round 1 → Round 2 → Round 3) with REVIEWED badges</div></div></div>
+<section class="page" id="latvideos"><div class="panel">
+ <div class="lvhero"><h3>Video Ratings</h3><p>Every Stezeo Latario video, round by round, with its Creativity, Quality and Storytelling scores.</p><b>No vanity metrics. Just signal.</b></div>
  <div class="lvbar"><select class="lvf" id="lvcomp"></select><select class="lvf" id="lvst"><option value="">All videos</option><option value="n">Not reviewed</option><option value="d">Draft</option><option value="s">Sent</option></select>
  <input class="lvf" id="lvq" placeholder="Search participant name"><button class="lvbtn" id="lvgo">Search</button></div>
+ <div class="lvstats" id="lvstats"></div>
+ <div class="lvtabs" id="lvtabs"></div>
  <div id="lvgrid"></div>
  <div class="lvbar" style="margin-top:16px;align-items:center"><button class="lvbtn" id="lvprev">Previous</button><button class="lvbtn" id="lvnext">Next</button><span class="muted" id="lvpg"></span></div>
 </div></section>
@@ -676,7 +712,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 (()=>{
 const db=window.supabase.createClient("https://vifqcjkdgchcrmfppmtu.supabase.co","sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV",{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const SIZE=24;let me=null,comps=[],page=0,total=0,rows=[],cur=null;
+const SIZE=24,MAXR=5;let me=null,comps=[],page=0,total=0,rows=[],cur=null,roundSel=0,counts={};
 const num=v=>v==null||v===""?null:Number(v);
 const cls=p=>p==null?"n":p>=75?"":p>=50?"m":"l";
 let ready=false;
@@ -691,16 +727,18 @@ async function init(){
 document.addEventListener("click",e=>{if(e.target.closest('.nav[data-page="latvideos"]')){const t=document.getElementById("pageTitle");if(t)t.textContent="Latario Videos";init()}});
 
 $("lvcomp").onchange=()=>{page=0;load()};$("lvst").onchange=draw;$("lvgo").onclick=()=>{page=0;load()};$("lvq").onkeydown=e=>{if(e.key==="Enter"){page=0;load()}};
+$("lvtabs").onclick=e=>{const b=e.target.closest("[data-r]");if(!b||b.disabled)return;roundSel=+b.dataset.r;page=0;drawTabs();load()};
 $("lvprev").onclick=()=>{if(page>0){page--;load()}};$("lvnext").onclick=()=>{if((page+1)*SIZE<total){page++;load()}};
 const compName=id=>(comps.find(c=>c.id===String(id))||{}).name||"Latario";
 async function load(){
- const id=$("lvcomp").value;if(!id)return;$("lvgrid").innerHTML='<div class="muted">Loading…</div>';
+ const id=$("lvcomp").value;if(!id)return;$("lvgrid").innerHTML='<div class="lv-empty">Loading…</div>';
  let ids=null;const t=$("lvq").value.trim().replace(/[%_\\,()*]/g," ");
- if(t){const p=await db.from("profiles").select("id").ilike("full_name","%"+t+"%").limit(300);ids=(p.data||[]).map(x=>x.id);if(!ids.length){rows=[];total=0;draw();return}}
+ if(t){const p=await db.from("profiles").select("id").ilike("full_name","%"+t+"%").limit(300);ids=(p.data||[]).map(x=>x.id);if(!ids.length){rows=[];total=0;draw();loadCounts(id);return}}
  let q=db.from("competition_submissions").select("skill_competition_id,student_id,video_no,video_path,round_no,status,submitted_at",{count:"exact"}).eq("skill_competition_id",id);
  if(ids)q=q.in("student_id",ids);
- const r=await q.order("submitted_at",{ascending:false}).range(page*SIZE,page*SIZE+SIZE-1);
- if(r.error){$("lvgrid").innerHTML='<div class="muted">'+esc(r.error.message)+' — run latario-review.sql first.</div>';return}
+ if(roundSel===1)q=q.or("round_no.eq.1,round_no.is.null");else if(roundSel)q=q.eq("round_no",roundSel);
+ const r=await q.order("round_no",{ascending:true,nullsFirst:true}).order("submitted_at",{ascending:false}).range(page*SIZE,page*SIZE+SIZE-1);
+ if(r.error){$("lvgrid").innerHTML='<div class="lv-empty">'+esc(r.error.message)+'</div>';return}
  total=r.count||0;const list=r.data||[],st=[...new Set(list.map(x=>x.student_id))];
  let pm={},rv={},fb={},ms={};
  if(st.length){
@@ -715,8 +753,18 @@ async function load(){
   (f.data||[]).forEach(x=>fb[x.student_id+"|"+x.video_no]=x);
   (m.data||[]).forEach(x=>{ms[x.student_id]=(ms[x.student_id]||0)+Number(x.total_score||0)});
  }
- rows=list.map(x=>{const k=x.student_id+"|"+x.video_no;return{...x,round_no:Number(x.round_no||1),prof:pm[x.student_id]||{},rev:rv[k]||null,fb:fb[k]||null,cumPts:ms[x.student_id]||0}});
- draw();thumbs();
+ rows=list.map(x=>{const k=x.student_id+"|"+x.video_no;return{...x,round_no:Math.min(Math.max(Number(x.round_no||1),1),MAXR),prof:pm[x.student_id]||{},rev:rv[k]||null,fb:fb[k]||null,cumPts:ms[x.student_id]||0}});
+ draw();thumbs();loadCounts(id);
+}
+async function loadCounts(id){
+ const res=await Promise.all([1,2,3,4,5].map(n=>{let q=db.from("competition_submissions").select("video_no",{count:"exact",head:true}).eq("skill_competition_id",id);
+  return n===1?q.or("round_no.eq.1,round_no.is.null"):q.eq("round_no",n)}));
+ counts={};res.forEach((r,i)=>counts[i+1]=r.count||0);drawTabs();
+}
+function drawTabs(){
+ const all=[1,2,3,4,5].reduce((s,n)=>s+(counts[n]||0),0);
+ $("lvtabs").innerHTML=`<button type="button" class="lvtab ${roundSel===0?"on":""}" data-r="0">All rounds <i>${all}</i></button>`+
+  [1,2,3,4,5].map(n=>`<button type="button" class="lvtab ${roundSel===n?"on":""}" data-r="${n}" ${(counts[n]||0)===0&&roundSel!==n?"disabled":""}>Round ${n} <i>${counts[n]||0}</i></button>`).join("");
 }
 const stat=x=>x.fb&&x.fb.sent_at?"s":(x.fb||(x.rev&&x.rev.status==="completed"))?"d":"n";
 const pts=x=>num(x.fb?x.fb.points:x.rev&&x.rev.status==="completed"?x.rev.points:null);
@@ -724,18 +772,20 @@ function cardHtml(x){
  const i=rows.indexOf(x),p=pts(x),r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:null),n=x.prof.full_name||"Participant";
  const st=stat(x),isRev=st==="s"||st==="d";
  const bar=(l,v)=>`<div class="lvm"><span>${l}</span><span>${v==null?"—":Math.round(v)+"/100"}</span></div><div class="lvb2"><i style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></i></div>`;
- return `<div class="lvc" data-i="${i}"><div class="lvth" id="lvt${i}">No preview<span class="lvsc ${cls(p)}">${p==null?"—":Math.round(p)+"/100"}</span><span class="lv-badge-rev ${isRev?"":"pend"}">${isRev?"REVIEWED":"PENDING"}</span><span class="lvtg">R${x.round_no} · Video #${x.video_no}</span></div>
- <div class="lvbd"><b>${esc(n)} · Video #${x.video_no}</b><div class="lvwho"><div class="lvav">${esc(n[0]||"?").toUpperCase()}${x.prof.profile_photo?`<img src="${esc(x.prof.profile_photo)}" onerror="this.remove()">`:""}</div><span class="muted">Round ${x.round_no} · Cumulative: ${x.cumPts} pts</span></div>
+ return `<div class="lvc" data-i="${i}"><div class="lvth" id="lvt${i}"><span class="lvsc ${cls(p)}">${p==null?"—":Math.round(p)+"/100"}</span><span class="lv-badge-rev ${isRev?"":"pend"}">${isRev?"REVIEWED":"PENDING"}</span><span class="lvtg">R${x.round_no} · Video #${x.video_no}</span></div>
+ <div class="lvbd"><b>${esc(n)}</b><div class="lvwho"><div class="lvav">${esc(n[0]||"?").toUpperCase()}${x.prof.profile_photo?`<img src="${esc(x.prof.profile_photo)}" onerror="this.remove()">`:""}</div><span class="muted">${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():""} · Total: ${x.cumPts} pts</span></div>
  ${bar("Creativity",r&&num(r.creativity_score))}${bar("Quality",r&&num(r.quality_score))}${bar("Storytelling",r&&num(r.storytelling_score))}
- <span class="lvchip ${st}">${{s:"REVIEWED · Sent",d:"REVIEWED · Draft",n:"Not reviewed yet"}[st]}</span><div class="lvbar" style="margin-top:10px"><button class="lvbtn" data-lv-delete="${i}" type="button">Delete this video</button></div></div></div>`;
+ <div class="lvfoot"><span class="lvchip ${st}">${{s:"REVIEWED · Sent",d:"REVIEWED · Draft",n:"Not reviewed yet"}[st]}</span><button class="lvbtn sm" data-lv-delete="${i}" type="button">Delete</button></div></div></div>`;
 }
 function draw(){
  const f=$("lvst").value,l=rows.filter(x=>!f||stat(x)===f);
- if(!l.length){$("lvgrid").innerHTML='<div class="muted">No videos here.</div>';$("lvpg").textContent=total+" videos · page "+(page+1);return}
- const rounds=[...new Set(l.map(x=>x.round_no||1))].sort((a,b)=>a-b);
+ const rev=l.filter(x=>stat(x)!=="n"),sc=l.map(pts).filter(v=>v!=null),avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):"—";
+ $("lvstats").innerHTML=[["Videos in this Latario",[1,2,3,4,5].reduce((s,n)=>s+(counts[n]||0),0)||total,""],["On this page",l.length,""],["Reviewed",rev.length,""],["Not reviewed",l.length-rev.length,""],["Average score",avg,"gold"]].map(([a,b,c])=>`<div class="lvstat ${c}"><b>${b}</b><small>${a}</small></div>`).join("");
+ if(!l.length){$("lvgrid").innerHTML='<div class="lv-empty">No videos here yet.</div>';$("lvpg").textContent=total+" videos · page "+(page+1);return}
+ const rounds=[...new Set(l.map(x=>x.round_no))].sort((a,b)=>a-b);
  $("lvgrid").innerHTML=rounds.map(rn=>{
-  const items=l.filter(x=>(x.round_no||1)===rn);
-  return `<div class="lv-round-section"><div class="lv-round-head"><b>Round ${rn}</b><span class="tag gold">${items.length} videos</span></div><div class="lvgrid">${items.map(cardHtml).join("")}</div></div>`;
+  const items=l.filter(x=>x.round_no===rn),rv=items.filter(x=>stat(x)!=="n").length,s=items.map(pts).filter(v=>v!=null),av=s.length?Math.round(s.reduce((a,b)=>a+b,0)/s.length):"—";
+  return `<div class="lv-round-section"><div class="lv-round-head"><b><em>◆</em>Round ${rn}</b><div class="rs"><span>${items.length} videos</span><span>${rv} reviewed</span><span>Avg ${av}</span></div></div><div class="lvgrid">${items.map(cardHtml).join("")}</div></div>`;
  }).join("");
  $("lvpg").textContent=total+" videos · page "+(page+1);
 }
