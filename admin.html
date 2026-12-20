@@ -789,10 +789,29 @@ function draw(){
  }).join("");
  $("lvpg").textContent=total+" videos · page "+(page+1);
 }
+let thumbWarned=false;
+async function makeThumb(x,i){
+ const u=await db.storage.from("competition-videos").createSignedUrl(x.video_path,3600);
+ if(!u.data||!u.data.signedUrl)return;
+ const v=document.createElement("video");v.crossOrigin="anonymous";v.muted=true;v.preload="auto";v.playsInline=true;
+ await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=()=>no(new Error("video"));setTimeout(()=>no(new Error("timeout")),25000);v.src=u.data.signedUrl;v.load()});
+ const d=v.duration&&isFinite(v.duration)?v.duration:0,t=d?Math.min(Math.max(d*0.12,0.1),Math.max(d-0.1,0)):0;
+ await new Promise(ok=>{v.onseeked=ok;try{v.currentTime=t}catch(e){ok()}setTimeout(ok,8000)});
+ const w=480,hh=Math.max(2,Math.round(w*(v.videoHeight||360)/(v.videoWidth||640))),c=document.createElement("canvas");c.width=w;c.height=hh;
+ c.getContext("2d").drawImage(v,0,0,w,hh);v.removeAttribute("src");v.load();
+ const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.72));if(!blob)return;
+ if(rows[i]===x){const el=$("lvt"+i);if(el)el.style.backgroundImage="url('"+URL.createObjectURL(blob)+"')"}
+ const up=await db.storage.from("ai-review-frames").upload(x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/thumb.jpg",blob,{contentType:"image/jpeg",upsert:true});
+ if(up.error&&!thumbWarned){thumbWarned=true;toast("Thumbnails could not be saved: "+up.error.message+" (run latario-thumbnails.sql)")}
+}
 async function thumbs(){
- const paths=rows.map(x=>x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/f1.jpg");
- const s=await db.storage.from("ai-review-frames").createSignedUrls(paths,3600);
- (s.data||[]).forEach((a,i)=>{const el=$("lvt"+i);if(el&&a.signedUrl)el.style.backgroundImage="url('"+a.signedUrl+"')"});
+ const snap=rows.slice(),pre=x=>x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/";
+ // 1) the thumbnail the participant uploaded (thumb.jpg)  2) the first review frame (f1.jpg)  3) make one from the video
+ const [t,f]=await Promise.all([db.storage.from("ai-review-frames").createSignedUrls(snap.map(x=>pre(x)+"thumb.jpg"),3600),db.storage.from("ai-review-frames").createSignedUrls(snap.map(x=>pre(x)+"f1.jpg"),3600)]);
+ const missing=[];
+ snap.forEach((x,i)=>{const a=(t.data||[])[i],b=(f.data||[])[i],el=$("lvt"+i),u=(a&&a.signedUrl)||(b&&b.signedUrl);if(u&&el)el.style.backgroundImage="url('"+u+"')";else if(x.video_path)missing.push(i)});
+ let k=0;const worker=async()=>{while(k<missing.length){const i=missing[k++];if(rows[i]!==snap[i])continue;try{await makeThumb(snap[i],i)}catch(e){}}};
+ await Promise.all([worker(),worker()]);
 }
 $("lvgrid").onclick=async e=>{const del=e.target.closest("[data-lv-delete]");if(del){e.stopPropagation();const x=rows[Number(del.dataset.lvDelete)];if(!x)return;if(!confirm(`Permanently delete video #${x.video_no} for ${x.prof.full_name||"this participant"}? Only the submission record is removed. The video file stays in Supabase Storage.`))return;del.disabled=true;try{const dr=await db.from("competition_submissions").delete().eq("skill_competition_id",x.skill_competition_id).eq("student_id",x.student_id).eq("video_no",x.video_no).eq("video_path",x.video_path);if(dr.error)throw new Error("Submission row delete failed: "+dr.error.message);toast("Selected Latario video deleted.");await load();}catch(err){toast("Delete failed: "+(err.message||err));del.disabled=false;}return;}const c=e.target.closest(".lvc");if(c)openM(+c.dataset.i)};
 function field(id,l,v,area){return `<label>${l}</label>`+(area?`<textarea class="lvf" id="lv${id}">${esc(v||"")}</textarea>`:`<input class="lvf" id="lv${id}" value="${esc(v||"")}">`)}
