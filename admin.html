@@ -108,7 +108,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 #lvM video{width:100%;border-radius:12px;background:#000;max-height:340px}
 #lvM label{display:block;margin:10px 0 3px;font-size:12px;color:#a79fc4}#lvM textarea.lvf,#lvM input.lvf{width:100%}#lvM textarea.lvf{min-height:64px;resize:vertical}
 .lvsr{display:grid;grid-template-columns:1fr 90px;gap:10px;align-items:end}
-.lvnums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.lvnums input{width:100%}.lvprev{margin:10px 0 2px;padding:9px 12px;border-radius:12px;background:#7c3aed22;border:1px solid #a78bfa44;color:#e9e0ff;font-size:13px}.lvprev:empty{display:none}.lvrt{margin-top:12px;padding:10px 12px;border-radius:12px;background:#ffffff0a;border:1px solid #ffffff18}.lvrr{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #ffffff10;font-size:13px}.lvrr:last-child{border:0}@media(max-width:560px){.lvnums{grid-template-columns:repeat(2,1fr)}}
 .lvmsg{min-height:20px;margin-top:8px;color:#c4b5fd;font-weight:600}
 .lvframes{display:flex;gap:6px;overflow:auto;margin-top:8px}.lvframes img{height:54px;border-radius:6px}
 </style>
@@ -214,7 +213,6 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  <button class="nav" data-page="lmarket"><span class="ic">▣</span>Latario Market</button>
  <button class="nav" data-page="asst"><span class="ic">✦</span>Admin Assistant</button>
  <button class="nav" data-page="latvideos"><span class="ic">▶</span>Latario Videos</button>
- <button class="nav" data-page="latanalytics"><span class="ic">◭</span>Latario Analytics</button>
  <button class="nav" data-page="aimon"><span class="ic">✦</span>Review Monitoring</button>
  <a class="nav" href="admin-ai.html"><span class="ic">✦</span>Admin AI · Approve scores</a>
  <button class="nav" data-page="payments"><span class="ic">＄</span>Payments & access</button>
@@ -278,13 +276,9 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  </div>
  <div class="panel"><div class="panelhead"><div><h3>Recent upload-control audit</h3><div class="muted">Admin actions and timestamps</div></div></div><div class="tablewrap"><table><thead><tr><th>Action</th><th>Participant</th><th>Time</th></tr></thead><tbody id="luAudit"><tr><td colspan="3" class="empty">Loading audit…</td></tr></tbody></table></div></div>
 </section>
-
-<section class="page" id="latanalytics"><div class="panel"><div id="laCard"><div class="head"><div><div class="ttl">Latario Points</div><div class="big" id="laBig">0</div><div class="bsub" id="laBigSub"></div></div><div class="tabs" id="laTabs"></div></div>
-<div class="chart" id="laChart"><div class="plot" id="laPlot"></div><div class="la-tip" id="laTip"></div></div>
-<div class="foot"><select class="f" id="laComp"></select><select class="f" id="laTop"><option value="12">Top 12</option><option value="24">Top 24</option><option value="48">Top 48</option></select><button class="f" id="laRef" type="button">Refresh</button><span><i style="background:#34d399"></i>Moved up</span><span><i style="background:#a78bfa"></i>Moved down</span><span><i style="background:#6fa8ff"></i>Same / first round</span><span><i style="background:#64748b"></i>Not reviewed</span><span id="laNote"></span></div></div></div></section>
 <section class="page" id="latvideos"><div class="panel">
  <div class="lvhero"><h3>Video Ratings</h3><p>Every Stezeo Latario video, round by round, with its Creativity, Quality and Storytelling scores.</p><b>No vanity metrics. Just signal.</b></div>
- <div class="lvbar"><select class="lvf" id="lvcomp"></select><select class="lvf" id="lvst"><option value="">All videos</option><option value="n">Not reviewed</option><option value="s">Reviewed</option></select>
+ <div class="lvbar"><select class="lvf" id="lvcomp"></select><select class="lvf" id="lvst"><option value="">All videos</option><option value="n">Not reviewed</option><option value="d">Draft</option><option value="s">Sent</option></select>
  <input class="lvf" id="lvq" placeholder="Search participant name"><button class="lvbtn" id="lvgo">Search</button></div>
  <div class="lvstats" id="lvstats"></div>
  <div class="lvtabs" id="lvtabs"></div>
@@ -446,7 +440,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
    if(b.id==="gGo"){const u=$("gUser").value,c=$("gCourse").value,sc=$("gScope").value;if(!u||!c)return toast("Choose a user and a training");const p=sc.startsWith("level:")?{p_scope:"level",p_level:+sc.split(":")[1]}:{p_scope:sc,p_level:null};const r=await db.rpc("admin_grant_test_access",{p_user:u,p_course:String(c),...p});if(r.error)throw r.error;await loadAll();toast("Test access given ("+(r.data||1)+" training"+(r.data==1?"":"s")+")");return}
   }catch(err){fail("Action failed",err)}
  });
- function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("show",p.id===id));document.querySelectorAll(".nav[data-page]").forEach(n=>n.classList.toggle("active",n.dataset.page===id));$("pageTitle").textContent=({overview:"Overview",users:"User emails",trainers:"Trainers",intros:"Intro reviews",vreviews:"Video reviews",addvideo:"Add Video",courses:"Trainings",competition:"Stezeo Latario",latarioupload:"Latario Upload Control",lmarket:"Latario Market",asst:"Admin Assistant",latvideos:"Latario Videos",latanalytics:"Latario Analytics",aimon:"Review Monitoring",payments:"Payments & access",notifications:"Notifications"})[id]||"Overview";$("side").classList.remove("open");$("cover").classList.remove("show");}
+ function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("show",p.id===id));document.querySelectorAll(".nav[data-page]").forEach(n=>n.classList.toggle("active",n.dataset.page===id));$("pageTitle").textContent=({overview:"Overview",users:"User emails",trainers:"Trainers",intros:"Intro reviews",vreviews:"Video reviews",addvideo:"Add Video",courses:"Trainings",competition:"Stezeo Latario",latarioupload:"Latario Upload Control",lmarket:"Latario Market",asst:"Admin Assistant",latvideos:"Latario Videos",aimon:"Review Monitoring",payments:"Payments & access",notifications:"Notifications"})[id]||"Overview";$("side").classList.remove("open");$("cover").classList.remove("show");}
  $("hamb").onclick=()=>{$("side").classList.toggle("open");$("cover").classList.toggle("show")};$("cover").onclick=()=>$("hamb").click();
  $("userSearch").oninput=drawUsers;$("trainerSearch").oninput=drawTrainers;$("courseSearch").oninput=drawCourses;
  $("reloadIntros").onclick=loadAll;$("reloadAccess").onclick=loadAll;$("reloadAds").onclick=loadAds;$("reloadV").onclick=loadAll;$("reloadLessons").onclick=loadAll;$("reloadCycles").onclick=loadAll;
@@ -720,7 +714,7 @@ const db=window.supabase.createClient("https://vifqcjkdgchcrmfppmtu.supabase.co"
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SIZE=24,MAXR=5;let me=null,comps=[],page=0,total=0,rows=[],cur=null,roundSel=0,counts={};
 const num=v=>v==null||v===""?null:Number(v);
-const cls=p=>p==null?"n":p>=7?"":p>=5?"m":"l";
+const cls=p=>p==null?"n":p>=75?"":p>=50?"m":"l";
 let ready=false;
 async function init(){
  if(ready)return;ready=true;
@@ -740,22 +734,26 @@ async function load(){
  const id=$("lvcomp").value;if(!id)return;$("lvgrid").innerHTML='<div class="lv-empty">Loading…</div>';
  let ids=null;const t=$("lvq").value.trim().replace(/[%_\\,()*]/g," ");
  if(t){const p=await db.from("profiles").select("id").ilike("full_name","%"+t+"%").limit(300);ids=(p.data||[]).map(x=>x.id);if(!ids.length){rows=[];total=0;draw();loadCounts(id);return}}
- let q=db.from("competition_submissions").select("id,skill_competition_id,student_id,video_no,video_path,round_no,status,submitted_at",{count:"exact"}).eq("skill_competition_id",id);
+ let q=db.from("competition_submissions").select("skill_competition_id,student_id,video_no,video_path,round_no,status,submitted_at",{count:"exact"}).eq("skill_competition_id",id);
  if(ids)q=q.in("student_id",ids);
  if(roundSel===1)q=q.or("round_no.eq.1,round_no.is.null");else if(roundSel)q=q.eq("round_no",roundSel);
  const r=await q.order("round_no",{ascending:true,nullsFirst:true}).order("submitted_at",{ascending:false}).range(page*SIZE,page*SIZE+SIZE-1);
  if(r.error){$("lvgrid").innerHTML='<div class="lv-empty">'+esc(r.error.message)+'</div>';return}
  total=r.count||0;const list=r.data||[],st=[...new Set(list.map(x=>x.student_id))];
- let pm={},mr={},ms={};
+ let pm={},rv={},fb={},ms={};
  if(st.length){
-  const [p,a]=await Promise.all([
+  const [p,a,f,m]=await Promise.all([
    db.from("profiles").select("id,full_name,profile_photo").in("id",st),
-   db.from("latario_reviews").select("*").eq("skill_competition_id",String(id)).in("student_id",st)
+   db.from("ai_reviews").select("*").eq("skill_competition_id",String(id)).in("student_id",st),
+   db.from("latario_feedback").select("*").eq("skill_competition_id",String(id)).in("student_id",st),
+   db.from("latario_manual_scores").select("student_id,round_no,total_score").eq("skill_competition_id",String(id)).in("student_id",st)
   ]);
   (p.data||[]).forEach(x=>pm[x.id]=x);
-  (a.data||[]).forEach(x=>{mr[x.submission_id]=x;ms[x.student_id]=Math.max(ms[x.student_id]||0,Number(x.cumulative_total||0))});
+  (a.data||[]).forEach(x=>rv[x.student_id+"|"+x.video_no]=x);
+  (f.data||[]).forEach(x=>fb[x.student_id+"|"+x.video_no]=x);
+  (m.data||[]).forEach(x=>{ms[x.student_id]=(ms[x.student_id]||0)+Number(x.total_score||0)});
  }
- rows=list.map(x=>({...x,round_no:Math.min(Math.max(Number(x.round_no||1),1),MAXR),prof:pm[x.student_id]||{},mr:mr[String(x.id)]||null,cumPts:ms[x.student_id]||0}));
+ rows=list.map(x=>{const k=x.student_id+"|"+x.video_no;return{...x,round_no:Math.min(Math.max(Number(x.round_no||1),1),MAXR),prof:pm[x.student_id]||{},rev:rv[k]||null,fb:fb[k]||null,cumPts:ms[x.student_id]||0}});
  draw();thumbs();loadCounts(id);
 }
 async function loadCounts(id){
@@ -768,16 +766,16 @@ function drawTabs(){
  $("lvtabs").innerHTML=`<button type="button" class="lvtab ${roundSel===0?"on":""}" data-r="0">All rounds <i>${all}</i></button>`+
   [1,2,3,4,5].map(n=>`<button type="button" class="lvtab ${roundSel===n?"on":""}" data-r="${n}" ${(counts[n]||0)===0&&roundSel!==n?"disabled":""}>Round ${n} <i>${counts[n]||0}</i></button>`).join("");
 }
-const stat=x=>x.mr?"s":"n";
-const pts=x=>num(x.mr?x.mr.points:null);
+const stat=x=>x.fb&&x.fb.sent_at?"s":(x.fb||(x.rev&&x.rev.status==="completed"))?"d":"n";
+const pts=x=>num(x.fb?x.fb.points:x.rev&&x.rev.status==="completed"?x.rev.points:null);
 function cardHtml(x){
- const i=rows.indexOf(x),p=pts(x),r=x.mr||null,n=x.prof.full_name||"Participant";
+ const i=rows.indexOf(x),p=pts(x),r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:null),n=x.prof.full_name||"Participant";
  const st=stat(x),isRev=st==="s"||st==="d";
- const bar=(l,v)=>`<div class="lvm"><span>${l}</span><span>${v==null?"—":Math.round(v)+"/6"}</span></div><div class="lvb2"><i style="width:${v==null?0:Math.max(0,Math.min(100,v/6*100))}%"></i></div>`;
- return `<div class="lvc" data-i="${i}"><div class="lvth" id="lvt${i}"><span class="lvsc ${cls(p)}">${p==null?"—":Math.round(p)+"/10"}</span><span class="lv-badge-rev ${isRev?"":"pend"}">${isRev?"REVIEWED":"PENDING"}</span><span class="lvtg">R${x.round_no} · Video #${x.video_no}</span></div>
+ const bar=(l,v)=>`<div class="lvm"><span>${l}</span><span>${v==null?"—":Math.round(v)+"/100"}</span></div><div class="lvb2"><i style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></i></div>`;
+ return `<div class="lvc" data-i="${i}"><div class="lvth" id="lvt${i}"><span class="lvsc ${cls(p)}">${p==null?"—":Math.round(p)+"/100"}</span><span class="lv-badge-rev ${isRev?"":"pend"}">${isRev?"REVIEWED":"PENDING"}</span><span class="lvtg">R${x.round_no} · Video #${x.video_no}</span></div>
  <div class="lvbd"><b>${esc(n)}</b><div class="lvwho"><div class="lvav">${esc(n[0]||"?").toUpperCase()}${x.prof.profile_photo?`<img src="${esc(x.prof.profile_photo)}" onerror="this.remove()">`:""}</div><span class="muted">${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():""} · Total: ${x.cumPts} pts</span></div>
  ${bar("Creativity",r&&num(r.creativity_score))}${bar("Quality",r&&num(r.quality_score))}${bar("Storytelling",r&&num(r.storytelling_score))}
- <div class="lvfoot"><span class="lvchip ${st}">${{s:"REVIEWED · Sent",d:"REVIEWED",n:"Not reviewed yet"}[st]}</span><button class="lvbtn sm" data-lv-delete="${i}" type="button">Delete</button></div></div></div>`;
+ <div class="lvfoot"><span class="lvchip ${st}">${{s:"REVIEWED · Sent",d:"REVIEWED · Draft",n:"Not reviewed yet"}[st]}</span><button class="lvbtn sm" data-lv-delete="${i}" type="button">Delete</button></div></div></div>`;
 }
 function draw(){
  const f=$("lvst").value,l=rows.filter(x=>!f||stat(x)===f);
@@ -818,53 +816,104 @@ async function thumbs(){
 $("lvgrid").onclick=async e=>{const del=e.target.closest("[data-lv-delete]");if(del){e.stopPropagation();const x=rows[Number(del.dataset.lvDelete)];if(!x)return;if(!confirm(`Permanently delete video #${x.video_no} for ${x.prof.full_name||"this participant"}? Only the submission record is removed. The video file stays in Supabase Storage.`))return;del.disabled=true;try{const dr=await db.from("competition_submissions").delete().eq("skill_competition_id",x.skill_competition_id).eq("student_id",x.student_id).eq("video_no",x.video_no).eq("video_path",x.video_path);if(dr.error)throw new Error("Submission row delete failed: "+dr.error.message);toast("Selected Latario video deleted.");await load();}catch(err){toast("Delete failed: "+(err.message||err));del.disabled=false;}return;}const c=e.target.closest(".lvc");if(c)openM(+c.dataset.i)};
 function field(id,l,v,area){return `<label>${l}</label>`+(area?`<textarea class="lvf" id="lv${id}">${esc(v||"")}</textarea>`:`<input class="lvf" id="lv${id}" value="${esc(v||"")}">`)}
 async function openM(i){
- cur=rows[i];const x=cur,r=x.mr||{},n=x.prof.full_name||"Participant";
+ cur=rows[i];const x=cur,r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:{}),n=x.prof.full_name||"Participant";
  const arr=a=>Array.isArray(a)?a.join("\n"):"";
  $("lvMB").innerHTML=`<div class="lvbar" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">${esc(n)} · Round ${x.round_no} · Video #${x.video_no}</h2><button class="lvbtn sm" id="lvmx">Close</button></div>
- <div class="lvtwo"><div><video id="lvvid" controls playsinline></video><div class="lvmsg" id="lvmm"></div><div class="lvrounds" id="lvrounds"></div></div>
- <div><div class="lvnums"><div><label>Points (0–10)</label><input class="lvf" id="lvpp" type="number" min="0" max="10" step="1" value="${r.points??""}"></div>
- <div><label>Creativity (0–6)</label><input class="lvf" id="lvcs" type="number" min="0" max="6" step="1" value="${r.creativity_score??""}"></div>
- <div><label>Quality (0–6)</label><input class="lvf" id="lvqs" type="number" min="0" max="6" step="1" value="${r.quality_score??""}"></div>
- <div><label>Storytelling (0–6)</label><input class="lvf" id="lvss" type="number" min="0" max="6" step="1" value="${r.storytelling_score??""}"></div></div>
- <div class="lvprev" id="lvpvw"></div>
+ <div class="lvtwo"><div><video id="lvvid" controls playsinline></video><div class="lvframes" id="lvfrs"></div>
+ <div class="lvbar" style="margin-top:10px"><button class="lvbtn p" id="lvrun">${x.rev||x.fb?"Review again":"Review this video"}</button></div><div class="lvmsg" id="lvmm"></div></div>
+ <div><div class="lvsr"><div>${field("pe","Why this many points",r.points_explanation,1)}</div><div><label>Points /100</label><input class="lvf" id="lvpp" type="number" min="0" max="100" value="${r.points??""}"></div></div>
+ <div class="lvsr"><div>${field("ce","Creativity explanation",r.creativity_explanation,1)}</div><div><label>Creativity</label><input class="lvf" id="lvcs" type="number" min="0" max="100" value="${r.creativity_score??""}"></div></div>
+ <div class="lvsr"><div>${field("qe","Quality explanation",r.quality_explanation,1)}</div><div><label>Quality</label><input class="lvf" id="lvqs" type="number" min="0" max="100" value="${r.quality_score??""}"></div></div>
+ <div class="lvsr"><div>${field("se","Storytelling explanation",r.storytelling_explanation,1)}</div><div><label>Storytelling</label><input class="lvf" id="lvss" type="number" min="0" max="100" value="${r.storytelling_score??""}"></div></div>
  ${field("st1","Strengths (one per line)",arr(r.strengths),1)}${field("wk","What to improve (one per line)",arr(r.weaknesses),1)}${field("fd","Message to the participant",r.feedback,1)}
- <div class="lvbar" style="margin-top:12px"><button class="lvbtn g" id="lvsn">${x.mr?"Correct review":"Send review"}</button></div><div class="lvmsg" id="lvm2">${x.mr?"Saved review: "+x.mr.points+" points · running total "+x.mr.cumulative_total+". Changing it recalculates the total.":"Watch the video, enter the scores, then press Send review. The database adds the points to the student's total."}</div></div></div>`;
+ <label><input type="checkbox" id="lvrk"> Also save these 3 scores in the standings (ranking)</label>
+ <div class="lvbar" style="margin-top:12px"><button class="lvbtn" id="lvsd">Save draft</button><button class="lvbtn g" id="lvsn">Send to participant</button></div><div class="lvmsg" id="lvm2">${x.fb&&x.fb.sent_at?"Already sent on "+new Date(x.fb.sent_at).toLocaleString()+". Sending again updates it.":""}</div></div></div>`;
  $("lvM").classList.remove("lvhide");$("lvmx").onclick=()=>$("lvM").classList.add("lvhide");
- $("lvsn").onclick=save;["lvpp"].forEach(k=>$(k).oninput=preview);
+ $("lvrun").onclick=runReview;$("lvsd").onclick=()=>save(false);$("lvsn").onclick=()=>save(true);
  const u=await db.storage.from("competition-videos").createSignedUrl(x.video_path,3600);if(u.data)$("lvvid").src=u.data.signedUrl;else $("lvmm").textContent="Could not open the video.";
- roundsPanel();
+ frames();
 }
-let roundsCache=[];
-async function roundsPanel(){
- const x=cur,q=await db.rpc("admin_student_rounds",{p_skill_competition_id:String(x.skill_competition_id),p_student:x.student_id});
- roundsCache=q.error?[]:(q.data||[]);
- $("lvrounds").innerHTML=roundsCache.length?`<div class="lvrt"><b>Saved rounds</b>${roundsCache.map(a=>`<div class="lvrr"><span>Round ${a.round_no}</span><span>+${a.points}</span><span>total ${a.cumulative_total}</span></div>`).join("")}</div>`:(q.error?`<div class="muted">${esc(q.error.message.includes("admin_student_rounds")?"Run manual-review.sql in Supabase first.":q.error.message)}</div>`:"");
- preview();
+async function frames(){const x=cur,b=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/";
+ const s=await db.storage.from("ai-review-frames").createSignedUrls([1,2,3,4,5,6].map(n=>b+"f"+n+".jpg"),3600);
+ $("lvfrs").innerHTML=(s.data||[]).filter(a=>a.signedUrl).map(a=>`<img src="${a.signedUrl}" alt="">`).join("")}
+async function captureFrames(x,url){
+ const v=document.createElement("video");
+ v.crossOrigin="anonymous";v.muted=true;v.preload="auto";v.playsInline=true;
+ await new Promise((resolve,reject)=>{
+  let timer=setTimeout(()=>reject(new Error("Video loading timed out.")),30000);
+  v.onloadedmetadata=()=>{clearTimeout(timer);resolve()};
+  v.onerror=()=>{clearTimeout(timer);reject(new Error("Could not load the submitted video."))};
+  v.src=url;v.load();
+ });
+ const d=v.duration&&isFinite(v.duration)?v.duration:0;
+ if(!d)throw new Error("Video has no readable duration.");
+ const w=640,h=Math.max(2,Math.round(w*(v.videoHeight||360)/(v.videoWidth||640)));
+ const c=document.createElement("canvas");c.width=w;c.height=h;
+ const g=c.getContext("2d");if(!g)throw new Error("Browser could not prepare video frames.");
+ const base=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/",times=[];
+ for(let i=0;i<6;i++){
+  const t=d<0.2?0:Math.min(d-0.05,Math.max(0.05,d*(i+0.5)/6));
+  await new Promise((resolve,reject)=>{
+   let timer=setTimeout(()=>reject(new Error("Could not seek to a video frame.")),10000);
+   v.onseeked=()=>{clearTimeout(timer);resolve()};
+   v.onerror=()=>{clearTimeout(timer);reject(new Error("Video stopped during frame capture."))};
+   try{v.currentTime=t}catch(e){clearTimeout(timer);reject(e)}
+  });
+  g.drawImage(v,0,0,w,h);
+  const blob=await new Promise(resolve=>c.toBlob(resolve,"image/jpeg",0.78));
+  const up=await db.storage.from("ai-review-frames").upload(base+"f"+(i+1)+".jpg",blob,{contentType:"image/jpeg",upsert:true});
+  if(up.error)throw new Error("Frame upload failed: "+up.error.message);
+  times.push(Math.round(t*10)/10);
+ }
+ await db.storage.from("ai-review-frames").upload(base+"meta.json",new Blob([JSON.stringify({duration:Math.round(d),times,width:w,height:h})],{type:"application/json"}),{contentType:"application/json",upsert:true});
+ v.remove();
 }
-function preview(){
- const x=cur;if(!x)return;const v=$("lvpp").value;
- const other=roundsCache.filter(a=>a.round_no!==x.round_no).reduce((s,a)=>s+a.points,0);
- const prev=roundsCache.filter(a=>a.round_no<x.round_no).reduce((s,a)=>s+a.points,0);
- $("lvpvw").innerHTML=v===""?"":`Preview: previous ${prev} + this round ${Number(v)||0} = <b>${prev+(Number(v)||0)}</b> · all rounds ${other+(Number(v)||0)} <small>(the database makes the final calculation)</small>`;
+async function runReview(){
+ const x=cur,m=$("lvmm"),button=$("lvrun");
+ if(!x||!x.video_path){if(m)m.textContent="This submission has no valid video path.";return}
+ if(button)button.disabled=true;
+ try{
+  const base=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no;
+  const ls=await db.storage.from("ai-review-frames").list(base);
+  if(!(ls.data||[]).some(f=>f.name==="meta.json")){
+   m.textContent="Preparing the video frames…";
+   const u=await db.storage.from("competition-videos").createSignedUrl(x.video_path,3600);
+   if(u.error||!u.data?.signedUrl)throw new Error("Could not open the submitted video.");
+   await captureFrames(x,u.data.signedUrl);
+  }
+  m.textContent="Sending video to AI review…";
+  const previous=x.rev&&x.rev.completed_at||null;
+  const r=await db.functions.invoke("ai-review",{body:{skill_competition_id:String(x.skill_competition_id),video_no:Number(x.video_no),student_id:x.student_id}});
+  if(r.error)throw new Error(r.error.message||"AI review request failed.");
+  let row=null;
+  for(let k=0;k<60;k++){
+   const q=await db.from("ai_reviews").select("*").eq("skill_competition_id",String(x.skill_competition_id)).eq("student_id",x.student_id).eq("video_no",Number(x.video_no)).maybeSingle();
+   row=q.data;
+   if(row&&row.status==="failed")throw new Error(row.error||"AI review failed.");
+   if(row&&row.status==="completed"&&row.completed_at!==previous)break;
+   await new Promise(resolve=>setTimeout(resolve,2000));
+  }
+  x.rev=row;x.fb=null;
+  draw();thumbs();openM(rows.indexOf(x));
+ }catch(e){m.textContent=(e&&e.message)||"AI review failed."}
+ finally{if(button)button.disabled=false}
 }
-
-const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
-async function save(){
- const x=cur,m=$("lvm2"),btn=$("lvsn");
- const iv=(id,max,label,req)=>{const t=$(id).value.trim();if(t===""){if(req)throw new Error(label+" is required.");return null}const n=Number(t);if(!Number.isInteger(n)||n<0||n>max)throw new Error(label+" must be a whole number from 0 to "+max+".");return n};
- let pts,cr,qu,st;
- try{pts=iv("lvpp",10,"Points",true);cr=iv("lvcs",6,"Creativity");qu=iv("lvqs",6,"Quality");st=iv("lvss",6,"Storytelling")}catch(e){m.textContent=e.message;return}
- const fix=!!x.mr;
- if(!confirm((fix?"Correct this review to ":"Send this review: ")+pts+" points for "+(x.prof.full_name||"the participant")+" · Round "+x.round_no+"?"))return;
- btn.disabled=true;m.textContent="Saving…";
- const r=await db.rpc("admin_submit_review",{p_submission_id:String(x.id),p_points:pts,p_creativity:cr,p_quality:qu,p_storytelling:st,p_strengths:lines($("lvst1").value),p_weaknesses:lines($("lvwk").value),p_feedback:$("lvfd").value||null,p_correction:fix});
- btn.disabled=false;
- if(r.error){const t=r.error.message||"";m.textContent=/admin_submit_review/.test(t)&&/function|schema cache/i.test(t)?"Database is not ready: run manual-review.sql in Supabase first.":/ALREADY_REVIEWED/.test(t)?"This round already has a review. Press Correct review.":/Not authorized/.test(t)?"Only the admin can save reviews.":t;return}
- const d=r.data||{};
- m.textContent=d.action==="unchanged"?(d.message||"Already saved."):"Saved ✓ Round "+d.round_no+": previous "+d.previous_total+" + "+d.points+" = "+d.cumulative_total+" total"+(d.feedback_saved===false?" (message to student not stored)":"");
- const keep=x.id;await load();const nr=rows.findIndex(z=>String(z.id)===String(keep));if(nr>=0){cur=rows[nr];$("lvsn").textContent="Correct review"}
- roundsPanel();
- try{window.dispatchEvent(new CustomEvent("latario-review-saved"))}catch(e){}
+const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean),n0=v=>v===""?null:Math.max(0,Math.min(100,Number(v)));
+async function save(send){
+ const x=cur,m=$("lvm2"),o={skill_competition_id:String(x.skill_competition_id),student_id:x.student_id,video_no:x.video_no,skill_name:compName(x.skill_competition_id),
+  points:n0($("lvpp").value),creativity_score:n0($("lvcs").value),quality_score:n0($("lvqs").value),storytelling_score:n0($("lvss").value),
+  points_explanation:$("lvpe").value,creativity_explanation:$("lvce").value,quality_explanation:$("lvqe").value,storytelling_explanation:$("lvse").value,
+  strengths:lines($("lvst1").value),weaknesses:lines($("lvwk").value),feedback:$("lvfd").value,updated_at:new Date().toISOString()};
+ if(send){if(o.points==null){m.textContent="Write the points first.";return}if(!confirm("Send this review to "+(x.prof.full_name||"the participant")+"?"))return;o.sent_at=new Date().toISOString();o.sent_by=me?.id||null}
+ m.textContent="Saving…";
+ const r=await db.from("latario_feedback").upsert(o,{onConflict:"skill_competition_id,student_id,video_no"}).select().maybeSingle();
+ if(r.error){m.textContent=r.error.message;return}
+ x.fb=r.data||{...o};
+ if(send){
+  await db.from("notifications").insert({user_id:x.student_id,title:"Your video review is ready",message:"Your review for "+o.skill_name+" · video #"+x.video_no+" is ready."});
+  if($("lvrk").checked){const k=await db.rpc("admin_save_score",{p_sc:x.skill_competition_id,p_student:x.student_id,p_creativity:o.creativity_score,p_story:o.storytelling_score,p_quality:o.quality_score});if(k.error){m.textContent="Sent, but standings not updated: "+k.error.message;draw();return}}
+ }
+ m.textContent=send?"Sent ✓ REVIEWED":"Draft saved · REVIEWED";draw();
 }
 })();
 </script>
@@ -1126,198 +1175,6 @@ async function save(){
  const t=setInterval(()=>{const d=document.getElementById("dashboard");
   if(d&&d.style.display==="block"){clearInterval(t);let p=null;try{p=localStorage.getItem(K)}catch(_){}
    if(p&&p!=="overview"){const n=document.querySelector('.nav[data-page="'+p+'"]');if(n)setTimeout(()=>n.click(),400)}}},500);
-})();
-</script>
-
-
-<style id="la-style">
-#laCard{position:relative;width:100%;margin-top:20px;color:#eaf0ff;border-radius:40px;padding:clamp(20px,4vw,38px);overflow:hidden;border:1px solid #7fa6ff40;
- background:radial-gradient(520px 340px at 18% 0%,#3d6bff 0,#3d6bff55 35%,transparent 72%),radial-gradient(500px 300px at 30% 0%,#8b7bff66,transparent 70%),linear-gradient(180deg,#0a1f4a,#06132e 45%,#081a45);
- box-shadow:0 50px 140px #000c,0 0 100px #2f6bff26,inset 0 1px 0 #ffffff26}
-#laCard:before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff0d 1px,transparent 1.4px) 0 0/4px 4px;opacity:.5;pointer-events:none;mix-blend-mode:overlay}
-#laCard .head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
-#laCard .ttl{font-size:clamp(20px,3vw,28px);font-weight:400;color:#fff;letter-spacing:.2px}
-#laCard .big{font-size:clamp(52px,10vw,88px);font-weight:600;line-height:1;margin-top:14px;letter-spacing:-3px;background:linear-gradient(180deg,#fff 10%,#9db4e6);-webkit-background-clip:text;background-clip:text;color:transparent}
-#laCard .bsub{font-size:12px;color:#d6e2ff;margin-top:6px}
-#laCard .tabs{display:flex;gap:2px;padding:6px 8px;border-radius:99px;border:1px solid #9bb7ff55;background:#0b1d4655;backdrop-filter:blur(10px)}
-#laCard .la-tab{border:0;background:transparent;color:#6d86bd;font:inherit;font-size:15px;padding:6px 12px;position:relative;cursor:pointer;white-space:nowrap;transition:.2s}
-#laCard .la-tab:hover{color:#cfe0ff}
-#laCard .la-tab.on{color:#6fb0ff}
-#laCard .la-tab.on:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:#6fb0ff;box-shadow:0 0 10px #6fb0ff}
-#laCard .la-tab:disabled{opacity:.3;cursor:not-allowed}
-#laCard .chart{position:relative;height:clamp(330px,56vw,470px);margin-top:12px}
-#laCard .plot{position:absolute;left:6px;right:6px;top:46px;bottom:44px}
-#laCard .plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#laCard .la-grid{display:none}
-#laCard .la-vg{position:absolute;top:-30px;bottom:-12px;border-left:1px dashed #6f95ff33}
-#laCard .la-x{position:absolute;bottom:-34px;transform:translateX(-50%);font-size:13px;color:#cfe0ff;white-space:nowrap}
-#laCard #laVL{position:absolute;width:2px;bottom:-14px;transform:translateX(-50%);background:linear-gradient(180deg,#5aa2ff,#4f7cff 60%,#4f7cff00);box-shadow:0 0 14px #5aa2ff;pointer-events:none;z-index:1}
-#laCard #laBub{position:absolute;transform:translate(-50%,-100%);padding:4px 14px;border-radius:99px;border:1px solid #9bb7ff77;background:#0b1d46cc;color:#dbe7ff;font-size:14px;white-space:nowrap;pointer-events:none;z-index:7;backdrop-filter:blur(8px)}
-#laCard .la-av{position:absolute;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #6fa8ff;background:#16286a;display:grid;place-items:center;font-weight:800;color:#e0e7ff;cursor:pointer;overflow:hidden;box-shadow:0 0 0 5px #4f8cff2e,0 0 24px #3b82f6cc;transition:box-shadow .2s,border-color .2s,transform .2s;padding:0;z-index:3}
-#laCard .la-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#laCard .la-av.up{border-color:#34d399;box-shadow:0 0 0 5px #10b98124,0 0 24px #22d3eeaa}
-#laCard .la-av.down{border-color:#a78bfa;box-shadow:0 0 0 5px #8b5cf624,0 0 22px #8b5cf6aa}
-#laCard .la-av.none{opacity:.45;filter:grayscale(.6)}
-#laCard .la-av:hover,#laCard .la-av.sel{transform:translate(-50%,-50%) scale(1.2);z-index:6}
-#laCard .la-rank{position:absolute;z-index:3;transform:translate(-50%,0);font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:#07173a;border:1px solid #6fa8ff66;color:#bcd0ff;pointer-events:none}
-#laCard .la-tip{position:absolute;z-index:9;min-width:220px;max-width:270px;padding:14px 16px;border-radius:20px;background:#07143bf0;border:1px solid #7fa6ff66;box-shadow:0 24px 70px #000c,0 0 40px #3b82f633;backdrop-filter:blur(16px);pointer-events:none;opacity:0;transition:opacity .15s}
-#laCard .la-tip.show{opacity:1}
-#laCard .la-tip h4{margin:0 0 4px;font-size:16px}
-#laCard .la-tip .r{display:flex;justify-content:space-between;gap:12px;color:#aebfe8;font-size:13px;padding:2px 0}
-#laCard .la-tip .r b{color:#fff}
-#laCard .la-up{color:#34d399!important}
-#laCard .la-dn{color:#c4b5fd!important}
-#laCard .la-empty{padding:70px 16px;text-align:center;color:#9db4e6;position:absolute;inset:0;display:grid;place-items:center}
-@media(max-width:560px){#laCard .la-tab{padding:6px 8px;font-size:13px}#laCard .la-x{font-size:10px}}
-#laCard .f{padding:8px 14px;cursor:pointer}#laCard .foot{position:relative;display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:#8ea6d8;font-size:12px;margin-top:8px}#laCard .foot i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
-#laCard .f{background:#ffffff0a;border:1px solid #ffffff1f;color:#cfe0ff;border-radius:99px;font:inherit}#laCard .f option{background:#0a1a3a}
-</style>
-<script>
-(()=>{
- const db=window.supabase.createClient("https://vifqcjkdgchcrmfppmtu.supabase.co","sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV",{auth:{persistSession:true,autoRefreshToken:true}});
- const $=id=>document.getElementById(id);
- const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const safe=u=>{const s=String(u||"").trim();return /^https?:\/\//i.test(s)||/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)?s:null};
- const ROUNDS=[1,2,3,4,5];
- let selId=null,ready=false,comps=[],sel="final",people=[],byId={},maxRound=0,yMax=10,cur=null,anim=null,timer=null,pinned=null,loadSeq=0;
- // pos[id] = {x,y} currently drawn (percent of plot), used for tweening
- const pos={};
- async function init(){
-  if(!ready){ready=true;
-   if($("laComp")){
-   const ss=await db.auth.getSession();if(!ss.data.session)return;
-   const r=await db.from("skill_competitions").select("id,tier,skills(name)");
-   comps=(r.data||[]).map(x=>({id:String(x.id),name:((x.skills&&x.skills.name)||"Skill")+" Latario",tier:x.tier})).sort((a,b)=>a.name.localeCompare(b.name));
-   $("laComp").innerHTML=comps.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.tier||"")}</option>`).join("")||"<option value=''>No Latario</option>";
-   $("laComp").onchange=()=>{pinned=null;load()};}
-   $("laTop").onchange=()=>redraw(true);if($("laRef"))$("laRef").onclick=()=>load();
-   $("laTabs").onclick=e=>{const b=e.target.closest("[data-r]");if(!b||b.disabled)return;sel=b.dataset.r==="final"?"final":+b.dataset.r;pinned=null;drawTabs();redraw(true)};
-     $("laChart").addEventListener("click",e=>{if(!e.target.closest(".la-av"))hideTip(true)});
-   window.addEventListener("resize",()=>redraw(false));
-  }
-  await load();
-  clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&$("laCard").offsetParent)load(true)},20000);
- }
-
- async function load(quiet){
-  const id=($("laComp")?$("laComp").value:window.__laComp);if(!id)return;const my=++loadSeq;
-  if(!quiet)$("laPlot").innerHTML='<div class="la-empty">Loading…</div>';
-  const rv=await db.from("latario_round_scores").select("student_id,round_no,points,creativity_score,quality_score,storytelling_score,name,profile_photo,first_at").eq("skill_competition_id",String(id)).limit(20000);
-  if(my!==loadSeq)return;
-  if(rv.error){people=[];$("laPlot").innerHTML='<div class="la-empty">'+esc(/latario_round_scores|schema cache/.test(rv.error.message)?"Run latario-analytics.sql in Supabase first.":rv.error.message)+'</div>';drawTabs();return}
-  byId={};
-  (rv.data||[]).forEach(r=>{const b=byId[r.student_id]||(byId[r.student_id]={id:r.student_id,name:r.name||"Participant",photo:safe(r.profile_photo),first:r.first_at||"",rounds:{}});b.rounds[r.round_no]={p:+r.points||0,c:+r.creativity_score||0,q:+r.quality_score||0,s:+r.storytelling_score||0}});
-  people=Object.values(byId);
-  maxRound=Math.max(0,...(rv.data||[]).map(r=>r.round_no));
-  // final totals for the stable left-to-right order and a fixed Y scale
-  people.forEach(p=>{p.f=stats(p,5)});
-  people.sort((a,b)=>cmp(a.f,b.f)||a.first.localeCompare(b.first));
-  yMax=niceMax(Math.max(10,...people.map(p=>p.f.total)));
-  if(sel!=="final"&&sel>maxRound&&maxRound>0)sel="final";
-  drawTabs();redraw(!quiet);
- }
- function stats(p,k){let t=0,c=0,q=0,s=0,n=0;for(let r=1;r<=k;r++){const x=p.rounds[r];if(x){t+=x.p;c+=x.c;q+=x.q;s+=x.s;n++}}return{total:t,c,q,s,n,round:(p.rounds[k]||{}).p??null}}
- const cmp=(a,b)=>b.total-a.total||b.c-a.c||b.q-a.q||b.s-a.s;
- function niceMax(v){const m=v*1.1;const s=m<=10?2:m<=30?5:m<=100?10:m<=300?50:100;return Math.ceil(m/s)*s}
- function standings(k){ // rank among people with at least one review up to round k
-  const list=people.map(p=>({p,st:stats(p,k)})).filter(x=>x.st.n>0).sort((a,b)=>cmp(a.st,b.st)||a.p.first.localeCompare(b.p.first));
-  const rk={};let last=null,r=0;list.forEach((x,i)=>{if(!last||cmp(last,x.st)!==0)r=i+1;rk[x.p.id]=r;last=x.st});return{list,rk};
- }
- function drawTabs(){
-  const have=new Set();people.forEach(p=>Object.keys(p.rounds).forEach(r=>have.add(+r)));
-  $("laTabs").innerHTML=ROUNDS.map(n=>`<button type="button" class="la-tab ${sel===n?"on":""}" data-r="${n}" ${!have.has(n)&&sel!==n?"disabled":""}>Round ${n}</button>`).join("")+`<button type="button" class="la-tab ${sel==="final"?"on":""}" data-r="final">Final</button>`;
- }
- function view(){
-  const k=sel==="final"?5:sel;
-  const prevK=sel==="final"?Math.max(0,maxRound-1):k-1;
-  const now=standings(k),before=prevK>0?standings(prevK):{list:[],rk:{}};
-  const n=+$("laTop").value;
-  const shown=people.slice(0,n).map(p=>{
-   const st=stats(p,k),r=now.rk[p.id]??null,pr=before.rk[p.id]??null;
-   const roundPts=sel==="final"?null:st.round;
-   const prevSt=prevK>0?stats(p,prevK):null;
-   return{p,st,rank:r,prevRank:pr,delta:(r!=null&&pr!=null)?pr-r:null,isNew:r!=null&&pr==null&&prevK>0,prevTotal:prevSt&&prevSt.n?prevSt.total:null,roundPts};
-  });
-  return{shown,k,prevK,now};
- }
- function redraw(animate){
-  if(!people.length){$("laPlot").innerHTML='<div class="la-empty">No saved reviews for this Latario yet. Review a video in <b>Latario Videos</b> and it will appear here automatically.</div>';$("laNote").textContent="";return}
-  cur=view();build();
-  $("laNote").textContent=cur.shown.length+" of "+people.length+" reviewed participants shown";
-  kpis();
-  tween(animate);
- }
- function build(){
-  const sh=cur.shown,N=sh.length,size=N<=12?46:N<=24?36:26;
-  let g="";for(let i=0;i<=4;i++){const v=yMax*(1-i/4);g+=`<div class="la-grid" style="top:${i*25}%"><span>${Math.round(v)}</span></div>`}
-  let xl="";sh.forEach((o,i)=>{if(N<=12||i%Math.ceil(N/12)===0)xl+=`<div class="la-x" style="left:${xp(i,N)}%">${N<=12?esc(o.p.name.trim().split(/\s+/)[0]):i+1}</div>`});
-  $("laPlot").innerHTML=g+xl+`<svg viewBox="0 0 1000 400" preserveAspectRatio="none"><defs>
-   <linearGradient id="laArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1" stop-opacity=".55"/><stop offset=".55" stop-color="#3b82f6" stop-opacity=".16"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient>
-   <linearGradient id="laLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
-   <filter id="laGlow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-   <clipPath id="laClip"><rect x="0" y="-50" width="0" height="500"/></clipPath><clipPath id="laClip2"><rect x="0" y="-50" width="1000" height="500"/></clipPath><path id="laA" fill="url(#laArea)"/><path id="laG" fill="none" stroke="url(#laLine)" stroke-width="7" opacity=".45" filter="url(#laGlow)" vector-effect="non-scaling-stroke"/><path id="laLd" fill="none" stroke="#5b9bff" stroke-width="2" stroke-dasharray="6 6" clip-path="url(#laClip)" vector-effect="non-scaling-stroke"/><path id="laL" fill="none" stroke="#5b9bff" stroke-width="2.4" stroke-linecap="round" clip-path="url(#laClip2)" vector-effect="non-scaling-stroke"/><g id="laTrail"></g></svg><div id="laVL"></div><div id="laBub"></div>`+
-   sh.map((o,i)=>{const cls=o.st.n===0?"none":o.delta>0?"up":o.delta<0?"down":"";const ini=esc((o.p.name.trim()[0]||"?").toUpperCase());
-    return `<button type="button" class="la-av ${cls}" data-i="${i}" style="width:${size}px;height:${size}px;font-size:${Math.round(size/2.6)}px" aria-label="${esc(o.p.name)}">${ini}${o.p.photo?`<img src="${esc(o.p.photo)}" alt="" onerror="this.remove()">`:""}</button><span class="la-rank" data-rk="${i}">${o.rank!=null?"#"+o.rank:""}</span>`}).join("");
-  $("laPlot").querySelectorAll(".la-av").forEach(b=>{const i=+b.dataset.i;b.onmouseenter=()=>{if(pinned==null)showTip(i)};b.onmouseleave=()=>{if(pinned==null)hideTip()};b.onclick=e=>{e.stopPropagation();selId=cur.shown[i].p.id;placeSel(cur.shown.map(o=>pos[o.p.id]));pinned=pinned===i?null:i;pinned==null?hideTip(true):showTip(i)}});
- }
- const xp=(i,N)=>N<=1?50:4+i*(92/(N-1));
- const yp=(v)=>100-(Math.max(0,v)/yMax)*100;
- function targets(){return cur.shown.map((o,i)=>({x:xp(i,cur.shown.length),y:yp(o.st.n?o.st.total:0),py:o.prevTotal!=null?yp(o.prevTotal):null}))}
- function tween(animate){
-  cancelAnimationFrame(anim);const T=targets(),N=T.length;
-  const from=cur.shown.map((o,i)=>{const q=pos[o.p.id];return{x:T[i].x,y:animate&&q?q.y:T[i].y}});
-  const t0=performance.now(),D=animate?800:0;
-  const step=t=>{const e=D?Math.min(1,(t-t0)/D):1,k=1-Math.pow(1-e,3);
-   const pts=T.map((a,i)=>({x:a.x,y:from[i].y+(a.y-from[i].y)*k}));
-   paint(pts,T);pts.forEach((p,i)=>pos[cur.shown[i].p.id]={x:p.x,y:p.y});
-   if(e<1)anim=requestAnimationFrame(step)};
-  anim=requestAnimationFrame(step);
- }
- function paint(pts,T){
-  const P=pts.map(p=>[p.x*10,p.y*4]);const d=curve(P);
-  if(!d)return;
-  $("laL").setAttribute("d",d);$("laLd").setAttribute("d",d);$("laG").setAttribute("d",d);
-  $("laA").setAttribute("d",d+` L ${P[P.length-1][0]} 400 L ${P[0][0]} 400 Z`);
-  // movement trail: dashed vertical from last round to now, blue glow
-  $("laTrail").innerHTML=T.map((a,i)=>{const o=cur.shown[i];if(a.py==null||o.delta==null||o.delta===0&&Math.abs(a.py-pts[i].y)<.5)return"";const col=a.py>pts[i].y?"#34d399":"#a78bfa";return`<line x1="${pts[i].x*10}" x2="${pts[i].x*10}" y1="${a.py*4}" y2="${pts[i].y*4}" stroke="${col}" stroke-width="2" stroke-dasharray="4 5" opacity=".75" vector-effect="non-scaling-stroke"/>`}).join("");
-  const av=$("laPlot").querySelectorAll(".la-av"),rk=$("laPlot").querySelectorAll(".la-rank");
-  placeSel(pts);
-  pts.forEach((p,i)=>{if(av[i]){av[i].style.left=p.x+"%";av[i].style.top=p.y+"%"}if(rk[i]){const s=parseFloat(av[i].style.width)/2;rk[i].style.left=p.x+"%";rk[i].style.top="calc("+p.y+"% + "+(s+3)+"px)"}});
- }
- function placeSel(pts){
-  const sh=cur.shown;if(!sh.length)return;let i=sh.findIndex(o=>o.p.id===selId);if(i<0){i=0;selId=sh[0].p.id}
-  const p=pts[i],o=sh[i],vl=$("laVL"),bb=$("laBub");if(!vl)return;
-  vl.style.left=p.x+"%";vl.style.top=p.y+"%";bb.style.left=p.x+"%";bb.style.top="calc("+p.y+"% - "+(parseFloat(document.querySelector("#laPlot .la-av").style.width||40)/2+26)+"px)";
-  bb.textContent=(o.st.n?o.st.total:0)+" pts";
-  const c1=$("laClip"),c2=$("laClip2");if(c1){c1.firstChild.setAttribute("width",p.x*10);c2.firstChild.setAttribute("x",p.x*10);c2.firstChild.setAttribute("width",1000-p.x*10)}
- }
- function curve(P){ // monotone cubic: smooth, never overshoots the real values
-  const n=P.length;if(!n)return"";if(n===1)return`M ${P[0][0]} ${P[0][1]} L ${P[0][0]+1} ${P[0][1]}`;
-  const dx=[],m=[];for(let i=0;i<n-1;i++){dx.push(P[i+1][0]-P[i][0]);m.push((P[i+1][1]-P[i][1])/(dx[i]||1))}
-  const t=[m[0]];for(let i=1;i<n-1;i++)t.push(m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2);t.push(m[n-2]);
-  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0}else{const a=t[i]/m[i],b=t[i+1]/m[i],s=a*a+b*b;if(s>9){const k=3/Math.sqrt(s);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}}
-  let d=`M ${P[0][0]} ${P[0][1]}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=` C ${P[i][0]+h} ${P[i][1]+t[i]*h}, ${P[i+1][0]-h} ${P[i+1][1]-t[i+1]*h}, ${P[i+1][0]} ${P[i+1][1]}`}
-  return d;
- }
- function showTip(i){
-  const o=cur.shown[i],tip=$("laTip"),plot=$("laPlot"),pr=pos[o.p.id];if(!o||!pr)return;
-  document.querySelectorAll("#laPlot .la-av").forEach((b,j)=>b.classList.toggle("sel",j===i));
-  const ch=o.delta==null?(o.isNew?'<span class="la-up">NEW</span>':"—"):o.delta>0?`<span class="la-up">▲ ${o.delta}</span>`:o.delta<0?`<span class="la-dn">▼ ${-o.delta}</span>`:"＝ no change";
-  const lbl=sel==="final"?"Final":"Round "+sel;
-  tip.innerHTML=`<h4>${esc(o.p.name)}</h4><div class="r"><span>${lbl} rank</span><b>${o.rank!=null?"#"+o.rank:"Not ranked"}</b></div><div class="r"><span>Rank change</span><b>${ch}</b></div><div class="r"><span>Total points</span><b>${o.st.total}</b></div>${o.roundPts!=null?`<div class="r"><span>This round</span><b>+${o.roundPts}</b></div>`:""}<div class="r"><span>Creativity · Quality · Story</span><b>${o.st.c} · ${o.st.q} · ${o.st.s}</b></div><div class="r"><span>Rounds reviewed</span><b>${o.st.n}</b></div>`;
-  const pw=plot.clientWidth,ph=plot.clientHeight,px=pr.x/100*pw+plot.offsetLeft,py=pr.y/100*ph+plot.offsetTop;
-  const w=tip.offsetWidth||230,h=tip.offsetHeight||170;
-  let l=px+30,t=py-h/2;if(l+w>$("laChart").clientWidth-6)l=px-w-30;l=Math.max(6,l);t=Math.max(4,Math.min(t,$("laChart").clientHeight-h-4));
-  tip.style.left=l+"px";tip.style.top=t+"px";tip.classList.add("show");
- }
- function hideTip(force){if(force)pinned=null;$("laTip").classList.remove("show");document.querySelectorAll("#laPlot .la-av.sel").forEach(b=>b.classList.remove("sel"))}
- function kpis(){
-  const v=cur,sc=v.now.list,sum=sc.reduce((s,x)=>s+x.st.total,0);
-  $("laBig").textContent=sum.toLocaleString();
-  $("laBigSub").textContent=(sel==="final"?"All rounds":"Round 1 – Round "+sel)+" · "+sc.length+" participants";
- }
-document.addEventListener("click",e=>{if(e.target.closest('.nav[data-page="latanalytics"]')){init()}});
-window.addEventListener("latario-review-saved",()=>{if(ready&&$("laCard").offsetParent)load(true)});
 })();
 </script>
 </body>
