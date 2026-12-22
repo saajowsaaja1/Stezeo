@@ -734,26 +734,26 @@ async function load(){
  const id=$("lvcomp").value;if(!id)return;$("lvgrid").innerHTML='<div class="lv-empty">Loading…</div>';
  let ids=null;const t=$("lvq").value.trim().replace(/[%_\\,()*]/g," ");
  if(t){const p=await db.from("profiles").select("id").ilike("full_name","%"+t+"%").limit(300);ids=(p.data||[]).map(x=>x.id);if(!ids.length){rows=[];total=0;draw();loadCounts(id);return}}
- let q=db.from("competition_submissions").select("skill_competition_id,student_id,video_no,video_path,round_no,status,submitted_at",{count:"exact"}).eq("skill_competition_id",id);
+ let q=db.from("competition_submissions").select("*",{count:"exact"}).eq("skill_competition_id",id);
  if(ids)q=q.in("student_id",ids);
  if(roundSel===1)q=q.or("round_no.eq.1,round_no.is.null");else if(roundSel)q=q.eq("round_no",roundSel);
  const r=await q.order("round_no",{ascending:true,nullsFirst:true}).order("submitted_at",{ascending:false}).range(page*SIZE,page*SIZE+SIZE-1);
  if(r.error){$("lvgrid").innerHTML='<div class="lv-empty">'+esc(r.error.message)+'</div>';return}
  total=r.count||0;const list=r.data||[],st=[...new Set(list.map(x=>x.student_id))];
- let pm={},rv={},fb={},ms={};
+ let pm={},rv={},fb={},ms={},rk={};
  if(st.length){
   const [p,a,f,m]=await Promise.all([
    db.from("profiles").select("id,full_name,profile_photo").in("id",st),
    db.from("ai_reviews").select("*").eq("skill_competition_id",String(id)).in("student_id",st),
    db.from("latario_feedback").select("*").eq("skill_competition_id",String(id)).in("student_id",st),
-   db.from("latario_manual_scores").select("student_id,round_no,total_score").eq("skill_competition_id",String(id)).in("student_id",st)
+   db.from("latario_standings").select("student_id,total,rank").eq("skill_competition_id",String(id)).in("student_id",st)
   ]);
   (p.data||[]).forEach(x=>pm[x.id]=x);
   (a.data||[]).forEach(x=>rv[x.student_id+"|"+x.video_no]=x);
   (f.data||[]).forEach(x=>fb[x.student_id+"|"+x.video_no]=x);
-  (m.data||[]).forEach(x=>{ms[x.student_id]=(ms[x.student_id]||0)+Number(x.total_score||0)});
+  (m.data||[]).forEach(x=>{ms[x.student_id]=Number(x.total||0);rk[x.student_id]=x.rank});
  }
- rows=list.map(x=>{const k=x.student_id+"|"+x.video_no;return{...x,round_no:Math.min(Math.max(Number(x.round_no||1),1),MAXR),prof:pm[x.student_id]||{},rev:rv[k]||null,fb:fb[k]||null,cumPts:ms[x.student_id]||0}});
+ rows=list.map(x=>{const k=x.student_id+"|"+x.video_no;return{...x,round_no:Math.min(Math.max(Number(x.round_no||1),1),MAXR),prof:pm[x.student_id]||{},rev:rv[k]||null,fb:fb[k]||null,cumPts:ms[x.student_id]||0,rank:rk[x.student_id]??null}});
  draw();thumbs();loadCounts(id);
 }
 async function loadCounts(id){
@@ -766,14 +766,14 @@ function drawTabs(){
  $("lvtabs").innerHTML=`<button type="button" class="lvtab ${roundSel===0?"on":""}" data-r="0">All rounds <i>${all}</i></button>`+
   [1,2,3,4,5].map(n=>`<button type="button" class="lvtab ${roundSel===n?"on":""}" data-r="${n}" ${(counts[n]||0)===0&&roundSel!==n?"disabled":""}>Round ${n} <i>${counts[n]||0}</i></button>`).join("");
 }
-const stat=x=>x.fb&&x.fb.sent_at?"s":(x.fb||(x.rev&&x.rev.status==="completed"))?"d":"n";
-const pts=x=>num(x.fb?x.fb.points:x.rev&&x.rev.status==="completed"?x.rev.points:null);
+const stat=x=>x.score_sent||(x.fb&&x.fb.sent_at)?"s":(x.fb||(x.rev&&x.rev.status==="completed"))?"d":"n";
+const pts=x=>x.score_sent?num(x.points):num(x.fb?x.fb.points:x.rev&&x.rev.status==="completed"?x.rev.points:null);
 function cardHtml(x){
- const i=rows.indexOf(x),p=pts(x),r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:null),n=x.prof.full_name||"Participant";
+ const i=rows.indexOf(x),p=pts(x),r=x.score_sent?{creativity_score:x.creativity_score,quality_score:x.quality_score,storytelling_score:x.storytelling_score}:(x.fb||(x.rev&&x.rev.status==="completed"?x.rev:null)),n=x.prof.full_name||"Participant";
  const st=stat(x),isRev=st==="s"||st==="d";
  const bar=(l,v)=>`<div class="lvm"><span>${l}</span><span>${v==null?"—":Math.round(v)+"/100"}</span></div><div class="lvb2"><i style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></i></div>`;
  return `<div class="lvc" data-i="${i}"><div class="lvth" id="lvt${i}"><span class="lvsc ${cls(p)}">${p==null?"—":Math.round(p)+"/100"}</span><span class="lv-badge-rev ${isRev?"":"pend"}">${isRev?"REVIEWED":"PENDING"}</span><span class="lvtg">R${x.round_no} · Video #${x.video_no}</span></div>
- <div class="lvbd"><b>${esc(n)}</b><div class="lvwho"><div class="lvav">${esc(n[0]||"?").toUpperCase()}${x.prof.profile_photo?`<img src="${esc(x.prof.profile_photo)}" onerror="this.remove()">`:""}</div><span class="muted">${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():""} · Total: ${x.cumPts} pts</span></div>
+ <div class="lvbd"><b>${esc(n)}</b><div class="lvwho"><div class="lvav">${esc(n[0]||"?").toUpperCase()}${x.prof.profile_photo?`<img src="${esc(x.prof.profile_photo)}" onerror="this.remove()">`:""}</div><span class="muted">${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():""} · Total: ${x.cumPts} pts${x.rank?" · Rank #"+x.rank:""}</span></div>
  ${bar("Creativity",r&&num(r.creativity_score))}${bar("Quality",r&&num(r.quality_score))}${bar("Storytelling",r&&num(r.storytelling_score))}
  <div class="lvfoot"><span class="lvchip ${st}">${{s:"REVIEWED · Sent",d:"REVIEWED · Draft",n:"Not reviewed yet"}[st]}</span><button class="lvbtn sm" data-lv-delete="${i}" type="button">Delete</button></div></div></div>`;
 }
@@ -816,7 +816,7 @@ async function thumbs(){
 $("lvgrid").onclick=async e=>{const del=e.target.closest("[data-lv-delete]");if(del){e.stopPropagation();const x=rows[Number(del.dataset.lvDelete)];if(!x)return;if(!confirm(`Permanently delete video #${x.video_no} for ${x.prof.full_name||"this participant"}? Only the submission record is removed. The video file stays in Supabase Storage.`))return;del.disabled=true;try{const dr=await db.from("competition_submissions").delete().eq("skill_competition_id",x.skill_competition_id).eq("student_id",x.student_id).eq("video_no",x.video_no).eq("video_path",x.video_path);if(dr.error)throw new Error("Submission row delete failed: "+dr.error.message);toast("Selected Latario video deleted.");await load();}catch(err){toast("Delete failed: "+(err.message||err));del.disabled=false;}return;}const c=e.target.closest(".lvc");if(c)openM(+c.dataset.i)};
 function field(id,l,v,area){return `<label>${l}</label>`+(area?`<textarea class="lvf" id="lv${id}">${esc(v||"")}</textarea>`:`<input class="lvf" id="lv${id}" value="${esc(v||"")}">`)}
 async function openM(i){
- cur=rows[i];const x=cur,r=x.fb||(x.rev&&x.rev.status==="completed"?x.rev:{}),n=x.prof.full_name||"Participant";
+ cur=rows[i];const x=cur,r=x.score_sent?{...(x.fb||{}),points:x.points,creativity_score:x.creativity_score,quality_score:x.quality_score,storytelling_score:x.storytelling_score}:(x.fb||(x.rev&&x.rev.status==="completed"?x.rev:{})),n=x.prof.full_name||"Participant";
  const arr=a=>Array.isArray(a)?a.join("\n"):"";
  $("lvMB").innerHTML=`<div class="lvbar" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">${esc(n)} · Round ${x.round_no} · Video #${x.video_no}</h2><button class="lvbtn sm" id="lvmx">Close</button></div>
  <div class="lvtwo"><div><video id="lvvid" controls playsinline></video><div class="lvframes" id="lvfrs"></div>
@@ -826,12 +826,17 @@ async function openM(i){
  <div class="lvsr"><div>${field("qe","Quality explanation",r.quality_explanation,1)}</div><div><label>Quality</label><input class="lvf" id="lvqs" type="number" min="0" max="100" value="${r.quality_score??""}"></div></div>
  <div class="lvsr"><div>${field("se","Storytelling explanation",r.storytelling_explanation,1)}</div><div><label>Storytelling</label><input class="lvf" id="lvss" type="number" min="0" max="100" value="${r.storytelling_score??""}"></div></div>
  ${field("st1","Strengths (one per line)",arr(r.strengths),1)}${field("wk","What to improve (one per line)",arr(r.weaknesses),1)}${field("fd","Message to the participant",r.feedback,1)}
- <label><input type="checkbox" id="lvrk"> Also save these 3 scores in the standings (ranking)</label>
- <div class="lvbar" style="margin-top:12px"><button class="lvbtn" id="lvsd">Save draft</button><button class="lvbtn g" id="lvsn">Send to participant</button></div><div class="lvmsg" id="lvm2">${x.fb&&x.fb.sent_at?"Already sent on "+new Date(x.fb.sent_at).toLocaleString()+". Sending again updates it.":""}</div></div></div>`;
+ <div class="lvbar" style="margin-top:12px"><button class="lvbtn" id="lvsd">Save draft</button><button class="lvbtn g" id="lvsn">Send to participant</button></div><div class="lvmsg" id="lvm2">${x.fb&&x.fb.sent_at?"Already sent on "+new Date(x.fb.sent_at).toLocaleString()+".":""}</div></div></div>`;
  $("lvM").classList.remove("lvhide");$("lvmx").onclick=()=>$("lvM").classList.add("lvhide");
  $("lvrun").onclick=runReview;$("lvsd").onclick=()=>save(false);$("lvsn").onclick=()=>save(true);
+ if(x.score_sent)lockForm(x);
  const u=await db.storage.from("competition-videos").createSignedUrl(x.video_path,3600);if(u.data)$("lvvid").src=u.data.signedUrl;else $("lvmm").textContent="Could not open the video.";
  frames();
+}
+function lockForm(x){
+ ["lvpp","lvcs","lvqs","lvss","lvpe","lvce","lvqe","lvse","lvst1","lvwk","lvfd"].forEach(k=>{const e=$(k);if(e)e.disabled=true});
+ ["lvsn","lvsd"].forEach(k=>{const e=$(k);if(e)e.disabled=true});
+ const m=$("lvm2");if(m)m.textContent="Locked ✓ These scores were sent"+(x.scored_at?" on "+new Date(x.scored_at).toLocaleString():"")+" and are already in the standings"+(x.cumPts!=null?" (total "+x.cumPts+(x.rank?", rank #"+x.rank:"")+")":"")+".";
 }
 async function frames(){const x=cur,b=x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/";
  const s=await db.storage.from("ai-review-frames").createSignedUrls([1,2,3,4,5,6].map(n=>b+"f"+n+".jpg"),3600);
@@ -900,20 +905,38 @@ async function runReview(){
 }
 const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean),n0=v=>v===""?null:Math.max(0,Math.min(100,Number(v)));
 async function save(send){
- const x=cur,m=$("lvm2"),o={skill_competition_id:String(x.skill_competition_id),student_id:x.student_id,video_no:x.video_no,skill_name:compName(x.skill_competition_id),
+ const x=cur,m=$("lvm2");
+ if(x.score_sent){lockForm(x);return}
+ const o={skill_competition_id:String(x.skill_competition_id),student_id:x.student_id,video_no:x.video_no,skill_name:compName(x.skill_competition_id),
   points:n0($("lvpp").value),creativity_score:n0($("lvcs").value),quality_score:n0($("lvqs").value),storytelling_score:n0($("lvss").value),
   points_explanation:$("lvpe").value,creativity_explanation:$("lvce").value,quality_explanation:$("lvqe").value,storytelling_explanation:$("lvse").value,
   strengths:lines($("lvst1").value),weaknesses:lines($("lvwk").value),feedback:$("lvfd").value,updated_at:new Date().toISOString()};
- if(send){if(o.points==null){m.textContent="Write the points first.";return}if(!confirm("Send this review to "+(x.prof.full_name||"the participant")+"?"))return;o.sent_at=new Date().toISOString();o.sent_by=me?.id||null}
- m.textContent="Saving…";
- const r=await db.from("latario_feedback").upsert(o,{onConflict:"skill_competition_id,student_id,video_no"}).select().maybeSingle();
- if(r.error){m.textContent=r.error.message;return}
- x.fb=r.data||{...o};
- if(send){
-  await db.from("notifications").insert({user_id:x.student_id,title:"Your video review is ready",message:"Your review for "+o.skill_name+" · video #"+x.video_no+" is ready."});
-  if($("lvrk").checked){const k=await db.rpc("admin_save_score",{p_sc:x.skill_competition_id,p_student:x.student_id,p_creativity:o.creativity_score,p_story:o.storytelling_score,p_quality:o.quality_score});if(k.error){m.textContent="Sent, but standings not updated: "+k.error.message;draw();return}}
+ if(!send){
+  m.textContent="Saving…";
+  const r=await db.from("latario_feedback").upsert(o,{onConflict:"skill_competition_id,student_id,video_no"}).select().maybeSingle();
+  if(r.error){m.textContent=r.error.message;return}
+  x.fb=r.data||{...o};m.textContent="Draft saved (scores are NOT counted until you press Send)";draw();return;
  }
- m.textContent=send?"Sent ✓ REVIEWED":"Draft saved · REVIEWED";draw();
+ if(o.points==null){m.textContent="Write the points first.";return}
+ if(!confirm("Send this review to "+(x.prof.full_name||"the participant")+"?\nPoints: "+o.points+" will be ADDED to their total. A sent video is locked."))return;
+ const btn=$("lvsn");btn.disabled=true;m.textContent="Sending…";
+ const r=await db.rpc("admin_send_review",{p_submission_id:String(x.id),p_points:o.points,p_creativity:o.creativity_score,p_quality:o.quality_score,p_storytelling:o.storytelling_score});
+ if(r.error){
+  btn.disabled=false;const t=r.error.message||"";
+  m.textContent=/ALREADY_SENT/.test(t)?"This video was already sent. It is locked and cannot be added twice.":/admin_send_review/.test(t)&&/function|schema cache/i.test(t)?"Database is not ready: run latario-scoring-flow.sql in Supabase first.":/Not authorized/.test(t)?"Only the administrator can send reviews.":t;
+  return;
+ }
+ const d=r.data||{};
+ Object.assign(x,{score_sent:true,points:o.points,creativity_score:o.creativity_score,quality_score:o.quality_score,storytelling_score:o.storytelling_score,scored_at:new Date().toISOString(),cumPts:Number(d.total||0),rank:d.rank??null});
+ rows.forEach(z=>{if(z.student_id===x.student_id){z.cumPts=x.cumPts;z.rank=x.rank}});
+ o.sent_at=new Date().toISOString();o.sent_by=me?.id||null;
+ let note="";
+ const f=await db.from("latario_feedback").upsert(o,{onConflict:"skill_competition_id,student_id,video_no"}).select().maybeSingle();
+ if(f.error)note=" (scores saved, but the review text was not stored: "+f.error.message+")";else x.fb=f.data||{...o};
+ await db.from("notifications").insert({user_id:x.student_id,title:"Your video review is ready",message:"Your review for "+o.skill_name+" · video #"+x.video_no+" is ready."});
+ lockForm(x);m.textContent="Sent ✓ +"+o.points+" points · total "+x.cumPts+(x.rank?" · rank #"+x.rank:"")+note;
+ draw();
+ load();   // other participants' ranks may have changed
 }
 })();
 </script>
