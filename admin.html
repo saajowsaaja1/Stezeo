@@ -801,15 +801,15 @@ async function makeThumb(x,i){
  c.getContext("2d").drawImage(v,0,0,w,hh);v.removeAttribute("src");v.load();
  const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.72));if(!blob)return;
  if(rows[i]===x){const el=$("lvt"+i);if(el)el.style.backgroundImage="url('"+URL.createObjectURL(blob)+"')"}
- const up=await db.storage.from("ai-review-frames").upload(x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/thumb.jpg",blob,{contentType:"image/jpeg",upsert:true});
+ const up=await db.storage.from("ai-review-frames").upload(x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/f1.jpg",blob,{contentType:"image/jpeg",upsert:true});
  if(up.error&&!thumbWarned){thumbWarned=true;toast("Thumbnails could not be saved: "+up.error.message+" (run latario-thumbnails.sql)")}
 }
 async function thumbs(){
- const snap=rows.slice(),pre=x=>x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/";
- // 1) the thumbnail the participant uploaded (thumb.jpg)  2) the first review frame (f1.jpg)  3) make one from the video
- const [t,f]=await Promise.all([db.storage.from("ai-review-frames").createSignedUrls(snap.map(x=>pre(x)+"thumb.jpg"),3600),db.storage.from("ai-review-frames").createSignedUrls(snap.map(x=>pre(x)+"f1.jpg"),3600)]);
+ const snap=rows.slice();
+ const s=await db.storage.from("ai-review-frames").createSignedUrls(snap.map(x=>x.student_id+"/"+x.skill_competition_id+"/"+x.video_no+"/f1.jpg"),3600);
  const missing=[];
- snap.forEach((x,i)=>{const a=(t.data||[])[i],b=(f.data||[])[i],el=$("lvt"+i),u=(a&&a.signedUrl)||(b&&b.signedUrl);if(u&&el)el.style.backgroundImage="url('"+u+"')";else if(x.video_path)missing.push(i)});
+ snap.forEach((x,i)=>{const a=(s.data||[])[i],el=$("lvt"+i);if(a&&a.signedUrl&&el)el.style.backgroundImage="url('"+a.signedUrl+"')";else if(x.video_path)missing.push(i)});
+ // videos without a thumbnail yet: make one from the video itself (2 at a time) and keep it in the bucket
  let k=0;const worker=async()=>{while(k<missing.length){const i=missing[k++];if(rows[i]!==snap[i])continue;try{await makeThumb(snap[i],i)}catch(e){}}};
  await Promise.all([worker(),worker()]);
 }
