@@ -82,6 +82,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 #latvideos .lv-round-head b em{font-style:normal;color:var(--gold);margin-right:8px}
 #latvideos .lv-round-head .rs{display:flex;gap:8px;flex-wrap:wrap}
 #latvideos .lv-round-head .rs span{font-size:12px;font-weight:700;padding:4px 11px;border-radius:99px;background:#ffffff12;color:#e7defc}
+#latvideos .lv-sub{display:flex;align-items:center;gap:8px;margin:6px 2px 12px;font-weight:800;font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:#fbbf24}#latvideos .lv-sub.r{color:#34d399;margin-top:22px}#latvideos .lv-sub i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:99px;background:#ffffff18;color:#fff}
 #latvideos .lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:18px}
 #latvideos .lvc{background:linear-gradient(180deg,#1a1234,#100a24);border:1px solid #ffffff1a;border-radius:18px;overflow:hidden;cursor:pointer;transition:.25s;box-shadow:0 12px 34px #0007}
 #latvideos .lvc:hover{transform:translateY(-5px);border-color:#c4a8ff88;box-shadow:0 22px 50px #7c3aed44}
@@ -278,7 +279,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 </section>
 <section class="page" id="latvideos"><div class="panel">
  <div class="lvhero"><h3>Video Ratings</h3><p>Every Stezeo Latario video, round by round, with its Creativity, Quality and Storytelling scores.</p><b>No vanity metrics. Just signal.</b></div>
- <div class="lvbar"><select class="lvf" id="lvcomp"></select><select class="lvf" id="lvst"><option value="">All videos</option><option value="n">Not reviewed</option><option value="d">Draft</option><option value="s">Sent</option></select>
+ <div class="lvbar"><select class="lvf" id="lvcomp"></select><select class="lvf" id="lvst"><option value="">All videos</option><option value="n">Pending</option><option value="s">Reviewed</option></select>
  <input class="lvf" id="lvq" placeholder="Search participant name"><button class="lvbtn" id="lvgo">Search</button></div>
  <div class="lvstats" id="lvstats"></div>
  <div class="lvtabs" id="lvtabs"></div>
@@ -766,26 +767,27 @@ function drawTabs(){
  $("lvtabs").innerHTML=`<button type="button" class="lvtab ${roundSel===0?"on":""}" data-r="0">All rounds <i>${all}</i></button>`+
   [1,2,3,4,5].map(n=>`<button type="button" class="lvtab ${roundSel===n?"on":""}" data-r="${n}" ${(counts[n]||0)===0&&roundSel!==n?"disabled":""}>Round ${n} <i>${counts[n]||0}</i></button>`).join("");
 }
-const stat=x=>x.score_sent||(x.fb&&x.fb.sent_at)?"s":(x.fb||(x.rev&&x.rev.status==="completed"))?"d":"n";
-const pts=x=>x.score_sent?num(x.points):num(x.fb?x.fb.points:x.rev&&x.rev.status==="completed"?x.rev.points:null);
+// REVIEWED only when the admin pressed SEND (score_sent). Drafts and old AI numbers stay PENDING.
+const stat=x=>x.score_sent?"s":"n";
+const pts=x=>x.score_sent?num(x.points):null;
 function cardHtml(x){
- const i=rows.indexOf(x),p=pts(x),r=x.score_sent?{creativity_score:x.creativity_score,quality_score:x.quality_score,storytelling_score:x.storytelling_score}:(x.fb||(x.rev&&x.rev.status==="completed"?x.rev:null)),n=x.prof.full_name||"Participant";
+ const i=rows.indexOf(x),p=pts(x),r=x.score_sent?{creativity_score:x.creativity_score,quality_score:x.quality_score,storytelling_score:x.storytelling_score}:null,n=x.prof.full_name||"Participant";
  const st=stat(x),isRev=st==="s"||st==="d";
  const bar=(l,v)=>`<div class="lvm"><span>${l}</span><span>${v==null?"—":Math.round(v)+"/100"}</span></div><div class="lvb2"><i style="width:${v==null?0:Math.max(0,Math.min(100,v))}%"></i></div>`;
  return `<div class="lvc" data-i="${i}"><div class="lvth" id="lvt${i}"><span class="lvsc ${cls(p)}">${p==null?"—":Math.round(p)+"/100"}</span><span class="lv-badge-rev ${isRev?"":"pend"}">${isRev?"REVIEWED":"PENDING"}</span><span class="lvtg">R${x.round_no} · Video #${x.video_no}</span></div>
  <div class="lvbd"><b>${esc(n)}</b><div class="lvwho"><div class="lvav">${esc(n[0]||"?").toUpperCase()}${x.prof.profile_photo?`<img src="${esc(x.prof.profile_photo)}" onerror="this.remove()">`:""}</div><span class="muted">${x.submitted_at?new Date(x.submitted_at).toLocaleDateString():""} · Total: ${x.cumPts} pts${x.rank?" · Rank #"+x.rank:""}</span></div>
  ${bar("Creativity",r&&num(r.creativity_score))}${bar("Quality",r&&num(r.quality_score))}${bar("Storytelling",r&&num(r.storytelling_score))}
- <div class="lvfoot"><span class="lvchip ${st}">${{s:"REVIEWED · Sent",d:"REVIEWED · Draft",n:"Not reviewed yet"}[st]}</span><button class="lvbtn sm" data-lv-delete="${i}" type="button">Delete</button></div></div></div>`;
+ <div class="lvfoot"><span class="lvchip ${st}">${{s:"REVIEWED · Sent",d:"REVIEWED",n:"PENDING · not reviewed yet"}[st]}</span><button class="lvbtn sm" data-lv-delete="${i}" type="button">Delete</button></div></div></div>`;
 }
 function draw(){
  const f=$("lvst").value,l=rows.filter(x=>!f||stat(x)===f);
  const rev=l.filter(x=>stat(x)!=="n"),sc=l.map(pts).filter(v=>v!=null),avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):"—";
- $("lvstats").innerHTML=[["Videos in this Latario",[1,2,3,4,5].reduce((s,n)=>s+(counts[n]||0),0)||total,""],["On this page",l.length,""],["Reviewed",rev.length,""],["Not reviewed",l.length-rev.length,""],["Average score",avg,"gold"]].map(([a,b,c])=>`<div class="lvstat ${c}"><b>${b}</b><small>${a}</small></div>`).join("");
+ $("lvstats").innerHTML=[["Videos in this Latario",[1,2,3,4,5].reduce((s,n)=>s+(counts[n]||0),0)||total,""],["On this page",l.length,""],["Reviewed",rev.length,""],["Pending",l.length-rev.length,""],["Average score",avg,"gold"]].map(([a,b,c])=>`<div class="lvstat ${c}"><b>${b}</b><small>${a}</small></div>`).join("");
  if(!l.length){$("lvgrid").innerHTML='<div class="lv-empty">No videos here yet.</div>';$("lvpg").textContent=total+" videos · page "+(page+1);return}
  const rounds=[...new Set(l.map(x=>x.round_no))].sort((a,b)=>a-b);
  $("lvgrid").innerHTML=rounds.map(rn=>{
   const items=l.filter(x=>x.round_no===rn),rv=items.filter(x=>stat(x)!=="n").length,s=items.map(pts).filter(v=>v!=null),av=s.length?Math.round(s.reduce((a,b)=>a+b,0)/s.length):"—";
-  return `<div class="lv-round-section"><div class="lv-round-head"><b><em>◆</em>Round ${rn}</b><div class="rs"><span>${items.length} videos</span><span>${rv} reviewed</span><span>Avg ${av}</span></div></div><div class="lvgrid">${items.map(cardHtml).join("")}</div></div>`;
+  return `<div class="lv-round-section"><div class="lv-round-head"><b><em>◆</em>Round ${rn}</b><div class="rs"><span>${items.length} videos</span><span>${rv} reviewed</span><span>Avg ${av}</span></div></div>${(()=>{const pe=items.filter(x=>stat(x)==="n"),re=items.filter(x=>stat(x)!=="n"),blk=(t,c,a)=>a.length?`<div class="lv-sub ${c}">${t} <i>${a.length}</i></div><div class="lvgrid">${a.map(cardHtml).join("")}</div>`:"";return blk("Pending","p",pe)+blk("Reviewed","r",re)})()}</div>`;
  }).join("");
  $("lvpg").textContent=total+" videos · page "+(page+1);
 }
@@ -816,7 +818,7 @@ async function thumbs(){
 $("lvgrid").onclick=async e=>{const del=e.target.closest("[data-lv-delete]");if(del){e.stopPropagation();const x=rows[Number(del.dataset.lvDelete)];if(!x)return;if(!confirm(`Permanently delete video #${x.video_no} for ${x.prof.full_name||"this participant"}? Only the submission record is removed. The video file stays in Supabase Storage.`))return;del.disabled=true;try{const dr=await db.from("competition_submissions").delete().eq("skill_competition_id",x.skill_competition_id).eq("student_id",x.student_id).eq("video_no",x.video_no).eq("video_path",x.video_path);if(dr.error)throw new Error("Submission row delete failed: "+dr.error.message);toast("Selected Latario video deleted.");await load();}catch(err){toast("Delete failed: "+(err.message||err));del.disabled=false;}return;}const c=e.target.closest(".lvc");if(c)openM(+c.dataset.i)};
 function field(id,l,v,area){return `<label>${l}</label>`+(area?`<textarea class="lvf" id="lv${id}">${esc(v||"")}</textarea>`:`<input class="lvf" id="lv${id}" value="${esc(v||"")}">`)}
 async function openM(i){
- cur=rows[i];const x=cur,r=x.score_sent?{...(x.fb||{}),points:x.points,creativity_score:x.creativity_score,quality_score:x.quality_score,storytelling_score:x.storytelling_score}:(x.fb||(x.rev&&x.rev.status==="completed"?x.rev:{})),n=x.prof.full_name||"Participant";
+ cur=rows[i];const x=cur,r=x.score_sent?{...(x.fb||{}),points:x.points,creativity_score:x.creativity_score,quality_score:x.quality_score,storytelling_score:x.storytelling_score}:(x.fb||{}),n=x.prof.full_name||"Participant";
  const arr=a=>Array.isArray(a)?a.join("\n"):"";
  $("lvMB").innerHTML=`<div class="lvbar" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">${esc(n)} · Round ${x.round_no} · Video #${x.video_no}</h2><button class="lvbtn sm" id="lvmx">Close</button></div>
  <div class="lvtwo"><div><video id="lvvid" controls playsinline></video><div class="lvframes" id="lvfrs"></div>
