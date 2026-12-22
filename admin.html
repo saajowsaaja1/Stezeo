@@ -278,16 +278,10 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  </div>
  <div class="panel"><div class="panelhead"><div><h3>Recent upload-control audit</h3><div class="muted">Admin actions and timestamps</div></div></div><div class="tablewrap"><table><thead><tr><th>Action</th><th>Participant</th><th>Time</th></tr></thead><tbody id="luAudit"><tr><td colspan="3" class="empty">Loading audit…</td></tr></tbody></table></div></div>
 </section>
-<section class="page" id="latanalytics"><div class="panel"><div class="la-card">
- <div class="la-top"><div><div class="la-eyebrow">Stezeo Latario · Performance</div><h3>Latario Analytics</h3><div class="la-sub">Real participants, real profile photos and saved review points. Pick a round and watch who climbs and who drops.</div></div>
- <div class="la-sel"><select class="la-f" id="laComp"></select><select class="la-f" id="laTop"><option value="12">Top 12</option><option value="24">Top 24</option><option value="48">Top 48</option></select><button class="la-f" id="laRef" type="button" style="cursor:pointer">Refresh</button></div></div>
- <div class="la-tabs" id="laTabs"></div>
- <div class="la-kpis" id="laKpis"></div>
- <div class="la-chart" id="laChart"><div class="la-plot" id="laPlot"></div><div class="la-tip" id="laTip"></div></div>
- <div class="la-legend"><span><i style="background:#34d399"></i>Moved up</span><span><i style="background:#a78bfa"></i>Moved down</span><span><i style="background:#7aa2ff"></i>Same / first round</span><span><i style="background:#64748b"></i>Not reviewed yet</span><span id="laNote"></span></div>
- <div class="la-movers" id="laMovers"></div>
-</div></div></section>
 
+<section class="page" id="latanalytics"><div class="panel"><div id="laCard"><div class="head"><div><div class="ttl">Latario Points</div><div class="big" id="laBig">0</div><div class="bsub" id="laBigSub"></div></div><div class="tabs" id="laTabs"></div></div>
+<div class="chart" id="laChart"><div class="plot" id="laPlot"></div><div class="la-tip" id="laTip"></div></div>
+<div class="foot"><select class="f" id="laComp"></select><select class="f" id="laTop"><option value="12">Top 12</option><option value="24">Top 24</option><option value="48">Top 48</option></select><button class="f" id="laRef" type="button">Refresh</button><span><i style="background:#34d399"></i>Moved up</span><span><i style="background:#a78bfa"></i>Moved down</span><span><i style="background:#6fa8ff"></i>Same / first round</span><span><i style="background:#64748b"></i>Not reviewed</span><span id="laNote"></span></div></div></div></section>
 <section class="page" id="latvideos"><div class="panel">
  <div class="lvhero"><h3>Video Ratings</h3><p>Every Stezeo Latario video, round by round, with its Creativity, Quality and Storytelling scores.</p><b>No vanity metrics. Just signal.</b></div>
  <div class="lvbar"><select class="lvf" id="lvcomp"></select><select class="lvf" id="lvst"><option value="">All videos</option><option value="n">Not reviewed</option><option value="s">Reviewed</option></select>
@@ -1134,56 +1128,50 @@ async function save(){
    if(p&&p!=="overview"){const n=document.querySelector('.nav[data-page="'+p+'"]');if(n)setTimeout(()=>n.click(),400)}}},500);
 })();
 </script>
-<style id="la-style">
-#latanalytics{--b1:#3b82f6;--b2:#7c3aed;--b3:#22d3ee}
-#latanalytics>.panel{padding:0;background:transparent;border:0;box-shadow:none}
-#latanalytics .la-card{position:relative;overflow:hidden;border-radius:32px;padding:clamp(18px,3vw,34px);background:radial-gradient(900px 420px at 80% -10%,#3b82f633,transparent 60%),radial-gradient(700px 400px at 0% 110%,#7c3aed40,transparent 60%),linear-gradient(180deg,#0b1030f2,#05071a);border:1px solid #6d8bff33;box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff08 inset,0 0 80px #3b82f61f}
-#latanalytics .la-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-#latanalytics .la-eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8fa8ff}
-#latanalytics h3{margin:6px 0 0;font-size:clamp(26px,4vw,42px);letter-spacing:-1px;line-height:1.05;background:linear-gradient(110deg,#fff,#c7d2fe 50%,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-#latanalytics .la-sub{color:#94a3d8;margin-top:6px;max-width:560px}
-#latanalytics .la-sel{display:flex;gap:8px;flex-wrap:wrap}
-#latanalytics .la-f{background:#ffffff0d;border:1px solid #ffffff22;color:#fff;border-radius:12px;padding:9px 12px;font:inherit;min-width:0}
-#latanalytics .la-f option{background:#0b1030}
-#latanalytics .la-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 8px;padding:5px;border-radius:999px;background:#ffffff08;border:1px solid #ffffff14;width:max-content;max-width:100%}
-#latanalytics .la-tab{border:0;background:transparent;color:#a5b4e8;padding:9px 18px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;transition:.25s;white-space:nowrap}
-#latanalytics .la-tab:hover{color:#fff}
-#latanalytics .la-tab.on{color:#fff;background:linear-gradient(110deg,#2563eb,#7c3aed);box-shadow:0 6px 26px #4f46e599}
-#latanalytics .la-tab:disabled{opacity:.35;cursor:not-allowed}
-#latanalytics .la-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 6px}
-#latanalytics .la-kpi{padding:14px 16px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff14}
-#latanalytics .la-kpi b{display:block;font-size:clamp(22px,3vw,32px);letter-spacing:-.5px}
-#latanalytics .la-kpi small{color:#94a3d8}
-#latanalytics .la-kpi.hl b{background:linear-gradient(110deg,#60a5fa,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-#latanalytics .la-chart{position:relative;height:clamp(340px,50vw,500px);margin-top:10px;user-select:none}
-#latanalytics .la-plot{position:absolute;left:46px;right:14px;top:34px;bottom:34px}
-#latanalytics .la-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#latanalytics .la-grid{position:absolute;left:0;right:0;border-top:1px dashed #ffffff14}
-#latanalytics .la-grid span{position:absolute;left:-44px;top:-9px;width:38px;text-align:right;font-size:11px;color:#6f7fb8}
-#latanalytics .la-x{position:absolute;bottom:-26px;transform:translateX(-50%);font-size:11px;color:#6f7fb8}
-#latanalytics .la-av{position:absolute;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #7aa2ff;background:#16225a;display:grid;place-items:center;font-weight:800;color:#e0e7ff;cursor:pointer;overflow:hidden;box-shadow:0 0 0 4px #3b82f624,0 0 22px #3b82f6cc;transition:box-shadow .2s,border-color .2s,transform .2s;padding:0;z-index:2}
-#latanalytics .la-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#latanalytics .la-av.up{border-color:#34d399;box-shadow:0 0 0 4px #10b98122,0 0 24px #22d3eeaa}
-#latanalytics .la-av.down{border-color:#a78bfa;box-shadow:0 0 0 4px #8b5cf622,0 0 22px #8b5cf6aa}
-#latanalytics .la-av.none{opacity:.45;filter:grayscale(.6)}
-#latanalytics .la-av:hover,#latanalytics .la-av.sel{transform:translate(-50%,-50%) scale(1.22);z-index:6}
-#latanalytics .la-rank{position:absolute;z-index:3;transform:translate(-50%,0);font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:#0b1030;border:1px solid #7aa2ff66;color:#bcd0ff;pointer-events:none}
-#latanalytics .la-tip{position:absolute;z-index:9;min-width:210px;max-width:260px;padding:14px 16px;border-radius:18px;background:#0a0f2ef2;border:1px solid #7aa2ff66;box-shadow:0 20px 60px #000c,0 0 40px #3b82f633;backdrop-filter:blur(14px);pointer-events:none;opacity:0;transition:opacity .15s}
-#latanalytics .la-tip.show{opacity:1}
-#latanalytics .la-tip h4{margin:0 0 2px;font-size:16px}
-#latanalytics .la-tip .r{display:flex;justify-content:space-between;gap:12px;color:#b6c3ee;font-size:13px;padding:2px 0}
-#latanalytics .la-tip .r b{color:#fff}
-#latanalytics .la-up{color:#34d399!important}#latanalytics .la-dn{color:#c4b5fd!important}
-#latanalytics .la-empty{padding:60px 16px;text-align:center;color:#94a3d8}
-#latanalytics .la-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:34px;color:#94a3d8;font-size:12px}
-#latanalytics .la-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-#latanalytics .la-movers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:18px}
-#latanalytics .la-mv{padding:14px 16px;border-radius:18px;background:#ffffff08;border:1px solid #ffffff14}
-#latanalytics .la-mv h5{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8fa8ff}
-#latanalytics .la-mv div{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}
-@media(max-width:640px){#latanalytics .la-plot{left:34px}#latanalytics .la-grid span{left:-34px;width:28px}}
-</style>
 
+
+<style id="la-style">
+#laCard{position:relative;width:100%;margin-top:20px;color:#eaf0ff;border-radius:40px;padding:clamp(20px,4vw,38px);overflow:hidden;border:1px solid #7fa6ff40;
+ background:radial-gradient(520px 340px at 18% 0%,#3d6bff 0,#3d6bff55 35%,transparent 72%),radial-gradient(500px 300px at 30% 0%,#8b7bff66,transparent 70%),linear-gradient(180deg,#0a1f4a,#06132e 45%,#081a45);
+ box-shadow:0 50px 140px #000c,0 0 100px #2f6bff26,inset 0 1px 0 #ffffff26}
+#laCard:before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff0d 1px,transparent 1.4px) 0 0/4px 4px;opacity:.5;pointer-events:none;mix-blend-mode:overlay}
+#laCard .head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+#laCard .ttl{font-size:clamp(20px,3vw,28px);font-weight:400;color:#fff;letter-spacing:.2px}
+#laCard .big{font-size:clamp(52px,10vw,88px);font-weight:600;line-height:1;margin-top:14px;letter-spacing:-3px;background:linear-gradient(180deg,#fff 10%,#9db4e6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#laCard .bsub{font-size:12px;color:#d6e2ff;margin-top:6px}
+#laCard .tabs{display:flex;gap:2px;padding:6px 8px;border-radius:99px;border:1px solid #9bb7ff55;background:#0b1d4655;backdrop-filter:blur(10px)}
+#laCard .la-tab{border:0;background:transparent;color:#6d86bd;font:inherit;font-size:15px;padding:6px 12px;position:relative;cursor:pointer;white-space:nowrap;transition:.2s}
+#laCard .la-tab:hover{color:#cfe0ff}
+#laCard .la-tab.on{color:#6fb0ff}
+#laCard .la-tab.on:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:2px;background:#6fb0ff;box-shadow:0 0 10px #6fb0ff}
+#laCard .la-tab:disabled{opacity:.3;cursor:not-allowed}
+#laCard .chart{position:relative;height:clamp(330px,56vw,470px);margin-top:12px}
+#laCard .plot{position:absolute;left:6px;right:6px;top:46px;bottom:44px}
+#laCard .plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#laCard .la-grid{display:none}
+#laCard .la-vg{position:absolute;top:-30px;bottom:-12px;border-left:1px dashed #6f95ff33}
+#laCard .la-x{position:absolute;bottom:-34px;transform:translateX(-50%);font-size:13px;color:#cfe0ff;white-space:nowrap}
+#laCard #laVL{position:absolute;width:2px;bottom:-14px;transform:translateX(-50%);background:linear-gradient(180deg,#5aa2ff,#4f7cff 60%,#4f7cff00);box-shadow:0 0 14px #5aa2ff;pointer-events:none;z-index:1}
+#laCard #laBub{position:absolute;transform:translate(-50%,-100%);padding:4px 14px;border-radius:99px;border:1px solid #9bb7ff77;background:#0b1d46cc;color:#dbe7ff;font-size:14px;white-space:nowrap;pointer-events:none;z-index:7;backdrop-filter:blur(8px)}
+#laCard .la-av{position:absolute;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #6fa8ff;background:#16286a;display:grid;place-items:center;font-weight:800;color:#e0e7ff;cursor:pointer;overflow:hidden;box-shadow:0 0 0 5px #4f8cff2e,0 0 24px #3b82f6cc;transition:box-shadow .2s,border-color .2s,transform .2s;padding:0;z-index:3}
+#laCard .la-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#laCard .la-av.up{border-color:#34d399;box-shadow:0 0 0 5px #10b98124,0 0 24px #22d3eeaa}
+#laCard .la-av.down{border-color:#a78bfa;box-shadow:0 0 0 5px #8b5cf624,0 0 22px #8b5cf6aa}
+#laCard .la-av.none{opacity:.45;filter:grayscale(.6)}
+#laCard .la-av:hover,#laCard .la-av.sel{transform:translate(-50%,-50%) scale(1.2);z-index:6}
+#laCard .la-rank{position:absolute;z-index:3;transform:translate(-50%,0);font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:#07173a;border:1px solid #6fa8ff66;color:#bcd0ff;pointer-events:none}
+#laCard .la-tip{position:absolute;z-index:9;min-width:220px;max-width:270px;padding:14px 16px;border-radius:20px;background:#07143bf0;border:1px solid #7fa6ff66;box-shadow:0 24px 70px #000c,0 0 40px #3b82f633;backdrop-filter:blur(16px);pointer-events:none;opacity:0;transition:opacity .15s}
+#laCard .la-tip.show{opacity:1}
+#laCard .la-tip h4{margin:0 0 4px;font-size:16px}
+#laCard .la-tip .r{display:flex;justify-content:space-between;gap:12px;color:#aebfe8;font-size:13px;padding:2px 0}
+#laCard .la-tip .r b{color:#fff}
+#laCard .la-up{color:#34d399!important}
+#laCard .la-dn{color:#c4b5fd!important}
+#laCard .la-empty{padding:70px 16px;text-align:center;color:#9db4e6;position:absolute;inset:0;display:grid;place-items:center}
+@media(max-width:560px){#laCard .la-tab{padding:6px 8px;font-size:13px}#laCard .la-x{font-size:10px}}
+#laCard .f{padding:8px 14px;cursor:pointer}#laCard .foot{position:relative;display:flex;gap:16px;flex-wrap:wrap;align-items:center;color:#8ea6d8;font-size:12px;margin-top:8px}#laCard .foot i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#laCard .f{background:#ffffff0a;border:1px solid #ffffff1f;color:#cfe0ff;border-radius:99px;font:inherit}#laCard .f option{background:#0a1a3a}
+</style>
 <script>
 (()=>{
  const db=window.supabase.createClient("https://vifqcjkdgchcrmfppmtu.supabase.co","sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV",{auth:{persistSession:true,autoRefreshToken:true}});
@@ -1191,42 +1179,34 @@ async function save(){
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const safe=u=>{const s=String(u||"").trim();return /^https?:\/\//i.test(s)||/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(s)?s:null};
  const ROUNDS=[1,2,3,4,5];
- let ready=false,comps=[],sel="final",people=[],byId={},maxRound=0,yMax=10,cur=null,anim=null,timer=null,pinned=null,loadSeq=0;
+ let selId=null,ready=false,comps=[],sel="final",people=[],byId={},maxRound=0,yMax=10,cur=null,anim=null,timer=null,pinned=null,loadSeq=0;
  // pos[id] = {x,y} currently drawn (percent of plot), used for tweening
  const pos={};
  async function init(){
   if(!ready){ready=true;
+   if($("laComp")){
+   const ss=await db.auth.getSession();if(!ss.data.session)return;
    const r=await db.from("skill_competitions").select("id,tier,skills(name)");
    comps=(r.data||[]).map(x=>({id:String(x.id),name:((x.skills&&x.skills.name)||"Skill")+" Latario",tier:x.tier})).sort((a,b)=>a.name.localeCompare(b.name));
    $("laComp").innerHTML=comps.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · ${esc(c.tier||"")}</option>`).join("")||"<option value=''>No Latario</option>";
-   $("laComp").onchange=()=>{pinned=null;load()};$("laTop").onchange=()=>redraw(true);$("laRef").onclick=()=>load();
+   $("laComp").onchange=()=>{pinned=null;load()};}
+   $("laTop").onchange=()=>redraw(true);if($("laRef"))$("laRef").onclick=()=>load();
    $("laTabs").onclick=e=>{const b=e.target.closest("[data-r]");if(!b||b.disabled)return;sel=b.dataset.r==="final"?"final":+b.dataset.r;pinned=null;drawTabs();redraw(true)};
-   window.addEventListener("latario-review-saved",()=>{if($("latanalytics").classList.contains("show"))load()});
-   $("laChart").addEventListener("click",e=>{if(!e.target.closest(".la-av"))hideTip(true)});
+     $("laChart").addEventListener("click",e=>{if(!e.target.closest(".la-av"))hideTip(true)});
    window.addEventListener("resize",()=>redraw(false));
   }
   await load();
-  clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&$("latanalytics").classList.contains("show"))load(true)},20000);
+  clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&$("laCard").offsetParent)load(true)},20000);
  }
- document.addEventListener("click",e=>{if(e.target.closest('.nav[data-page="latanalytics"]')){const t=$("pageTitle");if(t)t.textContent="Latario Analytics";init()}});
 
  async function load(quiet){
-  const id=$("laComp").value;if(!id)return;const my=++loadSeq;
+  const id=($("laComp")?$("laComp").value:window.__laComp);if(!id)return;const my=++loadSeq;
   if(!quiet)$("laPlot").innerHTML='<div class="la-empty">Loading…</div>';
-  const rv=await db.from("latario_reviews").select("student_id,round_no,points,creativity_score,quality_score,storytelling_score,cumulative_total,updated_at").eq("skill_competition_id",id).limit(20000);
+  const rv=await db.from("latario_round_scores").select("student_id,round_no,points,creativity_score,quality_score,storytelling_score,name,profile_photo,first_at").eq("skill_competition_id",String(id)).limit(20000);
   if(my!==loadSeq)return;
-  if(rv.error){people=[];$("laPlot").innerHTML='<div class="la-empty">'+esc(/latario_reviews/.test(rv.error.message)?"Run manual-review.sql in Supabase first.":rv.error.message)+'</div>';$("laKpis").innerHTML="";$("laMovers").innerHTML="";drawTabs();return}
-  const ids=[...new Set((rv.data||[]).map(x=>x.student_id))];
-  const [pf,sb]=await Promise.all([
-   ids.length?db.from("profiles").select("id,full_name,profile_photo").in("id",ids):{data:[]},
-   db.from("competition_submissions").select("student_id,submitted_at").eq("skill_competition_id",id).in("student_id",ids.length?ids:["00000000-0000-0000-0000-000000000000"]).order("submitted_at",{ascending:true}).limit(20000)
-  ]);
-  if(my!==loadSeq)return;
-  const prof={};(pf.data||[]).forEach(p=>prof[p.id]=p);
-  const first={};(sb.data||[]).forEach(s=>{if(!first[s.student_id])first[s.student_id]=s.submitted_at});
+  if(rv.error){people=[];$("laPlot").innerHTML='<div class="la-empty">'+esc(/latario_round_scores|schema cache/.test(rv.error.message)?"Run latario-analytics.sql in Supabase first.":rv.error.message)+'</div>';drawTabs();return}
   byId={};
-  ids.forEach(s=>byId[s]={id:s,name:(prof[s]&&prof[s].full_name)||"Participant",photo:safe(prof[s]&&prof[s].profile_photo),first:first[s]||"",rounds:{}});
-  (rv.data||[]).forEach(r=>{byId[r.student_id].rounds[r.round_no]={p:+r.points||0,c:+r.creativity_score||0,q:+r.quality_score||0,s:+r.storytelling_score||0}});
+  (rv.data||[]).forEach(r=>{const b=byId[r.student_id]||(byId[r.student_id]={id:r.student_id,name:r.name||"Participant",photo:safe(r.profile_photo),first:r.first_at||"",rounds:{}});b.rounds[r.round_no]={p:+r.points||0,c:+r.creativity_score||0,q:+r.quality_score||0,s:+r.storytelling_score||0}});
   people=Object.values(byId);
   maxRound=Math.max(0,...(rv.data||[]).map(r=>r.round_no));
   // final totals for the stable left-to-right order and a fixed Y scale
@@ -1238,7 +1218,7 @@ async function save(){
  }
  function stats(p,k){let t=0,c=0,q=0,s=0,n=0;for(let r=1;r<=k;r++){const x=p.rounds[r];if(x){t+=x.p;c+=x.c;q+=x.q;s+=x.s;n++}}return{total:t,c,q,s,n,round:(p.rounds[k]||{}).p??null}}
  const cmp=(a,b)=>b.total-a.total||b.c-a.c||b.q-a.q||b.s-a.s;
- function niceMax(v){const q=v*1.1/4,st=[1,2,5,10,20,25,50,100,200,500,1000].find(x=>x>=q)||Math.ceil(q);return st*4}
+ function niceMax(v){const m=v*1.1;const s=m<=10?2:m<=30?5:m<=100?10:m<=300?50:100;return Math.ceil(m/s)*s}
  function standings(k){ // rank among people with at least one review up to round k
   const list=people.map(p=>({p,st:stats(p,k)})).filter(x=>x.st.n>0).sort((a,b)=>cmp(a.st,b.st)||a.p.first.localeCompare(b.p.first));
   const rk={};let last=null,r=0;list.forEach((x,i)=>{if(!last||cmp(last,x.st)!==0)r=i+1;rk[x.p.id]=r;last=x.st});return{list,rk};
@@ -1261,24 +1241,24 @@ async function save(){
   return{shown,k,prevK,now};
  }
  function redraw(animate){
-  if(!people.length){$("laPlot").innerHTML='<div class="la-empty">No saved reviews for this Latario yet. Review a video in <b>Latario Videos</b> and it will appear here automatically.</div>';$("laKpis").innerHTML="";$("laMovers").innerHTML="";$("laNote").textContent="";return}
+  if(!people.length){$("laPlot").innerHTML='<div class="la-empty">No saved reviews for this Latario yet. Review a video in <b>Latario Videos</b> and it will appear here automatically.</div>';$("laNote").textContent="";return}
   cur=view();build();
   $("laNote").textContent=cur.shown.length+" of "+people.length+" reviewed participants shown";
-  kpis();movers();
+  kpis();
   tween(animate);
  }
  function build(){
   const sh=cur.shown,N=sh.length,size=N<=12?46:N<=24?36:26;
   let g="";for(let i=0;i<=4;i++){const v=yMax*(1-i/4);g+=`<div class="la-grid" style="top:${i*25}%"><span>${Math.round(v)}</span></div>`}
-  let xl="";sh.forEach((o,i)=>{if(N<=12||i%Math.ceil(N/12)===0)xl+=`<div class="la-x" style="left:${xp(i,N)}%">${i+1}</div>`});
+  let xl="";sh.forEach((o,i)=>{if(N<=12||i%Math.ceil(N/12)===0)xl+=`<div class="la-x" style="left:${xp(i,N)}%">${N<=12?esc(o.p.name.trim().split(/\s+/)[0]):i+1}</div>`});
   $("laPlot").innerHTML=g+xl+`<svg viewBox="0 0 1000 400" preserveAspectRatio="none"><defs>
    <linearGradient id="laArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366f1" stop-opacity=".55"/><stop offset=".55" stop-color="#3b82f6" stop-opacity=".16"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></linearGradient>
    <linearGradient id="laLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
    <filter id="laGlow" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-   <path id="laA" fill="url(#laArea)"/><path id="laG" fill="none" stroke="url(#laLine)" stroke-width="7" opacity=".45" filter="url(#laGlow)" vector-effect="non-scaling-stroke"/><path id="laL" fill="none" stroke="url(#laLine)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/><g id="laTrail"></g></svg>`+
+   <clipPath id="laClip"><rect x="0" y="-50" width="0" height="500"/></clipPath><clipPath id="laClip2"><rect x="0" y="-50" width="1000" height="500"/></clipPath><path id="laA" fill="url(#laArea)"/><path id="laG" fill="none" stroke="url(#laLine)" stroke-width="7" opacity=".45" filter="url(#laGlow)" vector-effect="non-scaling-stroke"/><path id="laLd" fill="none" stroke="#5b9bff" stroke-width="2" stroke-dasharray="6 6" clip-path="url(#laClip)" vector-effect="non-scaling-stroke"/><path id="laL" fill="none" stroke="#5b9bff" stroke-width="2.4" stroke-linecap="round" clip-path="url(#laClip2)" vector-effect="non-scaling-stroke"/><g id="laTrail"></g></svg><div id="laVL"></div><div id="laBub"></div>`+
    sh.map((o,i)=>{const cls=o.st.n===0?"none":o.delta>0?"up":o.delta<0?"down":"";const ini=esc((o.p.name.trim()[0]||"?").toUpperCase());
     return `<button type="button" class="la-av ${cls}" data-i="${i}" style="width:${size}px;height:${size}px;font-size:${Math.round(size/2.6)}px" aria-label="${esc(o.p.name)}">${ini}${o.p.photo?`<img src="${esc(o.p.photo)}" alt="" onerror="this.remove()">`:""}</button><span class="la-rank" data-rk="${i}">${o.rank!=null?"#"+o.rank:""}</span>`}).join("");
-  $("laPlot").querySelectorAll(".la-av").forEach(b=>{const i=+b.dataset.i;b.onmouseenter=()=>{if(pinned==null)showTip(i)};b.onmouseleave=()=>{if(pinned==null)hideTip()};b.onclick=e=>{e.stopPropagation();pinned=pinned===i?null:i;pinned==null?hideTip(true):showTip(i)}});
+  $("laPlot").querySelectorAll(".la-av").forEach(b=>{const i=+b.dataset.i;b.onmouseenter=()=>{if(pinned==null)showTip(i)};b.onmouseleave=()=>{if(pinned==null)hideTip()};b.onclick=e=>{e.stopPropagation();selId=cur.shown[i].p.id;placeSel(cur.shown.map(o=>pos[o.p.id]));pinned=pinned===i?null:i;pinned==null?hideTip(true):showTip(i)}});
  }
  const xp=(i,N)=>N<=1?50:4+i*(92/(N-1));
  const yp=(v)=>100-(Math.max(0,v)/yMax)*100;
@@ -1296,12 +1276,20 @@ async function save(){
  function paint(pts,T){
   const P=pts.map(p=>[p.x*10,p.y*4]);const d=curve(P);
   if(!d)return;
-  $("laL").setAttribute("d",d);$("laG").setAttribute("d",d);
+  $("laL").setAttribute("d",d);$("laLd").setAttribute("d",d);$("laG").setAttribute("d",d);
   $("laA").setAttribute("d",d+` L ${P[P.length-1][0]} 400 L ${P[0][0]} 400 Z`);
   // movement trail: dashed vertical from last round to now, blue glow
   $("laTrail").innerHTML=T.map((a,i)=>{const o=cur.shown[i];if(a.py==null||o.delta==null||o.delta===0&&Math.abs(a.py-pts[i].y)<.5)return"";const col=a.py>pts[i].y?"#34d399":"#a78bfa";return`<line x1="${pts[i].x*10}" x2="${pts[i].x*10}" y1="${a.py*4}" y2="${pts[i].y*4}" stroke="${col}" stroke-width="2" stroke-dasharray="4 5" opacity=".75" vector-effect="non-scaling-stroke"/>`}).join("");
   const av=$("laPlot").querySelectorAll(".la-av"),rk=$("laPlot").querySelectorAll(".la-rank");
+  placeSel(pts);
   pts.forEach((p,i)=>{if(av[i]){av[i].style.left=p.x+"%";av[i].style.top=p.y+"%"}if(rk[i]){const s=parseFloat(av[i].style.width)/2;rk[i].style.left=p.x+"%";rk[i].style.top="calc("+p.y+"% + "+(s+3)+"px)"}});
+ }
+ function placeSel(pts){
+  const sh=cur.shown;if(!sh.length)return;let i=sh.findIndex(o=>o.p.id===selId);if(i<0){i=0;selId=sh[0].p.id}
+  const p=pts[i],o=sh[i],vl=$("laVL"),bb=$("laBub");if(!vl)return;
+  vl.style.left=p.x+"%";vl.style.top=p.y+"%";bb.style.left=p.x+"%";bb.style.top="calc("+p.y+"% - "+(parseFloat(document.querySelector("#laPlot .la-av").style.width||40)/2+26)+"px)";
+  bb.textContent=(o.st.n?o.st.total:0)+" pts";
+  const c1=$("laClip"),c2=$("laClip2");if(c1){c1.firstChild.setAttribute("width",p.x*10);c2.firstChild.setAttribute("x",p.x*10);c2.firstChild.setAttribute("width",1000-p.x*10)}
  }
  function curve(P){ // monotone cubic: smooth, never overshoots the real values
   const n=P.length;if(!n)return"";if(n===1)return`M ${P[0][0]} ${P[0][1]} L ${P[0][0]+1} ${P[0][1]}`;
@@ -1324,19 +1312,13 @@ async function save(){
  }
  function hideTip(force){if(force)pinned=null;$("laTip").classList.remove("show");document.querySelectorAll("#laPlot .la-av.sel").forEach(b=>b.classList.remove("sel"))}
  function kpis(){
-  const v=cur,sc=v.now.list,lead=sc[0],avg=sc.length?(sc.reduce((s,x)=>s+x.st.total,0)/sc.length):0;
-  const mv=v.shown.filter(o=>o.delta!=null).sort((a,b)=>b.delta-a.delta)[0];
-  const lbl=sel==="final"?"Final":"Round "+sel;
-  $("laKpis").innerHTML=[["hl",sc.length,"Participants reviewed"],["hl",lead?lead.st.total:"—","Leader · "+(lead?esc(lead.p.name):"—")],["",avg.toFixed(1),"Average total points"],["",mv&&mv.delta>0?"▲ "+mv.delta:"—","Biggest climb"+(mv&&mv.delta>0?" · "+esc(mv.p.name):"")]].map(([c,b,s])=>`<div class="la-kpi ${c}"><b>${b}</b><small>${s}</small></div>`).join("");
+  const v=cur,sc=v.now.list,sum=sc.reduce((s,x)=>s+x.st.total,0);
+  $("laBig").textContent=sum.toLocaleString();
+  $("laBigSub").textContent=(sel==="final"?"All rounds":"Round 1 – Round "+sel)+" · "+sc.length+" participants";
  }
- function movers(){
-  const a=cur.shown.filter(o=>o.delta!=null);
-  const up=a.filter(o=>o.delta>0).sort((x,y)=>y.delta-x.delta).slice(0,4),dn=a.filter(o=>o.delta<0).sort((x,y)=>x.delta-y.delta).slice(0,4);
-  const row=(o,s)=>`<div><span>${esc(o.p.name)}</span><b class="${s>0?"la-up":"la-dn"}">${s>0?"▲":"▼"} ${Math.abs(s)} · #${o.rank}</b></div>`;
-  $("laMovers").innerHTML=`<div class="la-mv"><h5>Climbing</h5>${up.map(o=>row(o,o.delta)).join("")||'<div class="muted">No one moved up in this view.</div>'}</div><div class="la-mv"><h5>Dropping</h5>${dn.map(o=>row(o,o.delta)).join("")||'<div class="muted">No one dropped in this view.</div>'}</div>`;
- }
+document.addEventListener("click",e=>{if(e.target.closest('.nav[data-page="latanalytics"]')){init()}});
+window.addEventListener("latario-review-saved",()=>{if(ready&&$("laCard").offsetParent)load(true)});
 })();
 </script>
-
 </body>
 </html>
