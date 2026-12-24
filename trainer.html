@@ -76,6 +76,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 @media(max-width:560px){.stzp{border-radius:16px}.stzp .bar{gap:6px;padding:26px 8px 8px}.stzp .vol{width:58px}.stzp button.big{width:60px;height:60px}.stzp .bar button{width:30px;height:30px}}
 @media(max-width:380px){.stzp .vol{display:none}}
 .lesson{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.cx{display:none;margin-top:12px;padding:14px;border-radius:12px;font-size:.9rem;white-space:pre-line;border:1px solid}
+.cx.on{display:block}.cx b{display:block;margin-bottom:4px;letter-spacing:.04em}
+.cx.red{background:rgba(255,70,60,.16);border-color:#ff6b5e;color:#ffd0ca}
+.cx.yellow{background:rgba(255,216,74,.14);border-color:#FFD84A;color:#fff1b8}
+.cx.green{background:rgba(16,179,106,.16);border-color:#10B36A;color:#b9f3d4}
+.cxg h2{margin-top:0}.cxg .cx{display:block;white-space:normal}.cxg ul{margin:6px 0 0 18px}
 </style>
 <script>window.stzGo=function(rel,replace){location[replace?"replace":"assign"](String(rel||"index.html"))};</script>
 </head>
@@ -94,6 +100,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <button data-t="intro" data-grp="intro,create,mine">4 · Video training</button>
   <button data-t="progress">5 · User training progress</button>
   <button data-t="rating">6 · Rating points</button>
+  <button data-t="sharia">⚖ Islamic Compliance</button>
   <button data-t="profile">Profile</button>
 </nav>
 <nav class="tabs" id="sub" style="display:none">
@@ -115,6 +122,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <div class="stat"><b id="s5">0</b>Canceled</div>
     <div class="stat"><b id="s6">0</b>Users who bought</div>
   </div>
+  <div id="cxNotes"></div>
   <div class="card">
     <h2>Rules for trainers</h2>
     <ul class="rules">
@@ -137,6 +145,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     <label for="iTitle">Title</label><input id="iTitle" maxlength="90" placeholder="Example: Hi, I teach Video Editing">
     <label for="iDesc">About you (bio)</label><textarea id="iDesc" maxlength="600" placeholder="Who are you, your experience, what users will learn"></textarea>
     <label for="iSkill">Skill</label><select id="iSkill"></select>
+    <div id="iGuide"></div>
+    <div id="iCxWrap" style="display:none"><label for="iCat">Islamic compliance category</label><select id="iCat"></select></div>
+    <div class="cx" id="iCx" role="alert"></div>
     <label>Level</label>
     <div class="lv" id="iLv">
       <label><input type="radio" name="ilv" value="1" checked>Level 1</label>
@@ -157,6 +168,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <p class="sm">Choose the skill and the level. The price is set by Stezeo and cannot be changed.</p>
   <div class="card">
     <label for="cSkill">Skill</label><select id="cSkill"></select>
+    <div id="cGuide"></div>
+    <div id="cCxWrap" style="display:none"><label for="cCat">Islamic compliance category</label><select id="cCat"></select></div>
+    <div class="cx" id="cCx" role="alert"></div>
     <label>Level</label>
     <div class="lv" id="cLv">
       <label><input type="radio" name="lv" value="1" checked>Level 1</label>
@@ -191,6 +205,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <h1>Rating points</h1>
   <div class="card"><div class="price"><span>Your rating points:</span><b id="rPts">0</b></div>
   <p class="sm" style="margin-top:10px">Rating points are given by the Stezeo admin. Keep uploading good quality training videos to earn more.</p></div>
+</section>
+
+<section id="sharia">
+  <h1>Islamic Compliance</h1>
+  <p class="sm">Read these rules before you upload any FX or Crypto training.</p>
+  <div id="cxAll"></div>
 </section>
 
 <section id="profile">
@@ -252,7 +272,7 @@ async function stzAs(){const id=new URLSearchParams(location.search).get("as");i
   if(!tp)await db.from('teacher_profiles').insert({user_id:user.id,total_students:0,total_courses:0,verified:false});
   else $('pSpec').value=tp.specialization||'';
   $('gate').remove();
-  drawForms();await loadAll();loadAds();
+  await cxLoad();drawForms();await loadAll();loadAds();['i','c'].forEach(p=>{cxForm(p);$(p+'Guide').innerHTML=cxGuide($(p+'Skill').value)});
  }catch(e){gateErr('Khalad: '+(e.message||e))}
 })();
 db.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')stzGo('index.html',true)});
@@ -286,6 +306,75 @@ function tab(t){document.querySelectorAll('main section').forEach(s=>s.classList
  document.querySelectorAll('#tabs button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(b.dataset.grp&&VG.includes(t)&&b.dataset.grp.includes(t))));
  $('sub').style.display=VG.includes(t)?'flex':'none';document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const h=e.target.closest('[data-href]');if(h)return stzGo(h.dataset.href);const b=e.target.closest('[data-t]');if(b)tab(b.dataset.t)});
+
+/* ---------- ISLAMIC COMPLIANCE (rules are enforced in Supabase; this shows the warnings) ---------- */
+let cxCats=null;
+const CXW={
+ blocked:['red','⛔ ISLAMIC COMPLIANCE WARNING','This content may contain activities that are not permitted under SteadyMaze Academy’s Islamic financial education policy.\n\nPlease review the content before publishing.\n\nThis upload has been temporarily restricted pending review.'],
+ review:['yellow','⚠️ REVIEW REQUIRED','This educational content requires Islamic compliance verification before publication.'],
+ approved:['green','✅ CONTENT APPROVED','This content has passed the required review and can be published.']};
+CXW.restricted=CXW.blocked;CXW.rejected=CXW.blocked;CXW.correction=['yellow','⚠️ CORRECTION REQUESTED','Fix the content and upload it again.'];
+const cxHtml=(level,reason)=>{const w=CXW[level];return `<b>${w[1]}</b>${esc(w[2])}${reason?'\n\nReason: '+esc(reason):''}`};
+const cxBadge=x=>x&&CXW[x.compliance_status]?`<div class="cx on ${CXW[x.compliance_status][0]}">${cxHtml(x.compliance_status,x.compliance_status==='approved'?'':x.compliance_reason)}</div>`:'';
+const cxMarket=skill=>/^(fx|crypto)$/i.test(skill||'');
+async function cxLoad(){const r=await db.from('compliance_categories').select('*').order('sort');cxCats=r.error?null:r.data}
+const cxOptions=skill=>{const m=/^fx$/i.test(skill)?['fx']:/^crypto$/i.test(skill)?['crypto']:['fx','crypto'];
+ return '<option value="">Choose a category…</option>'+m.map(k=>['false','true'].map(p=>`<optgroup label="${k==='fx'?'Forex':'Crypto'} · ${p==='true'?'Prohibited (blocked)':'Educational (review)'}">${(cxCats||[]).filter(c=>c.market===k&&String(c.prohibited)===p).map(c=>`<option value="${esc(c.code)}">${esc(c.label)}</option>`).join('')}</optgroup>`).join('')).join('')};
+const CXG={
+ fx:{n:'Forex (FX)',no:['Interest-based Swap and Rollover','Prohibited interest-based leverage arrangements','Non-compliant CFD trading','Prohibited Futures and derivatives','Short selling without valid ownership','Gambling-based trading strategies','Any content promoting Riba or Maysir'],
+  ok:['Forex Market Fundamentals','Currency Exchange','Technical Analysis','Fundamental Analysis','Risk Management','Trading Psychology','Economic News Analysis','Currency Market Education']},
+ crypto:{n:'Cryptocurrency',no:['Interest-based crypto lending','Prohibited leveraged margin trading','Non-compliant futures and derivatives','Pump and Dump schemes','Fraudulent tokens and scams','Interest-based yield products'],
+  ok:['Bitcoin Fundamentals','Ethereum Fundamentals','Blockchain Technology','Cryptocurrency Wallets','Private Key Security','Smart Contracts','Web3 Development','Blockchain Programming','Crypto Payment Technology','Cryptocurrency Research']}};
+const cxList=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+function cxGuide(skill){const g=CXG[String(skill).toLowerCase()];if(!g)return '';
+ return `<div class="card cxg"><h2>⚖ Islamic Compliance · ${g.n}</h2>
+ <div class="cx red"><b>⛔ Prohibited: upload is blocked</b>${cxList(g.no)}</div>
+ <div class="cx yellow"><b>⚠️ Allowed to upload, subject to review</b>${cxList(g.ok)}</div>
+ <p class="sm" style="margin-top:10px">These topics are not automatically certified as Halal. Their content and financial contracts must be reviewed.</p></div>`}
+$('cxAll').innerHTML=cxGuide('fx')+cxGuide('crypto');
+['i','c'].forEach(p=>$(p+'Skill').addEventListener('change',()=>$(p+'Guide').innerHTML=cxGuide($(p+'Skill').value)));
+
+/* returns {need, level, reason} */
+async function cxEval(skill,cat,text){
+ if(!cxCats)return {need:cxMarket(skill),missing:true};
+ const r=await db.rpc('compliance_preview',{p_category:cat||null,p_text:text});
+ if(r.error)return {need:cxMarket(skill),missing:true};
+ return {...r.data,need:cxMarket(skill)||r.data.market};
+}
+async function cxShow(skill,sel,wrap,box,text){
+ const k=/^(fx|crypto)$/i.test(skill)?skill.toLowerCase():'any';
+ if(sel.dataset.k!==k){sel.innerHTML=cxOptions(skill);sel.dataset.k=k}
+ const x=await cxEval(skill,sel.value,text);
+ wrap.style.display=x.need?'block':'none';
+ if(!x.need||x.missing){box.className='cx';return}
+ box.className='cx on '+CXW[x.level][0];box.innerHTML=cxHtml(x.level,x.reason);
+}
+/* returns the extra database fields, or null when the upload must stop */
+async function cxGate(skill,cat,title,desc,msg){
+ const x=await cxEval(skill,cat,title+' '+desc);
+ if(!x.need)return {};
+ if(x.missing){say(msg,'FX / Crypto uploads are paused: the compliance database is not ready. Contact the admin.');return null}
+ if(!cat){say(msg,'Choose an Islamic compliance category.');return null}
+ if(x.level==='blocked'){await db.rpc('compliance_log_attempt',{p_category:cat,p_title:title});say(msg,'Blocked. '+x.reason+'. This content cannot be uploaded.');return null}
+ const w=CXW[x.level];
+ if(!confirm(w[1]+'\n\n'+w[2]+'\n\nReason: '+x.reason+'\n\nSend it to the compliance reviewer?'))return null;
+ return {compliance_category:cat};
+}
+const cxTimers={};
+function cxLater(key,fn){clearTimeout(cxTimers[key]);cxTimers[key]=setTimeout(fn,400)}
+function cxForm(p){const c=p==='c';cxShow($(p+'Skill').value,$(p+'Cat'),$(p+'CxWrap'),$(p+'Cx'),[$(p+'Title').value,$(p+'Desc').value,c?$('cLTitle').value:''].join(' '))}
+['i','c'].forEach(p=>{[p+'Skill',p+'Cat',p+'Title',p+'Desc'].concat(p==='c'?['cLTitle']:[]).forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>cxLater(p,()=>cxForm(p)))))});
+const cxSkillOf=c=>(skillsDb.find(s=>String(s.id)===String(c.skill_id))||{}).name||'';
+function cxRow(id){const c=myCourses.find(x=>String(x.id)===id);if(c)cxShow(cxSkillOf(c),$('ncat-'+id),$('nw-'+id),$('nx-'+id),$('nt-'+id).value)}
+['input','change'].forEach(ev=>$('mineList').addEventListener(ev,e=>{const m=e.target.id.match(/^(?:nt|ncat)-(.+)$/);if(m)cxLater(m[1],()=>cxRow(m[1]))}));
+async function cxNotes(){
+ if(!cxCats)return;
+ const [s,m]=await Promise.all([db.from('compliance_trainers').select('*').eq('trainer_id',user.id).maybeSingle(),db.from('compliance_messages').select('*').eq('trainer_id',user.id).order('created_at',{ascending:false}).limit(8)]);
+ const names={warning:'Warning',suspended:'Account suspended',reinstated:'Account reinstated',approved:'Content approved',rejected:'Content rejected',correction:'Correction requested'};
+ const good=['approved','reinstated'],bad=['warning','suspended','rejected'];
+ $('cxNotes').innerHTML=(s.data&&s.data.suspended?`<div class="cx on red"><b>⛔ Your trainer account is suspended</b>${esc(s.data.reason||'')}</div>`:'')+
+  (m.data||[]).map(x=>`<div class="cx on ${good.includes(x.kind)?'green':bad.includes(x.kind)?'red':'yellow'}"><b>${esc(names[x.kind]||x.kind)}</b>${esc(x.message)}</div>`).join('');
+}
 
 /* ---------- forms ---------- */
 function drawForms(){
@@ -331,7 +420,7 @@ async function loadAll(){
  $('s1').textContent=myIntros.length;$('s2').textContent=myCourses.length;$('s3').textContent=myLessons.length;
  $('s4').textContent=myLessons.filter(l=>l.status==='pending').length+myIntros.filter(v=>String(v.review_status||'pending')==='pending').length;
  $('s5').textContent=myLessons.filter(l=>l.status==='canceled').length+myIntros.filter(v=>v.review_status==='rejected').length;
- drawIntros();drawMine();loadExtra();
+ drawIntros();drawMine();loadExtra();cxNotes();
 }
 
 /* ---------- analysis buyers, progress, rating ---------- */
@@ -362,7 +451,7 @@ function drawIntros(){
   <button class="btn s d" data-idel="${esc(v.id)}">Delete</button></div>
   <p class="sm" style="margin-top:6px">${esc(v.description||'')}</p>
   ${v.thumbnail_url?`<img src="${esc(/^https?:/.test(v.thumbnail_url)?v.thumbnail_url:pubUrl(B.intro,v.thumbnail_url))}" alt="Intro thumbnail" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-top:8px">`:''}
-  <video controls playsinline preload="metadata" src="${esc(/^https?:/.test(v.video_url)?v.video_url:pubUrl(B.intro,v.video_url))}"></video>${st==='rejected'?'<p class="msg">Canceled by admin. Delete it and upload a new intro video.</p>':''}</div>`;
+  <video controls playsinline preload="metadata" src="${esc(/^https?:/.test(v.video_url)?v.video_url:pubUrl(B.intro,v.video_url))}"></video>${cxBadge(v)}${st==='rejected'?'<p class="msg">Canceled by admin. Delete it and upload a new intro video.</p>':''}</div>`;
  }).join('');
  $('introForm').style.display=myIntros.length?'none':'block';
  if(myIntros.length)$('introList').insertAdjacentHTML('beforeend','<p class="sm">You already have an introduction. Delete it first if you want to upload a new one.</p>');
@@ -380,10 +469,11 @@ $('iGo').onclick=async()=>{
   const duration=await getVideoDuration(f);
   if(!Number.isFinite(duration)||duration<=0)throw new Error('Could not determine the video duration.');
   if(duration>60)throw new Error('Your introduction must be 60 seconds or shorter. This video is '+Math.ceil(duration)+' seconds.');
+  const cx=await cxGate($('iSkill').value,$('iCat').value,title,desc,'iMsg');if(!cx)return;
   say('iMsg','Uploading… do not close this page.','ok');
   const vp=user.id+'/intro-'+Date.now()+'-'+fname(f);await upload(B.intro,vp,f);up.push(vp);
   let tp=null;if(th){tp=user.id+'/intro-thumb-'+Date.now()+'-'+fname(th);await upload(B.intro,tp,th);up.push(tp)}
-  const r=await db.from('teacher_intro_videos').insert({teacher_user_id:user.id,title,description:desc,video_url:vp,thumbnail_url:tp,skills,level:ilv,price:iprice,review_status:'pending',is_published:false,published_at:null});
+  const r=await db.from('teacher_intro_videos').insert({teacher_user_id:user.id,title,description:desc,video_url:vp,thumbnail_url:tp,skills,level:ilv,price:iprice,review_status:'pending',is_published:false,published_at:null,...cx});
   if(r.error)throw new Error(r.error.message);
   say('iMsg','Submitted successfully. Your introduction is waiting for admin review.','ok');
   ['iTitle','iDesc','iFile','iThumb'].forEach(i=>$(i).value='');$('iOk').checked=false;
@@ -409,14 +499,16 @@ $('cGo').onclick=async()=>{
  if(!$('cOk').checked)return say('cMsg','Please tick the confirmation box.');
  const ids=resolveIds(skill,lv);if(ids.err)return say('cMsg',ids.err);
  if(myCourses.some(c=>String(c.skill_id)===String(ids.skill_id)&&String(c.skill_level_id)===String(ids.skill_level_id)))return say('cMsg','You already have '+skill+' Level '+lv+'. Open "My trainings" and add more videos there.');
- $('cGo').disabled=true;say('cMsg','Uploading… do not close this page.','ok');
+ $('cGo').disabled=true;
+ const cx=await cxGate(skill,$('cCat').value,title,desc+' '+lt,'cMsg');if(!cx){$('cGo').disabled=false;return}
+ say('cMsg','Uploading… do not close this page.','ok');
  const up=[];let courseId=null;
  try{
   const vp=user.id+'/'+Date.now()+'-'+fname(f);await upload(B.lesson,vp,f);up.push([B.lesson,vp]);
   let turl=null;if(th){const tp=user.id+'/course-thumb-'+Date.now()+'-'+fname(th);await upload(B.intro,tp,th);up.push([B.intro,tp]);turl=pubUrl(B.intro,tp)}
-  const c=await db.from('courses').insert({teacher_id:user.id,skill_id:ids.skill_id,skill_level_id:ids.skill_level_id,title,description:desc,price,currency:'USD',thumbnail_url:turl,status:'published'}).select().single();
+  const c=await db.from('courses').insert({teacher_id:user.id,skill_id:ids.skill_id,skill_level_id:ids.skill_level_id,title,description:desc,price,currency:'USD',thumbnail_url:turl,status:'published',...cx}).select().single();
   if(c.error)throw new Error(c.error.message);courseId=c.data.id;
-  const l=await db.from('lessons').insert({course_id:courseId,title:lt,description:'',video_url:vp,lesson_order:1,status:'pending'});
+  const l=await db.from('lessons').insert({course_id:courseId,title:lt,description:'',video_url:vp,lesson_order:1,status:'pending',...cx});
   if(l.error)throw new Error(l.error.message);
   say('cMsg','Sent! Admin will review your video. After approval it appears in training.html.','ok');
   ['cTitle','cDesc','cLTitle','cFile','cThumb'].forEach(i=>$(i).value='');$('cOk').checked=false;
@@ -435,11 +527,13 @@ function drawMine(){
  $('mineList').innerHTML=myCourses.map(c=>{const ls=myLessons.filter(l=>String(l.course_id)===String(c.id));
   return `<div class="card"><div class="row"><div><h2>${esc(c.title)}</h2><span class="tag">${esc(sName(c.skill_id))}</span><span class="tag">Level ${esc(lNum(c.skill_level_id))}</span><span class="tag">$${esc(c.price)}</span><span class="tag ${c.status==='published'?'g':'r'}">${c.status==='published'?'Published':'Hidden'}</span></div>
   <button class="btn s" data-cpub="${esc(c.id)}">${c.status==='published'?'Hide':'Publish'}</button></div>
-  <p class="sm" style="margin-top:6px">${esc(c.description||'')}</p>
-  <div style="margin-top:10px">${ls.map(l=>`<div class="lesson"><span>${esc(l.lesson_order)}. ${esc(l.title)} <span class="tag ${l.status==='published'?'g':l.status==='canceled'?'r':''}">${l.status==='published'?'Approved':l.status==='canceled'?'Canceled':'Waiting admin'}</span></span><button class="btn s d" data-ldel="${esc(l.id)}">Delete</button></div>`).join('')||'<p class="sm">No videos yet.</p>'}</div>
+  <p class="sm" style="margin-top:6px">${esc(c.description||'')}</p>${cxBadge(c)}
+  <div style="margin-top:10px">${ls.map(l=>`<div class="lesson"><span>${esc(l.lesson_order)}. ${esc(l.title)} <span class="tag ${l.status==='published'?'g':l.status==='canceled'?'r':''}">${l.status==='published'?'Approved':l.status==='canceled'?'Canceled':'Waiting admin'}</span></span><button class="btn s d" data-ldel="${esc(l.id)}">Delete</button></div>${cxBadge(l)}`).join('')||'<p class="sm">No videos yet.</p>'}</div>
   <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:6px"><label>Add another video</label>
   <input id="nt-${esc(c.id)}" placeholder="Video title" maxlength="90"><input id="nf-${esc(c.id)}" type="file" accept="video/mp4,video/webm,video/quicktime" style="margin-top:8px">
+  <div id="nw-${esc(c.id)}" style="display:none"><label for="ncat-${esc(c.id)}">Islamic compliance category</label><select id="ncat-${esc(c.id)}"></select></div><div class="cx" id="nx-${esc(c.id)}" role="alert"></div>
   <button class="btn s" style="margin-top:10px" data-ladd="${esc(c.id)}">Upload video</button><p class="msg" id="nm-${esc(c.id)}"></p></div></div>`}).join('')||'<div class="card"><p class="sm">You have no trainings yet. Open "Add training" to create your first one.</p></div>';
+ myCourses.forEach(c=>cxRow(String(c.id)));
 }
 $('mineList').onclick=async e=>{
  const pub=e.target.closest('[data-cpub]'),del=e.target.closest('[data-ldel]'),add=e.target.closest('[data-ladd]');
@@ -447,10 +541,12 @@ $('mineList').onclick=async e=>{
  if(del){if(!confirm('Delete this video?'))return;const l=myLessons.find(x=>String(x.id)===del.dataset.ldel);const r=await db.from('lessons').delete().eq('id',l.id);if(r.error)return alert(r.error.message);if(l.video_url&&!/^https?:/.test(l.video_url))await db.storage.from(B.lesson).remove([l.video_url]);await loadAll()}
  if(add){const id=add.dataset.ladd,m='nm-'+id,t=$('nt-'+id).value.trim(),f=$('nf-'+id).files[0];
   if(t.length<2)return say(m,'Write the video title.');const er=checkVideo(f);if(er)return say(m,er);
-  add.disabled=true;say(m,'Uploading… do not close this page.','ok');let vp=null;
+  add.disabled=true;const co=myCourses.find(x=>String(x.id)===id);
+  const cx=await cxGate(cxSkillOf(co),$('ncat-'+id).value,t,'',m);if(!cx){add.disabled=false;return}
+  say(m,'Uploading… do not close this page.','ok');let vp=null;
   try{vp=user.id+'/'+Date.now()+'-'+fname(f);await upload(B.lesson,vp,f);
    const n=Math.max(0,...myLessons.filter(l=>String(l.course_id)===id).map(l=>+l.lesson_order||0))+1;
-   const r=await db.from('lessons').insert({course_id:id,title:t,description:'',video_url:vp,lesson_order:n,status:'pending'});if(r.error)throw new Error(r.error.message);
+   const r=await db.from('lessons').insert({course_id:id,title:t,description:'',video_url:vp,lesson_order:n,status:'pending',...cx});if(r.error)throw new Error(r.error.message);
    say(m,'Sent for admin review.','ok');await loadAll()}catch(err){if(vp)await db.storage.from(B.lesson).remove([vp]);say(m,err.message);add.disabled=false}}
 };
 
