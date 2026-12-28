@@ -196,6 +196,28 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
 #aiBox video{width:100%;max-height:340px;border-radius:12px;background:#000}
 #aiBox .x{float:right;padding:7px 14px;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:700}
 </style>
+<style>/* ===== Purple video background (admin uploads) ===== */
+html{background:#030105!important}
+body{background:transparent!important}
+body::before{content:""!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:-1!important;pointer-events:none;opacity:1!important;animation:none!important;filter:none!important;background:radial-gradient(95% 105% at 106% 33%,#4816b4 0%,#31108a 17%,#20094f 34%,#110628 50%,#080416 66%,#030105 100%)!important}
+#lessons,.comp{background:transparent!important}
+#smbg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#smbg .smbg-glow{position:absolute;border-radius:50%;width:55vmax;height:55vmax;background:radial-gradient(circle,rgba(72,22,180,.34),transparent 65%);animation:smbg-pulse 11s ease-in-out infinite alternate}
+#smbg .g-a{left:-20vmax;top:-20vmax}
+#smbg .g-b{right:-22vmax;bottom:-24vmax;animation-delay:-5s}
+.smbg-slot{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:var(--r);transform:translate(-50%,-50%) rotate(var(--t));z-index:var(--z)}
+.smbg-float{position:absolute;inset:0;animation:smbg-float var(--d) ease-in-out infinite alternate}
+.smbg-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#140a26;border:1px solid rgba(179,136,255,.55);box-shadow:0 0 22px rgba(139,61,255,.45),0 18px 50px rgba(0,0,0,.6);opacity:0;transform:scale(.92);transition:opacity 1.2s ease,transform 1.2s ease}
+.smbg-card.in{opacity:var(--o);transform:none}
+.smbg-card video,.smbg-card img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(var(--b)) saturate(1.1) brightness(.85);transform:scale(1.06)}
+/* dark veil keeps text readable */
+#smbg::after{content:"";position:absolute;inset:0;z-index:20;background:rgba(3,2,8,.42)}
+.hero h1,.hero p.sub{filter:drop-shadow(0 2px 10px rgba(0,0,0,.8))}
+@keyframes smbg-float{from{translate:0 -10px}to{translate:0 12px}}
+@keyframes smbg-pulse{from{opacity:.55;scale:1}to{opacity:1;scale:1.12}}
+@media(max-width:640px){.smbg-card{border-radius:12px}}
+@media(prefers-reduced-motion:reduce){#smbg *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -207,6 +229,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
  <button class="nav" data-page="trainers"><span class="ic">♟</span>Trainers</button>
  <button class="nav" data-page="intros"><span class="ic">▶</span>Intro reviews</button>
  <button class="nav" data-page="vreviews"><span class="ic">▶</span>Video reviews</button>
+ <button class="nav" data-page="bgvideos"><span class="ic">▶</span>Background videos</button>
  <button class="nav" data-page="addvideo"><span class="ic">▶</span>Add Video</button>
  <button class="nav" data-page="courses"><span class="ic">▤</span>Trainings</button>
  <button class="nav" data-page="competition"><span class="ic">♛</span>Stezeo Latario</button>
@@ -247,6 +270,9 @@ button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}.app{di
   <section class="page" id="trainers"><div class="panel"><div class="panelhead"><div><h3>Trainer management</h3><div class="muted">Review trainer accounts and verification status</div></div><input class="field search" id="trainerSearch" placeholder="Search trainer…"></div><div class="tablewrap"><table><thead><tr><th>Photo</th><th>Trainer</th><th>Email</th><th>Dashboard</th><th>Rating points</th><th>Verified</th></tr></thead><tbody id="trainersBody"></tbody></table></div></div></section>
   <section class="page" id="intros"><div class="panel"><div class="panelhead"><div><h3>Trainer introduction reviews</h3><div class="muted">Approve to show the intro on the homepage and user page, or reject it</div></div><button class="btn ghost sm" id="reloadIntros">Refresh</button></div><div class="notice">Only approved introductions are published on Home and the user dashboard. New trainer submissions stay hidden until you approve them.</div><div class="tablewrap"><table><thead><tr><th>Introduction</th><th>Trainer</th><th>Status</th><th>Submitted</th><th>Review action</th></tr></thead><tbody id="introsBody"></tbody></table></div></div></section>
   <section class="page" id="vreviews"><div class="panel"><div class="panelhead"><div><h3>Training video reviews</h3><div class="muted">Approve to show the video in training.html, or cancel it. The trainer sees "Canceled".</div></div><button class="btn ghost sm" id="reloadV">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Video</th><th>Training</th><th>Trainer</th><th>Status</th></tr></thead><tbody id="vBody"></tbody></table></div></div></section>
+  <section class="page" id="bgvideos"><div class="panel"><div class="panelhead"><div><h3>Background videos for all pages</h3><div class="muted">MP4 or WebM, up to 50 MB each. Short 720p clips load fastest.</div></div></div>
+   <input id="bgFiles" class="field" type="file" accept="video/mp4,video/webm" multiple> <button class="btn" id="bgUp">Upload</button>
+   <div id="bgMsg" class="muted" role="status" style="margin-top:10px"></div><div id="bgList"></div></div></section>
   <section class="page" id="addvideo"><div class="panel"><div class="panelhead"><div><h3>Add Video</h3><div class="muted">Upload once. It plays automatically in index.html, user.html and trainer.html.</div></div></div><div class="formgrid"><div class="wide"><label>Video file (MP4, WebM or MOV, max 50 MB)</label><input class="field" type="file" id="adFile" accept="video/mp4,video/webm,video/quicktime"></div><div class="wide actions"><button class="btn gold" id="adUp">Upload video</button><span class="muted" id="adMsg"></span></div></div></div><div class="panel"><div class="panelhead"><h3>Uploaded videos</h3><button class="btn ghost sm" id="reloadAds">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Video</th><th>File</th><th>Added</th><th>Action</th></tr></thead><tbody id="adsBody"></tbody></table></div></div></section>
   <section class="page" id="courses"><div class="panel"><div class="panelhead"><div><h3>Trainings</h3><div class="muted">Manage training publishing</div></div><input class="field search" id="courseSearch" placeholder="Search training…"></div><div class="tablewrap"><table><thead><tr><th>Training</th><th>Skill</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody id="coursesBody"></tbody></table></div></div><div class="panel"><div class="panelhead"><h3>Videos overview</h3><button class="btn ghost sm" id="reloadLessons">Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Video</th><th>Training ID</th><th>Status</th></tr></thead><tbody id="lessonsBody"></tbody></table></div></div></section>
   <section class="page" id="competition"><div class="panel"><div class="panelhead"><div><h3>Competition cycles</h3><div class="muted">Open or close cycles and control whether users can request entry</div></div><div class="actions"><button class="btn ghost sm" id="reloadCycles">Refresh</button><a class="btn ghost sm" href="stezeo-latario.html">Open stezeo-latario.html ↗</a></div></div><div class="notice">OPEN makes this cycle visible on the homepage and competition page, and opens entry requests for its skill competitions. CLOSED hides it from the active competition view and closes new entry requests.</div><div class="tablewrap"><table><thead><tr><th>Cycle</th><th>Status</th><th>Dates</th><th>Action</th></tr></thead><tbody id="competitionBody"></tbody></table></div></div></section>
@@ -1194,12 +1220,227 @@ async function save(send){
  document.addEventListener("click",e=>{if(e.target.closest('.nav[data-page="latarioupload"]')){if(!ready)refresh();}});
 })();
 </script>
+<!-- ===== Background videos ===== -->
+<style>
+.bgv-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.bgv-row video{width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000}
+.bgv-row.off video{opacity:.35}.bgv-name{flex:1;min-width:150px;overflow-wrap:anywhere}
+.bgv-acts{display:flex;gap:6px;flex-wrap:wrap}.bgv-acts .del{color:#ff9a9a}.bgv-acts button:disabled{opacity:.4}
+</style>
+<script>
+(()=>{
+const db=window.supabase.createClient("https://vifqcjkdgchcrmfppmtu.supabase.co","sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV",{auth:{persistSession:true,autoRefreshToken:true}});
+const BUCKET='background-videos',TABLE='background_videos',$=id=>document.getElementById(id);
+const say=t=>$('bgMsg').textContent=t;
+const url=p=>db.storage.from(BUCKET).getPublicUrl(p).data.publicUrl;
+const ping=()=>{if('BroadcastChannel'in window){const c=new BroadcastChannel('smbg');c.postMessage(1);c.close()}};
+let items=[],busy=false;
+
+async function load(){
+ const r=await db.from(TABLE).select('*').order('sort_order').order('created_at');
+ if(r.error){say('Could not load videos: '+r.error.message+' (did you run background_videos.sql?)');return}
+ items=r.data;draw();
+}
+function draw(){
+ const list=$('bgList');list.textContent='';
+ if(!items.length){list.innerHTML='<p class="muted" style="margin-top:14px">No videos yet. The homepage shows only the purple glow until you upload one.</p>';return}
+ items.forEach((v,i)=>{
+  const row=document.createElement('div');row.className='bgv-row'+(v.enabled?'':' off');
+  const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.preload='none';vid.src=url(v.video_path);if(v.poster_path)vid.poster=url(v.poster_path);else vid.preload='metadata';
+  const name=document.createElement('div');name.className='bgv-name';name.textContent=(i+1)+'. '+v.title+(v.enabled?'':' (disabled)');
+  const acts=document.createElement('div');acts.className='bgv-acts';
+  [['↑','up',i===0],['↓','down',i===items.length-1],[v.enabled?'Disable':'Enable','toggle'],['Delete','del']].forEach(([label,act,off])=>{
+   const b=document.createElement('button');b.className='btn ghost';b.textContent=label;b.dataset.bga=act;b.dataset.bgi=i;b.type='button';b.disabled=!!off;if(act==='del')b.classList.add('del');if(act==='up')b.title='Move up';if(act==='down')b.title='Move down';acts.appendChild(b)});
+  row.append(vid,name,acts);list.appendChild(row);
+ });
+}
+// A still frame shown while the video loads (and for data-saver visitors).
+function poster(file){return new Promise(done=>{
+ const v=document.createElement('video'),src=URL.createObjectURL(file);let ended=false;
+ const end=b=>{if(!ended){ended=true;URL.revokeObjectURL(src);done(b)}};
+ v.muted=true;v.playsInline=true;v.preload='auto';
+ v.onloadeddata=()=>v.currentTime=Math.min(1,(v.duration||2)/2);
+ v.onseeked=()=>{const c=document.createElement('canvas');c.width=Math.min(640,v.videoWidth);c.height=Math.round(c.width*v.videoHeight/v.videoWidth);c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(end,'image/jpeg',.7)};
+ v.onerror=()=>end(null);setTimeout(()=>end(null),8000);v.src=src;
+})}
+async function uploadOne(file,order){
+ if(!['video/mp4','video/webm'].includes(file.type))throw new Error('only MP4 or WebM');
+ if(file.size>50*1024*1024)throw new Error('larger than 50 MB');
+ const id=crypto.randomUUID(),path=id+(file.type==='video/webm'?'.webm':'.mp4');
+ let r=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,cacheControl:'31536000'});
+ if(r.error)throw r.error;
+ let pp=null;const img=await poster(file);
+ if(img){const p=await db.storage.from(BUCKET).upload(id+'.jpg',img,{contentType:'image/jpeg',cacheControl:'31536000'});if(!p.error)pp=id+'.jpg'}
+ r=await db.from(TABLE).insert({title:file.name,video_path:path,poster_path:pp,sort_order:order});
+ if(r.error){await db.storage.from(BUCKET).remove([path,pp].filter(Boolean));throw r.error}
+}
+$('bgUp').onclick=async()=>{
+ const files=[...$('bgFiles').files];if(!files.length){say('Choose one or more videos first.');return}
+ if(busy)return;busy=true;$('bgUp').disabled=true;
+ let ok=0,order=Math.max(0,...items.map(v=>v.sort_order));const bad=[];
+ for(const f of files){say('Uploading '+f.name+'…');try{await uploadOne(f,++order);ok++}catch(e){bad.push(f.name+': '+e.message)}}
+ await load();ping();say(ok+' uploaded.'+(bad.length?' Failed – '+bad.join('; '):''));
+ $('bgFiles').value='';busy=false;$('bgUp').disabled=false;
+};
+$('bgList').onclick=async e=>{
+ const b=e.target.closest('button[data-bga]');if(!b||busy)return;
+ const i=+b.dataset.bgi,v=items[i],act=b.dataset.bga;
+ if(act==='del'&&!confirm('Delete "'+v.title+'" from the homepage and storage?'))return;
+ busy=true;say('Saving…');
+ try{
+  let r;
+  if(act==='toggle')r=await db.from(TABLE).update({enabled:!v.enabled}).eq('id',v.id);
+  else if(act==='del')r=await db.from(TABLE).delete().eq('id',v.id);
+  else{const ids=items.map(x=>x.id),j=act==='up'?i-1:i+1;[ids[i],ids[j]]=[ids[j],ids[i]];r=await db.rpc('reorder_background_videos',{p_ids:ids})}
+  if(r.error)throw r.error;
+  let note='Saved.';
+  if(act==='del'){const s=await db.storage.from(BUCKET).remove([v.video_path,v.poster_path].filter(Boolean));if(s.error)note='Removed from homepage, but the file stayed in storage: '+s.error.message}
+  await load();ping();say(note);
+ }catch(err){say('Failed: '+err.message)}
+ busy=false;
+};
+document.addEventListener('click',e=>{if(e.target.closest('.nav[data-page="bgvideos"]')){const t=$('pageTitle');if(t)t.textContent='Background videos';load()}});
+})();
+</script>
 <script>
 (()=>{const K="stezeo_admin_page";
  document.addEventListener("click",e=>{const n=e.target.closest(".nav[data-page]");if(n){try{localStorage.setItem(K,n.dataset.page)}catch(_){}}},true);
  const t=setInterval(()=>{const d=document.getElementById("dashboard");
   if(d&&d.style.display==="block"){clearInterval(t);let p=null;try{p=localStorage.getItem(K)}catch(_){}
    if(p&&p!=="overview"){const n=document.querySelector('.nav[data-page="'+p+'"]');if(n)setTimeout(()=>n.click(),400)}}},500);
+})();
+</script>
+<script>
+/* Video background for every page. Shows the videos the admin uploaded (table background_videos). */
+(() => {
+  const URL_ = 'https://vifqcjkdgchcrmfppmtu.supabase.co';
+  const KEY = 'sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV';
+  if (document.getElementById('smbg')) return;
+  const root = document.createElement('div');
+  root.id = 'smbg'; root.setAttribute('aria-hidden', 'true');
+  document.body.prepend(root);
+  // x, y, width (%), ratio, blur(px), opacity, tilt, depth
+  const DESKTOP = [
+    [84,30,24,'16/10',.8,.92,'-2deg',9],[80,73,21,'16/10',1,.88,'2deg',8],[13,77,20,'16/10',1.2,.82,'-3deg',7],
+    [10,21,17,'16/10',2,.72,'3deg',6],[58,86,16,'16/9',2.5,.65,'2deg',5],[63,13,15,'16/9',3,.6,'-3deg',4],
+    [97,53,13,'4/5',3.5,.55,'4deg',3],[35,9,12,'16/9',4.5,.45,'2deg',2],[36,91,12,'16/9',4.5,.42,'-2deg',1]];
+  const TABLET = [
+    [82,24,34,'16/10',1,.85,'-2deg',6],[80,80,32,'16/10',1.2,.8,'2deg',5],[18,82,30,'16/10',1.5,.72,'-3deg',4],
+    [14,18,26,'16/10',2.5,.6,'3deg',3],[52,8,22,'16/9',3.5,.5,'-2deg',2],[52,94,22,'16/9',3.5,.45,'2deg',1]];
+  const PHONE = [
+    [80,11,46,'16/10',1,.75,'-3deg',4],[20,89,46,'16/10',1.2,.7,'3deg',3],
+    [85,77,36,'4/5',2.5,.55,'4deg',2],[9,29,30,'4/5',3,.45,'-4deg',1]];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches ||
+                !!(navigator.connection && navigator.connection.saveData);
+  const layout = () => innerWidth <= 640 ? PHONE : innerWidth <= 1024 ? TABLET : DESKTOP;
+  const fileUrl = p => URL_ + '/storage/v1/object/public/background-videos/' + p.split('/').map(encodeURIComponent).join('/');
+  let videos = [], slots = [], shown = [], signature = '', turn = 0, next = 0, busy = false;
+
+  const playAll = () => root.querySelectorAll('video').forEach(v => {
+    if (!busy && !document.hidden) v.play().catch(() => {}); else v.pause();
+  });
+
+  function makeCard(item) {
+    const card = document.createElement('div');
+    card.className = 'smbg-card';
+    card.dataset.id = item.id;
+    let media;
+    if (still && item.poster_path) {
+      media = new Image(); media.alt = ''; media.src = fileUrl(item.poster_path);
+    } else {
+      media = document.createElement('video');
+      media.muted = media.defaultMuted = true; media.loop = true; media.autoplay = !still; media.playsInline = true;
+      media.setAttribute('muted', ''); media.setAttribute('playsinline', '');
+      media.disablePictureInPicture = true; media.preload = 'metadata'; media.tabIndex = -1;
+      if (item.poster_path) media.poster = fileUrl(item.poster_path);
+      media.src = fileUrl(item.video_path);
+      if (!still) media.addEventListener('canplay', () => { if (!busy && !document.hidden) media.play().catch(() => {}); }, { once: true });
+    }
+    card.appendChild(media);
+    return card;
+  }
+
+  function drop(card) {
+    card.classList.remove('in');
+    setTimeout(() => {
+      const v = card.querySelector('video');
+      if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+      card.remove();
+    }, 1300);
+  }
+
+  function put(i, item) {
+    const old = shown[i];
+    if (old && item && old.dataset.id === String(item.id)) return;
+    if (old) drop(old);
+    shown[i] = null;
+    if (!item) return;
+    const card = makeCard(item);
+    slots[i].firstChild.appendChild(card);
+    shown[i] = card;
+    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('in')));
+  }
+
+  function render() {
+    const L = layout();
+    while (slots.length < L.length) {
+      const s = document.createElement('div'); s.className = 'smbg-slot';
+      s.innerHTML = '<div class="smbg-float"></div>';
+      root.appendChild(s); slots.push(s); shown.push(null);
+    }
+    // With only one or two videos, repeat them so the wall is not empty.
+    const count = videos.length ? Math.min(L.length, Math.max(videos.length, Math.min(videos.length * 3, 5))) : 0;
+    slots.forEach((s, i) => {
+      const c = L[i];
+      s.hidden = !c;
+      if (c) {
+        ['x', 'y', 'w'].forEach((k, n) => s.style.setProperty('--' + k, c[n] + '%'));
+        s.style.setProperty('--r', c[3]); s.style.setProperty('--b', c[4] + 'px'); s.style.setProperty('--o', c[5]);
+        s.style.setProperty('--t', c[6]); s.style.setProperty('--z', c[7]); s.style.setProperty('--d', (7 + i % 5) + 's');
+      }
+      put(i, i < count ? videos[i % videos.length] : null);
+    });
+    next = count; turn = 0;
+  }
+
+  // More videos than screens: swap one screen at a time so every video gets shown.
+  setInterval(() => {
+    const n = layout().length;
+    if (still || busy || document.hidden || videos.length <= n) return;
+    const onScreen = new Set(shown.filter(Boolean).map(c => c.dataset.id));
+    for (let k = 0; k < videos.length; k++) {
+      const v = videos[next++ % videos.length];
+      if (!onScreen.has(String(v.id))) { put(turn++ % n, v); break; }
+    }
+  }, 9000);
+
+  async function refresh() {
+    try {
+      const r = await fetch(URL_ + '/rest/v1/background_videos?select=id,video_path,poster_path&enabled=eq.true&order=sort_order.asc,created_at.asc',
+        { headers: { apikey: KEY }, cache: 'no-store' });
+      if (!r.ok) return;                       // keep what is on screen
+      const list = await r.json();
+      const sig = JSON.stringify(list);
+      if (sig === signature) return;
+      signature = sig; videos = list; render();
+    } catch (e) { /* offline: keep what is on screen */ }
+  }
+
+  root.innerHTML = '<i class="smbg-glow g-a"></i><i class="smbg-glow g-b"></i>';
+  // Pause the background while the visitor watches a video with sound.
+  const check = () => {
+    const now = [...document.querySelectorAll('video')].some(v => !root.contains(v) && !v.paused && !v.muted);
+    if (now !== busy) { busy = now; playAll(); }
+  };
+  ['play', 'pause', 'ended', 'volumechange', 'emptied'].forEach(e => document.addEventListener(e, check, true));
+  setInterval(check, 3000);
+  document.addEventListener('visibilitychange', () => { playAll(); if (!document.hidden) refresh(); });
+  document.addEventListener('pointerdown', playAll, { once: true, passive: true });
+  let last = layout(), timer;
+  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (layout() !== last) { last = layout(); render(); } }, 250); });
+  if ('BroadcastChannel' in window) new BroadcastChannel('smbg').onmessage = refresh;
+  setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+  refresh();
 })();
 </script>
 </body>
