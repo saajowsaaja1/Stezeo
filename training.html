@@ -75,6 +75,29 @@ a.avb{text-decoration:none;color:inherit}
 </style>
 <style id="gate">html::before{content:"STEZEO \00B7  Loading training videos\2026";position:fixed;inset:0;z-index:99999;display:grid;place-items:center;text-align:center;background:#04120c;color:#E6B93C;font:800 1.1rem system-ui}</style>
 <script>window.stzGo=function(rel,replace){location[replace?"replace":"assign"](String(rel||"index.html"))};</script>
+<style>/* ===== Purple video background (admin uploads) ===== */
+html{background:#030105!important}
+body{background:transparent!important}
+body::before{content:""!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:-1!important;pointer-events:none;opacity:1!important;animation:none!important;filter:none!important;background:radial-gradient(95% 105% at 106% 33%,#4816b4 0%,#31108a 17%,#20094f 34%,#110628 50%,#080416 66%,#030105 100%)!important}
+#lessons,.comp{background:transparent!important}
+#smbg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+#smbg .smbg-glow{position:absolute;border-radius:50%;width:55vmax;height:55vmax;background:radial-gradient(circle,rgba(72,22,180,.34),transparent 65%);animation:smbg-pulse 11s ease-in-out infinite alternate}
+#smbg .g-a{left:-20vmax;top:-20vmax}
+#smbg .g-b{right:-22vmax;bottom:-24vmax;animation-delay:-5s}
+.smbg-slot{position:absolute;left:var(--x);top:var(--y);width:var(--w);aspect-ratio:var(--r);transform:translate(-50%,-50%) rotate(var(--t));z-index:var(--z)}
+.smbg-float{position:absolute;inset:0;animation:smbg-float var(--d) ease-in-out infinite alternate}
+.smbg-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#140a26;border:1px solid rgba(179,136,255,.55);box-shadow:0 0 22px rgba(139,61,255,.45),0 18px 50px rgba(0,0,0,.6);opacity:0;transform:scale(.92);transition:opacity 1.2s ease,transform 1.2s ease}
+.smbg-card.in{opacity:var(--o);transform:none}
+.smbg-card video,.smbg-card img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(var(--b)) saturate(1.1) brightness(.85);transform:scale(1.06)}
+/* dark veil keeps text readable */
+#smbg::after{content:"";position:absolute;inset:0;z-index:20;background:rgba(3,2,8,.42)}
+.hero h1,.hero p.sub{filter:drop-shadow(0 2px 10px rgba(0,0,0,.8))}
+@keyframes smbg-float{from{translate:0 -10px}to{translate:0 12px}}
+@keyframes smbg-pulse{from{opacity:.55;scale:1}to{opacity:1;scale:1.12}}
+@media(max-width:640px){.smbg-card{border-radius:12px}}
+@media(prefers-reduced-motion:reduce){#smbg *{animation:none!important;transition:none!important}}
+</style>
+<style>html::before{background:#030105!important}</style>
 </head>
 <body>
 <div class="app">
@@ -246,6 +269,139 @@ db.channel('ads-feat').on('postgres_changes',{event:'*',schema:'public',table:'a
 window.addEventListener('focus',loadAds);
 
 $("burger").onclick=()=>$("side").classList.toggle("open");
+</script>
+<script>
+/* Video background for every page. Shows the videos the admin uploaded (table background_videos). */
+(() => {
+  const URL_ = 'https://vifqcjkdgchcrmfppmtu.supabase.co';
+  const KEY = 'sb_publishable_WBgu9FEYRjYYh8c_4wrrRw_OMsY8LQV';
+  if (document.getElementById('smbg')) return;
+  const root = document.createElement('div');
+  root.id = 'smbg'; root.setAttribute('aria-hidden', 'true');
+  document.body.prepend(root);
+  // x, y, width (%), ratio, blur(px), opacity, tilt, depth
+  const DESKTOP = [
+    [84,30,24,'16/10',.8,.92,'-2deg',9],[80,73,21,'16/10',1,.88,'2deg',8],[13,77,20,'16/10',1.2,.82,'-3deg',7],
+    [10,21,17,'16/10',2,.72,'3deg',6],[58,86,16,'16/9',2.5,.65,'2deg',5],[63,13,15,'16/9',3,.6,'-3deg',4],
+    [97,53,13,'4/5',3.5,.55,'4deg',3],[35,9,12,'16/9',4.5,.45,'2deg',2],[36,91,12,'16/9',4.5,.42,'-2deg',1]];
+  const TABLET = [
+    [82,24,34,'16/10',1,.85,'-2deg',6],[80,80,32,'16/10',1.2,.8,'2deg',5],[18,82,30,'16/10',1.5,.72,'-3deg',4],
+    [14,18,26,'16/10',2.5,.6,'3deg',3],[52,8,22,'16/9',3.5,.5,'-2deg',2],[52,94,22,'16/9',3.5,.45,'2deg',1]];
+  const PHONE = [
+    [80,11,46,'16/10',1,.75,'-3deg',4],[20,89,46,'16/10',1.2,.7,'3deg',3],
+    [85,77,36,'4/5',2.5,.55,'4deg',2],[9,29,30,'4/5',3,.45,'-4deg',1]];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches ||
+                !!(navigator.connection && navigator.connection.saveData);
+  const layout = () => innerWidth <= 640 ? PHONE : innerWidth <= 1024 ? TABLET : DESKTOP;
+  const fileUrl = p => URL_ + '/storage/v1/object/public/background-videos/' + p.split('/').map(encodeURIComponent).join('/');
+  let videos = [], slots = [], shown = [], signature = '', turn = 0, next = 0, busy = false;
+
+  const playAll = () => root.querySelectorAll('video').forEach(v => {
+    if (!busy && !document.hidden) v.play().catch(() => {}); else v.pause();
+  });
+
+  function makeCard(item) {
+    const card = document.createElement('div');
+    card.className = 'smbg-card';
+    card.dataset.id = item.id;
+    let media;
+    if (still && item.poster_path) {
+      media = new Image(); media.alt = ''; media.src = fileUrl(item.poster_path);
+    } else {
+      media = document.createElement('video');
+      media.muted = media.defaultMuted = true; media.loop = true; media.autoplay = !still; media.playsInline = true;
+      media.setAttribute('muted', ''); media.setAttribute('playsinline', '');
+      media.disablePictureInPicture = true; media.preload = 'metadata'; media.tabIndex = -1;
+      if (item.poster_path) media.poster = fileUrl(item.poster_path);
+      media.src = fileUrl(item.video_path);
+      if (!still) media.addEventListener('canplay', () => { if (!busy && !document.hidden) media.play().catch(() => {}); }, { once: true });
+    }
+    card.appendChild(media);
+    return card;
+  }
+
+  function drop(card) {
+    card.classList.remove('in');
+    setTimeout(() => {
+      const v = card.querySelector('video');
+      if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+      card.remove();
+    }, 1300);
+  }
+
+  function put(i, item) {
+    const old = shown[i];
+    if (old && item && old.dataset.id === String(item.id)) return;
+    if (old) drop(old);
+    shown[i] = null;
+    if (!item) return;
+    const card = makeCard(item);
+    slots[i].firstChild.appendChild(card);
+    shown[i] = card;
+    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('in')));
+  }
+
+  function render() {
+    const L = layout();
+    while (slots.length < L.length) {
+      const s = document.createElement('div'); s.className = 'smbg-slot';
+      s.innerHTML = '<div class="smbg-float"></div>';
+      root.appendChild(s); slots.push(s); shown.push(null);
+    }
+    // With only one or two videos, repeat them so the wall is not empty.
+    const count = videos.length ? Math.min(L.length, Math.max(videos.length, Math.min(videos.length * 3, 5))) : 0;
+    slots.forEach((s, i) => {
+      const c = L[i];
+      s.hidden = !c;
+      if (c) {
+        ['x', 'y', 'w'].forEach((k, n) => s.style.setProperty('--' + k, c[n] + '%'));
+        s.style.setProperty('--r', c[3]); s.style.setProperty('--b', c[4] + 'px'); s.style.setProperty('--o', c[5]);
+        s.style.setProperty('--t', c[6]); s.style.setProperty('--z', c[7]); s.style.setProperty('--d', (7 + i % 5) + 's');
+      }
+      put(i, i < count ? videos[i % videos.length] : null);
+    });
+    next = count; turn = 0;
+  }
+
+  // More videos than screens: swap one screen at a time so every video gets shown.
+  setInterval(() => {
+    const n = layout().length;
+    if (still || busy || document.hidden || videos.length <= n) return;
+    const onScreen = new Set(shown.filter(Boolean).map(c => c.dataset.id));
+    for (let k = 0; k < videos.length; k++) {
+      const v = videos[next++ % videos.length];
+      if (!onScreen.has(String(v.id))) { put(turn++ % n, v); break; }
+    }
+  }, 9000);
+
+  async function refresh() {
+    try {
+      const r = await fetch(URL_ + '/rest/v1/background_videos?select=id,video_path,poster_path&enabled=eq.true&order=sort_order.asc,created_at.asc',
+        { headers: { apikey: KEY }, cache: 'no-store' });
+      if (!r.ok) return;                       // keep what is on screen
+      const list = await r.json();
+      const sig = JSON.stringify(list);
+      if (sig === signature) return;
+      signature = sig; videos = list; render();
+    } catch (e) { /* offline: keep what is on screen */ }
+  }
+
+  root.innerHTML = '<i class="smbg-glow g-a"></i><i class="smbg-glow g-b"></i>';
+  // Pause the background while the visitor watches a video with sound.
+  const check = () => {
+    const now = [...document.querySelectorAll('video')].some(v => !root.contains(v) && !v.paused && !v.muted);
+    if (now !== busy) { busy = now; playAll(); }
+  };
+  ['play', 'pause', 'ended', 'volumechange', 'emptied'].forEach(e => document.addEventListener(e, check, true));
+  setInterval(check, 3000);
+  document.addEventListener('visibilitychange', () => { playAll(); if (!document.hidden) refresh(); });
+  document.addEventListener('pointerdown', playAll, { once: true, passive: true });
+  let last = layout(), timer;
+  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (layout() !== last) { last = layout(); render(); } }, 250); });
+  if ('BroadcastChannel' in window) new BroadcastChannel('smbg').onmessage = refresh;
+  setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+  refresh();
+})();
 </script>
 </body>
 </html>
